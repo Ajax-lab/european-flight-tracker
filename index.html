@@ -226,12 +226,98 @@ textarea.prompt{width:100%;min-height:210px;font-family:ui-monospace,SFMono-Regu
 .privnote{font-size:12px;color:var(--muted);margin-top:12px;border-top:1px dashed var(--line);padding-top:9px}
 @media (max-width:760px){.fgrp{flex-wrap:wrap;max-width:100%}.filters select{max-width:46%}.filters input[type=search]{width:100%;max-width:100%}.fsep{display:none}.pick-grid{grid-template-columns:1fr}.hl-grid{grid-template-columns:1fr}.brand h1{font-size:16px}.filters input[type=search]{width:140px}.rc{margin-left:0}.matrix th.route{min-width:170px}}
 
+
+.lbl-short{display:none}
+@media (max-width:640px){.lbl-full{display:none}.lbl-short{display:inline}}
+/* ---------------- Mobile fix & polish (19 Dec 2026) ---------------- */
+html,body{overflow-x:clip;max-width:100%}
+.wrap{min-width:0}
+li code,p code,.obnote code{overflow-wrap:anywhere;word-break:break-word}
+.hl-grid>div,.card,.subsec{min-width:0;max-width:100%}
+pre.code{max-width:100%}
+.tablewrap{-webkit-overflow-scrolling:touch;max-width:100%}
+.card{box-shadow:0 1px 2px rgba(28,27,25,.04)}
+.filters{box-shadow:0 1px 2px rgba(28,27,25,.04)}
+.topbar2{box-shadow:0 1px 0 rgba(28,27,25,.02)}
+.hbtn{transition:background .12s,border-color .12s}
+.scope{font-variant-numeric:tabular-nums}
+@media (max-width:640px){
+  .wrap{padding:0 10px 36px}
+  .topbar2{margin:0 -10px;padding:0 10px}
+  .topbar2 .in{display:grid;grid-template-columns:1fr;gap:7px;padding:8px 0 9px;min-height:0}
+  .brand{justify-content:space-between;width:100%}
+  .brand h1{font-size:17px}
+  .hdacts{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;width:100%}
+  .hdacts .fxsel{justify-self:start}
+  .hdacts .fxsel button{padding:7px 8px;font-size:12.5px;min-height:36px}
+  .hdacts .hbtn{padding:7px 8px;font-size:13px;min-height:36px;text-align:center}
+  .filters{padding:9px 10px;gap:9px;margin:10px 0 10px}
+  .frow{gap:8px 8px}
+  .frow .fgrp{display:flex;flex-wrap:wrap;width:100%;gap:6px 8px}
+  .frow:first-child .fgrp:first-child{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;align-items:center}
+  .frow:first-child .fgrp:first-child .flabel{grid-column:1 / -1}
+  .frow:first-child .fgrp:first-child .muted{display:none}
+  .filters select{width:100%;max-width:100%;min-height:38px;font-size:14px}
+  .filters input[type=search]{grid-column:1 / -1;width:100%!important;max-width:100%!important;min-height:38px;font-size:14px}
+  .filters .seg button,.filters .hzsel button,.filters .toggle button{min-height:36px;padding:6px 12px;font-size:13.5px}
+  .todbar .tod-btn{min-height:34px;padding:6px 11px;font-size:13px}
+  .mhead .small{display:none}
+  .mhead h2,.csec h2{font-size:15.5px}
+  .matrix th.route{min-width:124px!important;max-width:124px;width:124px;padding:5px 6px!important}
+  .matrix tbody th.route{flex-direction:column;align-items:flex-start;justify-content:center;gap:3px}
+  .matrix th.route .rname{white-space:normal;font-size:12px;line-height:1.25;display:block}
+  .matrix th.route .rbtn{font-size:10.5px;padding:3px 7px;min-height:22px}
+  .matrix .groups th.g .gl{left:130px}
+  .matrix td a.gf{min-width:70px;padding:6px 4px 6px 5px}
+  .matrix th.lead .d{font-size:10px}
+  .chart .ax{font-size:26px}
+  .chart .grp{font-size:22px}
+  .chart .lbl{display:none}
+  .chart .ax.name{font-size:26px}
+  .chart .dot{r:5}
+  .chart .xt-minor{display:none}
+  .legend{font-size:12.5px;gap:8px 14px}
+  .scope{font-size:12.5px}
+  .kpis{grid-template-columns:1fr 1fr;gap:8px}
+  .kpi{padding:9px 10px}
+  .kpi .v{font-size:20px}
+  .kpi .k{font-size:11px}
+  .kpi .s{font-size:11.5px}
+  .strip{grid-template-columns:1fr 1fr;gap:8px}
+  .strip .m{padding:9px 10px}
+  .strip .v{font-size:19px}
+  .two{grid-template-columns:1fr}
+  .hl-grid{grid-template-columns:1fr;gap:12px}
+  .hl-grid ul{padding-left:16px}
+  .ctx{margin-top:30px}
+  .modal-bg{padding:0;align-items:flex-end}
+  .modal{width:100%;max-width:100%;max-height:92dvh;overflow-y:auto;border-radius:14px 14px 0 0;padding:16px 14px 18px}
+  .pick-grid{grid-template-columns:1fr}
+  .fl-pick select{min-height:36px;max-width:100%}
+  textarea.prompt{min-height:180px}
+}
+@media (max-width:380px){.hdacts .fxsel button{padding:7px 6px}.hdacts .hbtn{font-size:12.5px}}
+
+
+.two>*{min-width:0;max-width:100%}
+.two .card,.subsec .card{max-width:100%}
+.kpis>*,.strip>*{min-width:0}
+@media (max-width:640px){
+  .brand{flex-wrap:wrap;row-gap:4px}
+  .fresh{max-width:100%}
+  .hzsel{max-width:100%}
+  .hzsel button{padding:6px 9px;font-size:13px}
+  .filters .seg button,.filters .toggle button{padding:6px 10px}
+  .tablewrap,.card{max-width:100%}
+  table.plain th,table.plain td{padding:6px 7px;font-size:12.5px}
+}
+
 </style></head><body><div class="wrap">
 <div class="topbar2"><div class="in">
 <div class="brand"><h1>European Direct Flight Prices</h1><span class="fresh" title="Latest scan 2026-12-19 · finished 11:07 CET · Day 2 · nonstop · Economy · 1 adult · updated daily 08:00 CET">Sat 19 Dec 2026 · 56 routes</span></div>
 <div class="hdacts"><div class="fxsel" role="group" aria-label="Display currency"><button type="button" data-cur="USD" class="on" aria-pressed="true">USD</button><button type="button" data-cur="GBP" class="" aria-pressed="false">GBP</button><button type="button" data-cur="EUR" class="" aria-pressed="false">EUR</button><button type="button" data-cur="SEK" class="" aria-pressed="false">SEK</button><button type="button" data-cur="CHF" class="" aria-pressed="false">CHF</button></div>
-<button type="button" class="hbtn primary" id="btn-agent">Book with AI Agent</button>
-<button type="button" class="hbtn" id="btn-headless">Headless / MCP</button></div>
+<button type="button" class="hbtn primary" id="btn-agent"><span class="lbl-full">Book with AI Agent</span><span class="lbl-short">Book with AI</span></button>
+<button type="button" class="hbtn" id="btn-headless"><span class="lbl-full">Headless / MCP</span><span class="lbl-short">MCP</span></button></div>
 </div></div>
 
 <section class="filters" role="region" aria-label="Filters">
@@ -1068,7 +1154,7 @@ textarea.prompt{width:100%;min-height:210px;font-family:ui-monospace,SFMono-Regu
     axisLeads.forEach(function(l){
       if(TRIP!=='oneway'||D.chartTicks.indexOf(l)>=0||axisLeads.length<=16){
         if(TRIP==='oneway'&&VIEW!=='key'&&D.chartTicks.indexOf(l)<0)return;
-        out.push('<text x="'+xpos(l).toFixed(1)+'" y="'+(H-28)+'" class="ax" text-anchor="middle">+'+l+'d</text>');
+        out.push('<text x="'+xpos(l).toFixed(1)+'" y="'+(H-28)+'" class="ax'+([3,21,45,60,120,150].indexOf(l)>=0?' xt-minor':'')+'" text-anchor="middle">+'+l+'d</text>');
       }
     });
 
