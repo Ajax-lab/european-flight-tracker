@@ -599,6 +599,100 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
   .filters-globe{flex:0 0 auto;width:100%;margin-left:0;padding:12px 0 10px;border-left:0;border-top:1px solid var(--line-soft)}
   .globe-canvas{width:180px;height:180px}
 }
+
+/* Scrollable Outbound & Return Flight-Timeline Price Graphs */
+.tl-stack{display:flex;flex-direction:column;gap:14px;margin:0 0 18px}
+.tl-card{background:rgba(255,255,255,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(148,184,218,.42);border-radius:14px;box-shadow:0 2px 10px rgba(15,23,42,.04);overflow:hidden}
+.tl-card.is-hidden{display:none}
+.tl-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line-soft);background:rgba(248,251,255,.72)}
+.tl-title-grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.tl-badge{display:inline-flex;align-items:center;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:9999px;line-height:1.4}
+.tl-badge.out{background:#e0f2fe;color:#004C8C;border:1px solid rgba(0,102,179,.22)}
+.tl-badge.ret{background:#ecfdf5;color:#065f46;border:1px solid rgba(5,150,105,.22)}
+.tl-route{font-size:13.5px;font-weight:700;color:#0f172a;letter-spacing:-.01em}
+.tl-sel-info{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tl-sel-info b{color:#0f172a;font-weight:700}
+.tl-ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tl-legend{display:inline-flex;align-items:center;gap:12px;font-size:11px;color:#475569;padding-right:4px}
+.tl-leg-item{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.tl-leg-red{width:12px;height:12px;border-radius:3px;background:rgba(239,68,68,.16);border:1px solid rgba(239,68,68,.35)}
+.tl-leg-cap{position:relative;display:inline-flex;align-items:center;width:24px;height:9px;border-radius:9999px;background:#e2e8f0;border:1.2px solid #334155}
+.tl-leg-cap i{display:block;width:7px;height:7px;border-radius:50%;background:#0f172a;margin-left:-1px}
+.tl-leg-cap.s1{width:30px}
+.tl-leg-cap.s1 b{display:block;width:6.5px;height:6.5px;border-radius:50%;background:#0f172a;margin-left:6px}
+.tl-nav{display:inline-flex;align-items:center;gap:5px}
+.tl-btn{font:inherit;font-size:11.5px;font-weight:700;color:#1e293b;background:rgba(255,255,255,.94);border:1px solid rgba(148,163,184,.55);border-radius:8px;padding:4px 9px;cursor:pointer;line-height:1.3;transition:background .12s,border-color .12s,color .12s;white-space:nowrap}
+.tl-btn:hover{background:#f0f9ff;border-color:#0066B3;color:#004C8C}
+.tl-btn:active{transform:translateY(1px)}
+.tl-btn.tl-center{color:#004C8C;border-color:rgba(0,102,179,.38);background:#f0f9ff}
+.tl-btn.tl-center:hover{background:#0066B3;color:#ffffff;border-color:#0066B3}
+.tl-body{display:flex;align-items:stretch;position:relative;min-height:262px;background:rgba(255,255,255,.55)}
+.tl-yaxis{flex:0 0 62px;width:62px;background:rgba(255,255,255,.92);border-right:1px solid rgba(148,163,184,.32);z-index:2;user-select:none}
+.tl-yaxis svg{display:block;width:62px;height:262px}
+.tl-scroll{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;cursor:grab;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(100,116,139,.38) transparent}
+.tl-scroll:active,.tl-scroll.is-dragging{cursor:grabbing;user-select:none}
+.tl-scroll::-webkit-scrollbar{height:7px}
+.tl-scroll::-webkit-scrollbar-thumb{background:rgba(100,116,139,.32);border-radius:9999px}
+.tl-scroll::-webkit-scrollbar-track{background:transparent}
+.tl-canvas{display:block;min-height:262px}
+.tl-canvas svg{display:block}
+.tl-empty{display:flex;align-items:center;justify-content:center;height:262px;padding:16px;color:var(--muted);font-size:13px;text-align:center}
+.tl-flight{cursor:pointer}
+.tl-flight .tl-pill{fill:rgba(226,232,240,.92);stroke:#334155;stroke-width:1.25;transition:fill .12s,stroke .12s,stroke-width .12s}
+.tl-flight .tl-dot{fill:#0f172a;transition:fill .12s}
+.tl-flight:hover .tl-pill{fill:#e0f2fe;stroke:#0066B3;stroke-width:1.6}
+.tl-flight:hover .tl-dot{fill:#004C8C}
+.tl-flight.is-sel .tl-pill{fill:#dbeafe;stroke:#0066B3;stroke-width:2;filter:drop-shadow(0 0 4px rgba(0,102,179,.42))}
+.tl-flight.is-sel .tl-dot{fill:#0066B3}
+.tl-flight.is-dim{opacity:.35;cursor:not-allowed}
+.tl-ax-price{font-size:10.5px;font-weight:600;fill:#475569;font-variant-numeric:tabular-nums}
+.tl-ax-time{font-size:9.5px;font-weight:500;fill:#64748b;font-variant-numeric:tabular-nums}
+.tl-ax-date{font-size:11px;font-weight:600;fill:#334155}
+.tl-ax-date.is-sel{fill:#004C8C;font-weight:800}
+.tl-ax-date.is-dim{fill:#94a3b8}
+.tl-gap-lbl{font-size:9.5px;font-weight:700;fill:#64748b}
+@media (max-width:760px){
+  .tl-head{padding:8px 10px;gap:8px}
+  .tl-legend{display:none}
+  .tl-route{font-size:12.5px}
+  .tl-sel-info{font-size:11px}
+  .tl-btn{padding:4px 8px;font-size:11px}
+  .tl-yaxis{flex:0 0 54px;width:54px}
+  .tl-yaxis svg{width:54px}
+}
+.frow-item.is-hidden,.split-sec.is-hidden{display:none !important}
+.tl-badge.leg{background:#eef2ff;color:#3730a3;border:1px solid rgba(55,48,163,.22)}
+.mc-wrap{display:flex;flex-direction:column;gap:7px;width:100%}
+.mc-leg{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mc-num{display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:#004C8C;background:#e0f2fe;border:1px solid rgba(0,102,179,.22);border-radius:9999px;padding:2px 8px;min-width:46px;flex-shrink:0}
+.mc-city{font:inherit;font-size:12.5px;font-weight:600;color:#0f172a;background:rgba(255,255,255,.94);border:1px solid rgba(148,163,184,.52);border-radius:8px;padding:4px 8px;min-height:30px;max-width:168px;cursor:pointer}
+.mc-city:focus{outline:none;border-color:#0066B3;box-shadow:0 0 0 2px rgba(0,102,179,.16)}
+.mc-arrow{color:#64748b;font-weight:700;font-size:13px;user-select:none}
+.mc-date{font:inherit;font-size:12.5px;font-weight:600;color:#0f172a;background:rgba(255,255,255,.94);border:1px solid rgba(148,163,184,.52);border-radius:8px;padding:4px 8px;min-height:30px;width:138px}
+.mc-date:focus{outline:none;border-color:#0066B3;box-shadow:0 0 0 2px rgba(0,102,179,.16)}
+.mc-del{font:inherit;font-size:15px;font-weight:700;line-height:1;width:26px;height:26px;border-radius:9999px;border:1px solid rgba(148,163,184,.45);background:rgba(255,255,255,.9);color:#64748b;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background .12s,color .12s,border-color .12s}
+.mc-del:hover{background:#fef2f2;color:#dc2626;border-color:rgba(220,38,38,.35)}
+.mc-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px}
+.mc-add{font:inherit;font-size:12px;font-weight:700;color:#004C8C;background:#f0f9ff;border:1px dashed rgba(0,102,179,.48);border-radius:9999px;padding:4px 12px;min-height:30px;cursor:pointer;transition:background .12s,border-color .12s,color .12s}
+.mc-add:hover{background:#0066B3;color:#ffffff;border-style:solid;border-color:#0066B3}
+.mc-add:disabled{opacity:.45;cursor:not-allowed}
+.mc-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(148,184,218,.48);border-radius:14px;box-shadow:0 2px 10px rgba(15,23,42,.045)}
+.mc-summary.is-hidden{display:none}
+.mc-sum-left{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.mc-sum-title{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.mc-sum-total{font-size:20px;font-weight:800;color:#0f172a;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.mc-sum-sub{font-size:12.5px;color:var(--muted);font-weight:600}
+.mc-sum-legs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mc-sum-chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:#334155;background:rgba(241,245,249,.92);border:1px solid rgba(148,163,184,.38);border-radius:9999px;padding:3px 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mc-sum-chip b{color:#0f172a}
+.mc-sum-btn{font:inherit;font-size:13px;font-weight:700;padding:8px 16px;border-radius:9999px;border:1px solid #0066B3;background:#0066B3;color:#ffffff;cursor:pointer;white-space:nowrap;transition:background .12s}
+.mc-sum-btn:hover{background:#00529B}
+@media (max-width:760px){
+  .mc-city{max-width:128px;font-size:12px;padding:3px 6px}
+  .mc-date{width:126px;font-size:12px;padding:3px 6px}
+  .mc-summary{padding:10px 12px}
+  .mc-sum-total{font-size:17px}
+}
 </style></head><body><div class="wrap">
 <div class="topbar2"><div class="in">
 <div class="brand"><div class="av-brand"><svg class="av-globe" viewBox="0 0 48 48" width="34" height="34" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="av-gclip"><circle cx="24" cy="24" r="21.5"/></clipPath></defs><circle cx="24" cy="24" r="22.5" fill="#0066B3"/><g clip-path="url(#av-gclip)" fill="none" stroke="#ffffff" stroke-linecap="round"><line x1="2" y1="24" x2="46" y2="24" stroke-width="1.85"/><path d="M 3 16.5 Q 24 20.5 45 16.5" stroke-width="1.65"/><path d="M 7 9.5 Q 24 14 41 9.5" stroke-width="1.5"/><path d="M 3 31.5 Q 24 27.5 45 31.5" stroke-width="1.65"/><path d="M 7 38.5 Q 24 34 41 38.5" stroke-width="1.5"/><line x1="24" y1="2" x2="24" y2="46" stroke-width="1.85"/><ellipse cx="24" cy="24" rx="9.5" ry="22" stroke-width="1.65"/><ellipse cx="24" cy="24" rx="17" ry="22" stroke-width="1.5"/></g><circle cx="24" cy="24" r="21.8" fill="none" stroke="#0066B3" stroke-width="1.5"/></svg><div class="av-wordmark"><h1 class="av-title">Air Vista</h1><span class="av-sub">We make travel fun again</span></div></div><span class="fresh" title="Latest scan 2026-12-20 · finished 18:38 CET · Day 3 · Economy · 1 adult · updated daily 08:00 CET">Sun 20 Dec 2026 · 870 routes</span></div>
@@ -614,7 +708,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
 </div>
 <section class="filters" role="region" aria-label="Flight selection">
 <div class="filters-rows">
-<div class="frow-item">
+<div class="frow-item" id="route-row">
 <span class="flabel">Route</span>
 <div class="fctrl">
 <div class="route-pickers">
@@ -634,7 +728,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
 </div>
 <div class="frow-item">
 <span class="flabel">Trip</span>
-<div class="fctrl"><div class="seg" id="trip-seg" role="group" aria-label="Trip mode"><button type="button" class="on" data-trip="oneway" aria-pressed="true">One-way</button><button type="button" data-trip="return" aria-pressed="false">Return</button></div></div>
+<div class="fctrl"><div class="seg" id="trip-seg" role="group" aria-label="Trip mode"><button type="button" class="on" data-trip="oneway" aria-pressed="true">One-way</button><button type="button" data-trip="return" aria-pressed="false">Return</button><button type="button" data-trip="multi" aria-pressed="false">Multi-city</button></div></div>
 </div>
 <div class="frow-item is-ow" id="stay-row">
 <span class="flabel">Stay</span>
@@ -645,6 +739,10 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
 <button type="button" class="flex-toggle" id="f-flex-dates" aria-pressed="false" title="Highlight cheaper nearby dates (±3 days) and note flexibility in AI booking handoff"><span class="ft-dot" aria-hidden="true"></span>Flex dates</button>
 <span class="date-notes" id="date-notes" aria-live="polite"></span>
 </div>
+</div>
+<div class="frow-item is-hidden" id="multi-row">
+<span class="flabel">Flights</span>
+<div class="fctrl mc-wrap" id="mc-builder"></div>
 </div>
 <div class="frow-item">
 <span class="flabel">Stops</span>
@@ -661,6 +759,8 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
 </div>
 </section>
 </div></div>
+
+<section class="tl-stack" id="timeline-stack" aria-label="Flight price and departure time timelines"></section>
 
 <section class="split-sec" id="split-explorer" aria-label="Split-screen departure and return flight explorer">
 <div class="sp-top">
@@ -1306,10 +1406,19 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
   function syncControls(){
     document.querySelectorAll('.fxsel button').forEach(function(b){var on=b.dataset.cur===CUR;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
     document.querySelectorAll('#trip-seg button').forEach(function(b){var on=b.dataset.trip===TRIP;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+    var isMulti=(TRIP==='multi');
+    var routeRow=document.getElementById('route-row');
     var stayWrap=document.getElementById('stay-row');
-    if(stayWrap)stayWrap.classList.toggle('is-ow',TRIP==='oneway');
-    var flexBtn=document.getElementById('f-flex-dates');
-    if(flexBtn){flexBtn.classList.toggle('on',FLEX_DATES);flexBtn.setAttribute('aria-pressed',FLEX_DATES?'true':'false');}
+    var multiRow=document.getElementById('multi-row');
+    var splitSec=document.getElementById('split-explorer');
+    if(routeRow)routeRow.classList.toggle('is-hidden',isMulti);
+    if(stayWrap){stayWrap.classList.toggle('is-ow',TRIP==='oneway');stayWrap.classList.toggle('is-hidden',isMulti);}
+    if(multiRow)multiRow.classList.toggle('is-hidden',!isMulti);
+    if(splitSec)splitSec.classList.toggle('is-hidden',isMulti);
+    document.querySelectorAll('#f-flex-dates, .mc-flex-btn').forEach(function(fb){
+      fb.classList.toggle('on',FLEX_DATES);
+      fb.setAttribute('aria-pressed',FLEX_DATES?'true':'false');
+    });
     document.querySelectorAll('#stops-seg button').forEach(function(b){var on=parseInt(b.dataset.stops,10)===MAX_STOPS;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
     ['key','daily','all'].forEach(function(x){m.classList.toggle('view-'+x,x===VIEW);});
     document.querySelectorAll('.hzsel button').forEach(function(b){var on=b.dataset.view===VIEW;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
@@ -1326,6 +1435,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
     var modeNote=document.getElementById('hdr-mode-note');
     if(modeNote){
       if(TRIP==='oneway')modeNote.textContent='One-way \u00b7 Economy \u00b7 1 adult \u00b7 base currency USD';
+      else if(TRIP==='multi')modeNote.textContent='Multi-city \u00b7 chained one-way flights \u00b7 Economy \u00b7 1 adult \u00b7 base currency USD';
       else modeNote.textContent='Return ('+STAY+'-night stay) \u00b7 paired one-way outbound + inbound \u00b7 Economy \u00b7 1 adult \u00b7 base currency USD';
     }
   }
@@ -1925,6 +2035,31 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
     }).join('');
   }
   function agPrompt(o,d,dep,ret,s,url,t){
+    if(TRIP==='multi'&&window.AGENT_MULTI_LEGS&&window.AGENT_MULTI_LEGS.length>=2){
+      var mlegs=window.AGENT_MULTI_LEGS;
+      var mTot=0,mHasAll=true;
+      var mlines=['Please book this multi-city European flight itinerary for me ('+mlegs.length+' flights):'];
+      mlegs.forEach(function(lg,idx){
+        var pTxt=lg.priceUsd!=null?fmtMoney(lg.priceUsd,2):'n/a';
+        if(lg.priceUsd!=null)mTot+=lg.priceUsd; else mHasAll=false;
+        var fDesc=lg.airline?(lg.airline+' departing '+lg.depTime+(lg.durTxt?' ('+lg.durTxt+')':'')+' · '+lg.stopTxt+' — '+pTxt):'check live availability';
+        mlines.push('- Flight '+(idx+1)+': '+lg.orig+' -> '+lg.dest+' on '+fmtDep(lg.date,true)+' · '+fDesc);
+        mlines.push('  Google Flights: '+gfOneWayUrl(lg.orig,lg.dest,lg.date));
+      });
+      mlines.push('- Stops preference: '+stopsLabel()+(MAX_STOPS===0?' (nonstop only)':' (direct or up to 1 stop)'));
+      mlines.push('- Flexible dates: '+(FLEX_DATES?'yes (±3 days — open to cheaper nearby dates)':'exact dates only'));
+      if(mHasAll&&mTot>0){
+        mlines.push('- Combined last-seen total: '+fmtMoney(mTot,2)+' (tracker scan '+D.scanDate+', '+CUR+')');
+        mlines.push('- Price guard: do not pay more than '+fmtMoney(mTot*1.05,2)+' (last seen +5%) without asking me first.');
+      }
+      mlines.push('');
+      mlines.push('Steps:');
+      mlines.push('1. Check each leg on Google Flights (and compare against a single multi-city airline ticket if cheaper).');
+      mlines.push('2. Fill in passenger details from my vault; decline paid extras unless I asked for them.');
+      mlines.push('3. Before paying, show me the final total for all '+mlegs.length+' flights and wait for my explicit confirmation.');
+      mlines.push('4. Pay with my saved card from my vault, then send me all booking references and receipts.');
+      return mlines.join('\n');
+    }
     var price=s?fmtMoney(s.min,2):'n/a';
     var guard=s?fmtMoney(s.min*1.05,2):'n/a';
     var tripTxt=t.ret?(t.stay+'-night return, returning '+fmtDep(ret,true)):'one-way';
@@ -2077,7 +2212,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
   // Restore saved prefs
   try{
     var sc=localStorage.getItem('fxcur');if(sc&&FXD.rates[sc]!=null)CUR=sc;
-    var st=localStorage.getItem('tripmode');if(st==='both')st='return';if(st==='oneway'||st==='return')TRIP=st;
+    var st=localStorage.getItem('tripmode');if(st==='both')st='return';if(st==='oneway'||st==='return'||st==='multi')TRIP=st;
     var sn=parseInt(localStorage.getItem('staynights')||'3',10);if(sn===3||sn===7)STAY=sn;
     var mst=localStorage.getItem('maxstops');if(mst==='0'||mst==='1')MAX_STOPS=parseInt(mst,10);
     var sv=localStorage.getItem('hzview');if(sv==='key'||sv==='daily'||sv==='all')VIEW=sv;
@@ -2778,9 +2913,557 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
       }
 
       syncDateInputs();
+      renderTimelines();
       var ab=document.getElementById('sp-agent-btn');
       if(ab)ab.addEventListener('click',function(){openAgent(SP.ri);});
     }
+
+    // ---- Multi-city State & Generalized N-Graph Scrollable Flight-Timeline Price Graphs ----
+    var TL_DAY_W=264, TL_GAP_W=30, TL_PAD_T=16, TL_INNER_H=198, TL_XAXIS_H=48;
+    var TL_TOTAL_H=TL_PAD_T+TL_INNER_H+TL_XAXIS_H; // 262
+    var TL_COLX={};
+    var TL_LAST_KEYS={};
+    var TL_SKIP_CENTER={};
+    var TL_SCROLL_MEM={};
+    var MC_CITY_CODES={
+      'London':'LHR','Stockholm':'ARN','Paris':'CDG','Nice':'NCE','Zurich':'ZRH','Rome':'FCO','Athens':'ATH','Amsterdam':'AMS',
+      'Madrid':'MAD','Barcelona':'BCN','Lisbon':'LIS','Dublin':'DUB','Copenhagen':'CPH','Oslo':'OSL','Helsinki':'HEL','Vienna':'VIE',
+      'Munich':'MUC','Frankfurt':'FRA','Berlin':'BER','Milan':'MXP','Venice':'VCE','Prague':'PRG','Warsaw':'WAW','Budapest':'BUD',
+      'Brussels':'BRU','Geneva':'GVA','Edinburgh':'EDI','Malaga':'AGP','Palma de Mallorca':'PMI','Istanbul':'IST'
+    };
+    function cityWithCode(c){var k=MC_CITY_CODES[c];return k?(c+' ('+k+')'):c;}
+
+    var MC={
+      legs:[
+        {from:'London',to:'Stockholm',li:nearestLeadIdx(7,0),fi:0},
+        {from:'Stockholm',to:'Nice',li:nearestLeadIdx(10,0),fi:0},
+        {from:'Nice',to:'London',li:nearestLeadIdx(14,0),fi:0}
+      ]
+    };
+    if(MC.legs[1].li<MC.legs[0].li)MC.legs[1].li=MC.legs[0].li;
+    if(MC.legs[2].li<MC.legs[1].li)MC.legs[2].li=MC.legs[1].li;
+
+    function mcRouteIdx(leg){
+      var k=leg.from+'>'+leg.to;
+      return ROUTE_IDX[k]!=null?ROUTE_IDX[k]:-1;
+    }
+
+    function renderMultiBuilder(){
+      var wrap=document.getElementById('mc-builder');
+      if(!wrap||TRIP!=='multi')return;
+      var cityOpts=D.cities.map(function(c){return {c:c,lbl:cityWithCode(c)};});
+      var h='';
+      for(var i=0;i<MC.legs.length;i++){
+        var lg=MC.legs[i];
+        var minIso=(i>0)?D.depDates[MC.legs[i-1].li]:DP_MIN;
+        var curIso=D.depDates[lg.li]||DP_MIN;
+        h+='<div class="mc-leg" data-leg-idx="'+i+'">';
+        h+='<span class="mc-num">Leg '+(i+1)+'</span>';
+        h+='<select class="mc-city" data-mc-from="'+i+'" aria-label="Leg '+(i+1)+' origin">';
+        for(var ci=0;ci<cityOpts.length;ci++){
+          h+='<option value="'+escH(cityOpts[ci].c)+'"'+(cityOpts[ci].c===lg.from?' selected':'')+'>'+escH(cityOpts[ci].lbl)+'</option>';
+        }
+        h+='</select>';
+        h+='<span class="mc-arrow" aria-hidden="true">→</span>';
+        h+='<select class="mc-city" data-mc-to="'+i+'" aria-label="Leg '+(i+1)+' destination">';
+        for(var cj=0;cj<cityOpts.length;cj++){
+          h+='<option value="'+escH(cityOpts[cj].c)+'"'+(cityOpts[cj].c===lg.to?' selected':'')+'>'+escH(cityOpts[cj].lbl)+'</option>';
+        }
+        h+='</select>';
+        h+='<input type="date" class="mc-date" data-mc-date="'+i+'" aria-label="Leg '+(i+1)+' departure date" min="'+escH(minIso)+'" max="'+escH(DP_MAX)+'" value="'+escH(curIso)+'">';
+        if(MC.legs.length>2){
+          h+='<button type="button" class="mc-del" data-mc-del="'+i+'" title="Remove leg '+(i+1)+'" aria-label="Remove leg '+(i+1)+'">×</button>';
+        }
+        h+='</div>';
+      }
+      h+='<div class="mc-actions">';
+      h+='<button type="button" class="mc-add" id="mc-add-btn"'+(MC.legs.length>=6?' disabled':'')+'>+ Add flight</button>';
+      h+='<button type="button" class="flex-toggle mc-flex-btn'+(FLEX_DATES?' on':'')+'" aria-pressed="'+(FLEX_DATES?'true':'false')+'" title="Note date flexibility (±3 days) in AI booking handoff"><span class="ft-dot" aria-hidden="true"></span>Flex dates</button>';
+      h+='</div>';
+      wrap.innerHTML=h;
+    }
+
+    (function bindMultiBuilder(){
+      var wrap=document.getElementById('mc-builder');
+      if(!wrap)return;
+      wrap.addEventListener('change',function(e){
+        var el=e.target;
+        if(el.dataset.mcFrom!=null){
+          var idx=parseInt(el.dataset.mcFrom,10), nv=el.value;
+          if(MC.legs[idx]){
+            MC.legs[idx].from=nv;
+            if(MC.legs[idx].to===nv)MC.legs[idx].to=(nv==='London'?'Stockholm':'London');
+            MC.legs[idx].fi=0;
+            renderTimelines();
+          }
+          return;
+        }
+        if(el.dataset.mcTo!=null){
+          var idx2=parseInt(el.dataset.mcTo,10), nv2=el.value;
+          if(MC.legs[idx2]){
+            var oldTo=MC.legs[idx2].to;
+            MC.legs[idx2].to=nv2;
+            if(MC.legs[idx2].from===nv2)MC.legs[idx2].from=(nv2==='London'?'Stockholm':'London');
+            if(MC.legs[idx2+1]&&MC.legs[idx2+1].from===oldTo&&nv2!==MC.legs[idx2+1].to){
+              MC.legs[idx2+1].from=nv2;
+              MC.legs[idx2+1].fi=0;
+            }
+            MC.legs[idx2].fi=0;
+            renderTimelines();
+          }
+          return;
+        }
+        if(el.dataset.mcDate!=null){
+          var idx3=parseInt(el.dataset.mcDate,10), iso=el.value;
+          if(MC.legs[idx3]&&isIsoDate(iso)){
+            var minLi=(idx3>0)?MC.legs[idx3-1].li:0;
+            MC.legs[idx3].li=nearestIdxForDate(iso,minLi);
+            MC.legs[idx3].fi=0;
+            for(var k=idx3+1;k<MC.legs.length;k++){
+              if(MC.legs[k].li<MC.legs[k-1].li){MC.legs[k].li=MC.legs[k-1].li;MC.legs[k].fi=0;}
+            }
+            renderTimelines();
+          }
+        }
+      });
+      wrap.addEventListener('click',function(e){
+        var del=e.target.closest('[data-mc-del]');
+        if(del&&MC.legs.length>2){
+          MC.legs.splice(parseInt(del.dataset.mcDel,10),1);
+          renderTimelines();
+          return;
+        }
+        if(e.target.closest('#mc-add-btn')&&MC.legs.length<6){
+          var prev=MC.legs[MC.legs.length-1];
+          var nextFrom=prev.to;
+          var nextTo=(nextFrom!=='London'?'London':'Paris');
+          var nextLi=nearestLeadIdx(D.leads[prev.li]+3,prev.li);
+          MC.legs.push({from:nextFrom,to:nextTo,li:nextLi,fi:0});
+          renderTimelines();
+          return;
+        }
+        if(e.target.closest('.mc-flex-btn')){
+          FLEX_DATES=!FLEX_DATES;
+          try{localStorage.setItem('flexdates',FLEX_DATES?'1':'0');}catch(err){}
+          syncControls();
+          if(window.__refreshAgentModal)window.__refreshAgentModal();
+        }
+      });
+    })();
+
+    var TL_CENTER_SVG='<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="vertical-align:-1.5px;margin-right:4px" aria-hidden="true"><circle cx="8" cy="8" r="4.5"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2"/></svg>Center';
+
+    function tlNiceStep(range,targetTicks){
+      if(!(range>0))return 10;
+      var raw=range/Math.max(2,targetTicks||4);
+      var pow=Math.pow(10,Math.floor(Math.log10(raw)));
+      var frac=raw/pow;
+      var nice=frac<=1?1:frac<=2?2:frac<=2.5?2.5:frac<=5?5:10;
+      return nice*pow;
+    }
+
+    function tlShortDate(iso){
+      var dt=new Date(iso+'T12:00:00Z');
+      var w=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dt.getUTCDay()];
+      var m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][dt.getUTCMonth()];
+      return w+' '+dt.getUTCDate()+' '+m;
+    }
+
+    function centerTimeline(key,selLi,smooth){
+      var stack=document.getElementById('timeline-stack');
+      if(!stack)return;
+      var el=stack.querySelector('.tl-scroll[data-tl-key="'+key+'"]');
+      var colMap=TL_COLX[key];
+      if(!el||!colMap)return;
+      var cx=colMap[selLi];
+      if(cx==null)return;
+      var vw=el.clientWidth||600;
+      var target=Math.max(0,cx+TL_DAY_W/2-vw/2);
+      if(smooth&&el.scrollTo)el.scrollTo({left:target,behavior:'smooth'});
+      else el.scrollLeft=target;
+      TL_SCROLL_MEM[key]=target;
+    }
+
+    function buildTimelineCardHtml(cfg,showLegend){
+      var ri=cfg.ri;
+      var r=(ri>=0&&D.routes[ri])?D.routes[ri]:null;
+      var routeTxt=r?(cityWithCode(r[0])+' → '+cityWithCode(r[1])):(cityWithCode(cfg.orig)+' → '+cityWithCode(cfg.dest));
+      var selLi=cfg.selLi, selFi=cfg.selFi, minLead=cfg.minLead;
+
+      var visLis=[], allPrices=[], flightsByLi={};
+      if(r){
+        for(var li=0;li<D.leads.length;li++){
+          var fl=filteredFlights(ri,li);
+          if(fl.length>0||li===selLi){
+            visLis.push(li);
+            flightsByLi[li]=fl;
+            for(var fi=0;fi<fl.length;fi++)allPrices.push(fl[fi][1]);
+          }
+        }
+      }
+
+      var selList=flightsByLi[selLi]||[];
+      if(selFi>=selList.length)selFi=0;
+      var selF=selList[selFi]||null;
+      cfg.resolvedFlight=selF;
+
+      var selInfoHtml='';
+      if(selF){
+        var selAir=D.airShort[selF[2]]||D.airNames[selF[2]]||'';
+        var selDur=selF[5]?(' · '+fmtDur(selF[5])):'';
+        selInfoHtml='Selected: <b>'+escH(tlShortDate(D.depDates[selLi]))+'</b> · '+hhmm(selF[0])+selDur+' · '+escH(selAir)+' · <b>'+escH(fmtMoney(selF[1],0))+'</b>';
+      }else{
+        selInfoHtml=escH(tlShortDate(D.depDates[selLi]))+' · no matching flights';
+      }
+
+      var yAxisHtml='', canvasHtml='', colX={};
+      if(!r||!visLis.length||!allPrices.length){
+        canvasHtml='<div class="tl-empty">No flights match the current Stops / Departure time filters for '+escH(routeTxt)+'.</div>';
+      }else{
+        var fxRate=(FXD.rates&&FXD.rates[CUR])||1;
+        var sortedP=allPrices.slice().sort(function(a,b){return a-b;});
+        var pMinUsd=sortedP[0], pMaxUsd=sortedP[sortedP.length-1];
+        var p95Usd=sortedP[Math.min(sortedP.length-1,Math.floor(sortedP.length*0.95))];
+        var capUsd=(sortedP.length>=12&&pMaxUsd>p95Usd*1.55)?(p95Usd*1.18):pMaxUsd;
+        var pMinCur=pMinUsd*fxRate, pMaxCur=capUsd*fxRate;
+        if(pMaxCur-pMinCur<10){pMinCur=Math.max(0,pMinCur-15);pMaxCur=pMaxCur+15;}
+        var stepCur=tlNiceStep((pMaxCur-pMinCur)*1.12,4);
+        var yMinCur=Math.max(0,Math.floor((pMinCur-stepCur*0.25)/stepCur)*stepCur);
+        var yMaxCur=Math.ceil((pMaxCur+stepCur*0.25)/stepCur)*stepCur;
+        if(yMaxCur<=yMinCur)yMaxCur=yMinCur+stepCur*2;
+        var ticksCur=[];
+        for(var tv=yMinCur;tv<=yMaxCur+stepCur*0.01;tv+=stepCur)ticksCur.push(tv);
+        if(ticksCur.length>7){
+          var step2=stepCur*2; ticksCur=[];
+          for(var tv2=yMinCur;tv2<=yMaxCur+step2*0.01;tv2+=step2)ticksCur.push(tv2);
+        }
+
+        function priceToY(usdVal){
+          var cv=usdVal*fxRate;
+          var frac=Math.max(0,Math.min(1,(cv-yMinCur)/(yMaxCur-yMinCur)));
+          var y=TL_PAD_T+TL_INNER_H-frac*TL_INNER_H;
+          return Math.max(TL_PAD_T+8,Math.min(TL_PAD_T+TL_INNER_H-8,y));
+        }
+        function tickToY(curVal){
+          var frac=(curVal-yMinCur)/(yMaxCur-yMinCur);
+          return TL_PAD_T+TL_INNER_H-frac*TL_INNER_H;
+        }
+
+        var cols=[], xCur=10;
+        for(var i=0;i<visLis.length;i++){
+          var cli=visLis[i];
+          if(i>0){
+            var diff=D.leads[cli]-D.leads[visLis[i-1]];
+            if(diff>1){cols.push({type:'gap',x:xCur,diff:diff});xCur+=TL_GAP_W;}
+          }
+          colX[cli]=xCur;
+          cols.push({type:'day',li:cli,x:xCur});
+          xCur+=TL_DAY_W;
+        }
+        var totalW=xCur+18;
+
+        var yw=62;
+        var ySvg=['<svg viewBox="0 0 '+yw+' '+TL_TOTAL_H+'" width="'+yw+'" height="'+TL_TOTAL_H+'">'];
+        for(var ti=0;ti<ticksCur.length;ti++){
+          var ty=tickToY(ticksCur[ti]);
+          ySvg.push('<line x1="'+(yw-5)+'" x2="'+yw+'" y1="'+ty.toFixed(1)+'" y2="'+ty.toFixed(1)+'" stroke="rgba(100,116,139,.45)" stroke-width="1"/>');
+          ySvg.push('<text x="'+(yw-8)+'" y="'+(ty+3.5).toFixed(1)+'" text-anchor="end" class="tl-ax-price">'+escH(fmtMoney(ticksCur[ti]/fxRate,0))+'</text>');
+        }
+        ySvg.push('<line x1="0" x2="'+yw+'" y1="'+(TL_PAD_T+TL_INNER_H)+'" y2="'+(TL_PAD_T+TL_INNER_H)+'" stroke="rgba(148,163,184,.45)" stroke-width="1"/>');
+        ySvg.push('<text x="'+(yw-8)+'" y="'+(TL_PAD_T+TL_INNER_H+18)+'" text-anchor="end" class="tl-ax-time">Price</text>');
+        ySvg.push('</svg>');
+        yAxisHtml=ySvg.join('');
+
+        var svg=['<svg viewBox="0 0 '+totalW+' '+TL_TOTAL_H+'" width="'+totalW+'" height="'+TL_TOTAL_H+'" role="img" aria-label="'+escH(cfg.badge+' '+routeTxt)+' flight price timeline">'];
+        var plotBottom=TL_PAD_T+TL_INNER_H;
+        for(var ci=0;ci<cols.length;ci++){
+          var c=cols[ci];
+          if(c.type==='gap'){
+            svg.push('<rect x="'+c.x+'" y="'+TL_PAD_T+'" width="'+TL_GAP_W+'" height="'+TL_INNER_H+'" fill="rgba(241,245,249,.75)"/>');
+            svg.push('<line x1="'+(c.x+TL_GAP_W/2)+'" x2="'+(c.x+TL_GAP_W/2)+'" y1="'+TL_PAD_T+'" y2="'+plotBottom+'" stroke="rgba(148,163,184,.55)" stroke-dasharray="3,3" stroke-width="1"/>');
+            svg.push('<text x="'+(c.x+TL_GAP_W/2)+'" y="'+(plotBottom+22)+'" text-anchor="middle" class="tl-gap-lbl">+'+c.diff+'d</text>');
+            continue;
+          }
+          var dli=c.li, dx=c.x, isSelDay=(dli===selLi);
+          var isBeforeMin=(minLead!=null&&D.leads[dli]<minLead);
+          var redW=TL_DAY_W/3;
+          svg.push('<rect x="'+dx+'" y="'+TL_PAD_T+'" width="'+TL_DAY_W+'" height="'+TL_INNER_H+'" fill="'+(isSelDay?'rgba(240,249,255,.55)':'rgba(255,255,255,.86)')+'"/>');
+          svg.push('<rect x="'+dx+'" y="'+TL_PAD_T+'" width="'+redW.toFixed(1)+'" height="'+TL_INNER_H+'" fill="rgba(239,68,68,.105)"/>');
+          svg.push('<line x1="'+(dx+redW).toFixed(1)+'" x2="'+(dx+redW).toFixed(1)+'" y1="'+TL_PAD_T+'" y2="'+plotBottom+'" stroke="rgba(239,68,68,.22)" stroke-width="1"/>');
+          svg.push('<line x1="'+(dx+redW*2).toFixed(1)+'" x2="'+(dx+redW*2).toFixed(1)+'" y1="'+TL_PAD_T+'" y2="'+plotBottom+'" stroke="rgba(148,163,184,.22)" stroke-dasharray="2,3" stroke-width="1"/>');
+          svg.push('<line x1="'+dx+'" x2="'+dx+'" y1="'+TL_PAD_T+'" y2="'+plotBottom+'" stroke="rgba(148,163,184,.42)" stroke-width="1"/>');
+          if(isSelDay)svg.push('<rect x="'+dx+'" y="'+TL_PAD_T+'" width="'+TL_DAY_W+'" height="3" fill="'+cfg.accent+'"/>');
+          svg.push('<text x="'+(dx+3)+'" y="'+(plotBottom+13)+'" text-anchor="start" class="tl-ax-time">00:00</text>');
+          svg.push('<text x="'+(dx+redW).toFixed(1)+'" y="'+(plotBottom+13)+'" text-anchor="middle" class="tl-ax-time">08:00</text>');
+          svg.push('<text x="'+(dx+redW*2).toFixed(1)+'" y="'+(plotBottom+13)+'" text-anchor="middle" class="tl-ax-time">16:00</text>');
+          var dateCls='tl-ax-date'+(isSelDay?' is-sel':'')+(isBeforeMin?' is-dim':'');
+          svg.push('<text x="'+(dx+TL_DAY_W/2).toFixed(1)+'" y="'+(plotBottom+33)+'" text-anchor="middle" class="'+dateCls+'">'+escH(tlShortDate(D.depDates[dli]))+'</text>');
+        }
+        svg.push('<line x1="'+xCur+'" x2="'+xCur+'" y1="'+TL_PAD_T+'" y2="'+plotBottom+'" stroke="rgba(148,163,184,.42)" stroke-width="1"/>');
+        for(var gi=0;gi<ticksCur.length;gi++){
+          var gy=tickToY(ticksCur[gi]);
+          svg.push('<line x1="10" x2="'+xCur+'" y1="'+gy.toFixed(1)+'" y2="'+gy.toFixed(1)+'" stroke="rgba(15,23,42,.075)" stroke-width="1"/>');
+        }
+        svg.push('<rect x="10" y="'+TL_PAD_T+'" width="'+(xCur-10)+'" height="'+TL_INNER_H+'" fill="none" stroke="rgba(100,116,139,.38)" stroke-width="1"/>');
+
+        var normalCaps=[], selCaps=[], CAP_H=12, CAP_R=6, DOT_R=5.2;
+        for(var vi=0;vi<visLis.length;vi++){
+          var fli=visLis[vi], flist=flightsByLi[fli]||[], baseX=colX[fli];
+          var isDim=(minLead!=null&&D.leads[fli]<minLead);
+          for(var fj=0;fj<flist.length;fj++){
+            var f=flist[fj], depM=f[0]||0, price=f[1];
+            var airName=D.airNames[f[2]]||D.airShort[f[2]]||'';
+            var stops=f[3]||0, via=f[4]||'', dur=f[5]>0?f[5]:120, lmin=f[6]||0;
+            var isSel=(fli===selLi&&fj===selFi&&!isDim);
+            var xStart=baseX+(depM/1440)*TL_DAY_W;
+            var capW=(dur/1440)*TL_DAY_W;
+            capW=stops>0?Math.max(28,capW):Math.max(18,capW);
+            if(xStart+capW>totalW-6)capW=Math.max(16,totalW-6-xStart);
+            var cy=priceToY(price), pillX=xStart-CAP_R, pillW=capW+CAP_R;
+            var arrTxt=fmtArr(f).replace(/<[^>]+>/g,'');
+            var stopTxt=stops>0?('1 stop'+(via?' via '+via:'')+(lmin?' · '+fmtDur(lmin)+' layover':'')):'Direct';
+            var tipHtml='<b>'+escH(r[0]+' → '+r[1])+'</b><br>'
+              +escH(tlShortDate(D.depDates[fli]))+' · <b>'+hhmm(depM)+(arrTxt?' → '+arrTxt:'')+'</b> ('+escH(fmtDur(dur))+')<br>'
+              +escH(airName)+' · '+escH(stopTxt)+'<br>'
+              +'<b>'+escH(fmtMoney(price,0))+'</b>'+(isSel?' · <i>Selected</i>':(isDim?' · <i>Before previous flight</i>':' · Click to select'));
+            var gCls='tl-flight'+(isSel?' is-sel':'')+(isDim?' is-dim':'');
+            var g='<g class="'+gCls+'" data-tl-key="'+cfg.key+'" data-li="'+fli+'" data-fi="'+fj+'" data-tip="'+escH(tipHtml)+'">';
+            g+='<rect class="tl-pill" x="'+pillX.toFixed(1)+'" y="'+(cy-CAP_R).toFixed(1)+'" width="'+pillW.toFixed(1)+'" height="'+CAP_H+'" rx="'+CAP_R+'" ry="'+CAP_R+'"/>';
+            g+='<circle class="tl-dot" cx="'+xStart.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+DOT_R+'"/>';
+            if(stops>0){
+              var stopFrac=(lmin>0&&dur>lmin)?Math.min(0.66,Math.max(0.32,0.5-(lmin/dur)*0.12)):0.48;
+              var dot2X=xStart+Math.max(13,Math.min(capW-10,capW*stopFrac));
+              g+='<circle class="tl-dot" cx="'+dot2X.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+DOT_R+'"/>';
+            }
+            g+='</g>';
+            if(isSel)selCaps.push(g); else normalCaps.push(g);
+          }
+        }
+        svg.push(normalCaps.join(''));
+        svg.push(selCaps.join(''));
+        svg.push('</svg>');
+        canvasHtml=svg.join('');
+      }
+      TL_COLX[cfg.key]=colX;
+
+      var legHtml=showLegend
+        ?('<span class="tl-legend" aria-hidden="true">'
+          +'<span class="tl-leg-item"><span class="tl-leg-red"></span>00:00–08:00 red-eye</span>'
+          +'<span class="tl-leg-item"><span class="tl-leg-cap"><i></i></span>Direct</span>'
+          +'<span class="tl-leg-item"><span class="tl-leg-cap s1"><i></i><b></b></span>1 stop</span>'
+          +'</span>')
+        :'';
+
+      return '<div class="tl-card" id="tl-card-'+cfg.key+'" data-tl-card="'+cfg.key+'">'
+        +'<div class="tl-head">'
+        +'<div class="tl-title-grp">'
+        +'<span class="tl-badge '+cfg.badgeCls+'">'+escH(cfg.badge)+'</span>'
+        +'<span class="tl-route">'+escH(routeTxt)+'</span>'
+        +'<span class="tl-sel-info">'+selInfoHtml+'</span>'
+        +'</div>'
+        +'<div class="tl-ctrl">'+legHtml
+        +'<div class="tl-nav">'
+        +'<button type="button" class="tl-btn" data-tl-step="'+cfg.key+':-1" title="Scroll earlier dates" aria-label="Scroll '+escH(cfg.badge)+' timeline earlier">◀</button>'
+        +'<button type="button" class="tl-btn tl-center" data-tl-center="'+cfg.key+'" data-tl-selli="'+selLi+'" title="Center on selected date">'+TL_CENTER_SVG+'</button>'
+        +'<button type="button" class="tl-btn" data-tl-step="'+cfg.key+':1" title="Scroll later dates" aria-label="Scroll '+escH(cfg.badge)+' timeline later">▶</button>'
+        +'</div></div></div>'
+        +'<div class="tl-body">'
+        +'<div class="tl-yaxis" aria-hidden="true">'+yAxisHtml+'</div>'
+        +'<div class="tl-scroll" data-tl-key="'+cfg.key+'" tabindex="0" aria-label="Scrollable '+escH(cfg.badge)+' flight price timeline">'
+        +'<div class="tl-canvas">'+canvasHtml+'</div>'
+        +'</div></div></div>';
+    }
+
+    function renderTimelines(){
+      var stack=document.getElementById('timeline-stack');
+      if(!stack)return;
+
+      stack.querySelectorAll('.tl-scroll[data-tl-key]').forEach(function(el){
+        TL_SCROLL_MEM[el.dataset.tlKey]=el.scrollLeft;
+      });
+
+      var cfgs=[];
+      if(TRIP==='multi'){
+        renderMultiBuilder();
+        for(var i=0;i<MC.legs.length;i++){
+          var lg=MC.legs[i];
+          cfgs.push({
+            key:'leg'+i,legIdx:i,badge:'Flight '+(i+1),badgeCls:'leg',accent:'#0066B3',
+            ri:mcRouteIdx(lg),orig:lg.from,dest:lg.to,selLi:lg.li,selFi:lg.fi,
+            minLead:(i>0)?D.leads[MC.legs[i-1].li]:null
+          });
+        }
+      }else{
+        var outR=D.routes[SP.ri];
+        cfgs.push({
+          key:'out',badge:'Outbound',badgeCls:'out',accent:'#0066B3',
+          ri:SP.ri,orig:outR?outR[0]:'',dest:outR?outR[1]:'',selLi:SP.outLi,selFi:SP.outFi,minLead:null
+        });
+        if(TRIP==='return'){
+          var revRi=revRouteIdx(SP.ri), retR=D.routes[revRi];
+          cfgs.push({
+            key:'ret',badge:'Return',badgeCls:'ret',accent:'#059669',
+            ri:revRi,orig:retR?retR[0]:'',dest:retR?retR[1]:'',selLi:SP.retLi,selFi:SP.retFi,minLead:D.leads[SP.outLi]
+          });
+        }
+      }
+
+      var htmlParts=cfgs.map(function(c,idx){return buildTimelineCardHtml(c,idx===0);});
+
+      if(TRIP==='multi'){
+        var totUsd=0, allFound=true, chips=[], agentLegs=[];
+        for(var m=0;m<cfgs.length;m++){
+          var mc=cfgs[m], f=mc.resolvedFlight;
+          var oCode=MC_CITY_CODES[mc.orig]||mc.orig.slice(0,3).toUpperCase();
+          var dCode=MC_CITY_CODES[mc.dest]||mc.dest.slice(0,3).toUpperCase();
+          var dateStr=D.depDates[mc.selLi];
+          if(f){
+            totUsd+=f[1];
+            var stops=f[3]||0, via=f[4]||'';
+            chips.push('<span class="mc-sum-chip"><b>'+(m+1)+'. '+escH(oCode)+'→'+escH(dCode)+'</b> '+escH(tlShortDate(dateStr))+' · <b>'+escH(fmtMoney(f[1],0))+'</b></span>');
+            agentLegs.push({
+              orig:mc.orig,dest:mc.dest,date:dateStr,priceUsd:f[1],
+              airline:D.airNames[f[2]]||D.airShort[f[2]]||'',
+              depTime:hhmm(f[0]),durTxt:f[5]?fmtDur(f[5]):'',
+              stopTxt:stops>0?('1 stop'+(via?' via '+via:'')):'Direct'
+            });
+          }else{
+            allFound=false;
+            chips.push('<span class="mc-sum-chip"><b>'+(m+1)+'. '+escH(oCode)+'→'+escH(dCode)+'</b> '+escH(tlShortDate(dateStr))+' · –</span>');
+            agentLegs.push({orig:mc.orig,dest:mc.dest,date:dateStr,priceUsd:null});
+          }
+        }
+        window.AGENT_MULTI_LEGS=agentLegs;
+        htmlParts.push(
+          '<div class="mc-summary" id="mc-summary">'
+          +'<div class="mc-sum-left">'
+          +'<div class="mc-sum-title"><span class="mc-sum-total">'+(allFound&&totUsd>0?escH(fmtMoney(totUsd,0)):(totUsd>0?escH(fmtMoney(totUsd,0))+'+':'–'))+'</span>'
+          +'<span class="mc-sum-sub">Combined total ('+cfgs.length+' flights'+(FLEX_DATES?' · flex ±3d':'')+')</span></div>'
+          +'<div class="mc-sum-legs">'+chips.join('')+'</div>'
+          +'</div>'
+          +'<button type="button" class="mc-sum-btn" id="mc-agent-btn">Book '+cfgs.length+' flights with AI</button>'
+          +'</div>'
+        );
+        if(window.__setGlobeLegs){
+          window.__setGlobeLegs(MC.legs.map(function(l){return {orig:l.from,dest:l.to};}));
+        }
+      }else{
+        window.AGENT_MULTI_LEGS=null;
+        if(window.__setGlobeRoute&&D.routes[SP.ri]){
+          if(ORIG&&DEST&&ORIG!==DEST)window.__setGlobeRoute(ORIG,DEST);
+          else window.__setGlobeRoute(D.routes[SP.ri][0],D.routes[SP.ri][1]);
+        }
+      }
+
+      stack.innerHTML=htmlParts.join('');
+
+      cfgs.forEach(function(c){
+        var prev=TL_LAST_KEYS[c.key];
+        var changed=!prev||prev.ri!==c.ri||(prev.li!==c.selLi&&!TL_SKIP_CENTER[c.key]);
+        TL_SKIP_CENTER[c.key]=false;
+        TL_LAST_KEYS[c.key]={ri:c.ri,li:c.selLi};
+        var el=stack.querySelector('.tl-scroll[data-tl-key="'+c.key+'"]');
+        if(!el)return;
+        if(changed){
+          requestAnimationFrame(function(){centerTimeline(c.key,c.selLi,false);});
+        }else if(TL_SCROLL_MEM[c.key]!=null){
+          el.scrollLeft=TL_SCROLL_MEM[c.key];
+        }
+      });
+    }
+
+    (function bindTimelines(){
+      var stack=document.getElementById('timeline-stack');
+      if(!stack)return;
+
+      stack.addEventListener('click',function(e){
+        if(e.target.closest('#mc-agent-btn')){
+          openAgent(mcRouteIdx(MC.legs[0])>=0?mcRouteIdx(MC.legs[0]):SP.ri);
+          return;
+        }
+        var ctr=e.target.closest('[data-tl-center]');
+        if(ctr){
+          centerTimeline(ctr.dataset.tlCenter,parseInt(ctr.dataset.tlSelli,10),true);
+          return;
+        }
+        var stp=e.target.closest('[data-tl-step]');
+        if(stp){
+          var parts=stp.dataset.tlStep.split(':');
+          var key=parts[0], dir=parseInt(parts[1],10)||1;
+          var se=stack.querySelector('.tl-scroll[data-tl-key="'+key+'"]');
+          if(se&&se.scrollBy)se.scrollBy({left:dir*TL_DAY_W*2,behavior:'smooth'});
+          else if(se)se.scrollLeft+=dir*TL_DAY_W*2;
+          return;
+        }
+        var fl=e.target.closest('.tl-flight');
+        if(fl&&!fl.classList.contains('is-dim')){
+          var key=fl.dataset.tlKey;
+          var li=parseInt(fl.dataset.li,10);
+          var fi=parseInt(fl.dataset.fi,10);
+          hideTip();
+          if(key.indexOf('leg')===0){
+            var idx=parseInt(key.slice(3),10);
+            if(!MC.legs[idx])return;
+            if(idx>0&&D.leads[li]<D.leads[MC.legs[idx-1].li])return;
+            TL_SKIP_CENTER[key]=true;
+            MC.legs[idx].li=li;MC.legs[idx].fi=fi;
+            for(var k=idx+1;k<MC.legs.length;k++){
+              if(MC.legs[k].li<MC.legs[k-1].li){MC.legs[k].li=MC.legs[k-1].li;MC.legs[k].fi=0;}
+            }
+            renderTimelines();
+            return;
+          }
+          if(key==='ret'&&D.leads[li]<D.leads[SP.outLi])return;
+          if(key==='out'){
+            var dateChanged=(li!==SP.outLi)||!!SP.customOutDate;
+            TL_SKIP_CENTER.out=true;
+            SP.customOutDate=null;SP.dateMsg='';
+            SP.outLi=li;SP.outFi=fi;
+            if(dateChanged){
+              SP.customRetDate=null;
+              SP.retLi=nearestLeadIdx(D.leads[SP.outLi]+STAY,SP.outLi);
+              SP.retFi=0;
+              SP.retWin=[Math.max(0,SP.retLi-3),Math.min(D.leads.length-1,SP.retLi+4)];
+              renderPaneWindow('out',true);
+              renderPaneWindow('ret',true);
+            }else{
+              renderPaneWindow('out',false);
+            }
+          }else{
+            TL_SKIP_CENTER.ret=true;
+            SP.customRetDate=null;SP.dateMsg='';
+            SP.retLi=li;SP.retFi=fi;
+            renderPaneWindow('ret',true);
+          }
+          renderSplitSummary();
+        }
+      });
+
+      var dragEl=null,startX=0,startLeft=0,moved=false;
+      stack.addEventListener('pointerdown',function(e){
+        if(e.button!==0)return;
+        if(e.target.closest('.tl-flight'))return;
+        var el=e.target.closest('.tl-scroll');
+        if(!el)return;
+        dragEl=el;moved=false;startX=e.clientX;startLeft=el.scrollLeft;
+        el.classList.add('is-dragging');
+        if(el.setPointerCapture)try{el.setPointerCapture(e.pointerId);}catch(err){}
+      });
+      stack.addEventListener('pointermove',function(e){
+        if(!dragEl)return;
+        var dx=e.clientX-startX;
+        if(Math.abs(dx)>4)moved=true;
+        if(moved)dragEl.scrollLeft=startLeft-dx;
+      });
+      function endDrag(e){
+        if(!dragEl)return;
+        dragEl.classList.remove('is-dragging');
+        if(dragEl.releasePointerCapture)try{dragEl.releasePointerCapture(e.pointerId);}catch(err){}
+        dragEl=null;
+      }
+      stack.addEventListener('pointerup',endDrag);
+      stack.addEventListener('pointercancel',endDrag);
+    })();
 
     function setWindowsAroundSelection(){
       SP.outWin=[Math.max(0,SP.outLi-3),Math.min(D.leads.length-1,SP.outLi+4)];
@@ -3143,7 +3826,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
     }
 
     var rotLon=12,rotLat=48,zoom=1.0;
-    var route=null,anim=null,traceProg=0;
+    var route=null,multiLegs=null,anim=null,traceProg=0;
     var dragging=false,dragX=0,dragY=0;
     var lastTs=performance.now();
 
@@ -3345,6 +4028,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
       for(var ci=0;ci<cityPts.length;ci++){
         var cp=cityPts[ci];
         if(route&&(cp.name===route.orig||cp.name===route.dest))continue;
+        if(multiLegs&&multiLegs.cities&&multiLegs.cities.indexOf(cp.name)>=0)continue;
         var qc=rot(cp.v);
         if(qc[2]<=0.08)continue;
         var x=cx+qc[0]*projR,y=cy-qc[1]*projR;
@@ -3453,6 +4137,77 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
         }
       }
 
+      // 5b. Multi-city sequential crimson-red great-circle arcs
+      if(multiLegs&&multiLegs.arcs.length&&traceProg>0.001){
+        var nArcs=multiLegs.arcs.length;
+        var stepsM=44;
+        var drawnCities={};
+        function drawMultiNode(u,name){
+          if(drawnCities[name])return;
+          drawnCities[name]=true;
+          var p=rot(u);
+          if(p[2]<=0)return;
+          var px=cx+p[0]*projR, py=cy-p[1]*projR;
+          ctx.beginPath();
+          ctx.arc(px,py,4.1,0,Math.PI*2);
+          ctx.fillStyle='#dc2626';
+          ctx.fill();
+          ctx.lineWidth=1.7;
+          ctx.strokeStyle='#ffffff';
+          ctx.stroke();
+          var code=CITY_CODES[name]||name.slice(0,3).toUpperCase();
+          ctx.font='800 10px -apple-system,BlinkMacSystemFont,"Inter",sans-serif';
+          ctx.textAlign='center';ctx.textBaseline='middle';
+          var offY=(py<cy)?-12:12;
+          var lx=Math.max(22,Math.min(size-22,px));
+          var ly=Math.max(15,Math.min(size-15,py+offY));
+          ctx.lineWidth=3.2;ctx.strokeStyle='rgba(255,255,255,0.94)';ctx.strokeText(code,lx,ly);
+          ctx.fillStyle='#991b1b';ctx.fillText(code,lx,ly);
+        }
+        for(var mi=0;mi<nArcs;mi++){
+          var legProg=Math.max(0,Math.min(1,traceProg*nArcs-mi));
+          if(legProg<=0.001)continue;
+          var ar=multiLegs.arcs[mi];
+          var maxM=Math.max(1,Math.round(stepsM*legProg));
+          var liftM=0.044*Math.min(1,ar.omega/0.42)+0.015;
+          ctx.beginPath();
+          var shP=false;
+          for(var sm=0;sm<=maxM;sm++){
+            var fr=Math.min(legProg,sm/stepsM);
+            var sp=rot(slerp(ar.u1,ar.u2,ar.omega,fr));
+            if(sp[2]>-0.05){
+              var sx=cx+sp[0]*projR, sy=cy-sp[1]*projR;
+              if(!shP){ctx.moveTo(sx,sy);shP=true;}else ctx.lineTo(sx,sy);
+            }
+          }
+          ctx.strokeStyle='rgba(15,23,42,0.14)';ctx.lineWidth=1.4;ctx.lineCap='round';ctx.stroke();
+
+          var pts=[];
+          for(var am=0;am<=maxM;am++){
+            var afm=Math.min(legProg,am/stepsM);
+            var avm=slerp(ar.u1,ar.u2,ar.omega,afm);
+            var hm=1+liftM*Math.sin(Math.PI*afm);
+            var apm=rot([avm[0]*hm,avm[1]*hm,avm[2]*hm]);
+            if(apm[2]>-0.05)pts.push([cx+apm[0]*projR,cy-apm[1]*projR]);
+          }
+          if(pts.length>=2){
+            ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
+            for(var g1=1;g1<pts.length;g1++)ctx.lineTo(pts[g1][0],pts[g1][1]);
+            ctx.strokeStyle='rgba(220,38,38,0.24)';ctx.lineWidth=6;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();
+            ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
+            for(var g2=1;g2<pts.length;g2++)ctx.lineTo(pts[g2][0],pts[g2][1]);
+            ctx.strokeStyle='#dc2626';ctx.lineWidth=2.6;ctx.stroke();
+            if(legProg<0.995){
+              var tp=pts[pts.length-1];
+              ctx.beginPath();ctx.arc(tp[0],tp[1],3.4,0,Math.PI*2);
+              ctx.fillStyle='#ffffff';ctx.fill();ctx.lineWidth=1.8;ctx.strokeStyle='#dc2626';ctx.stroke();
+            }
+          }
+          drawMultiNode(ar.u1,ar.orig);
+          if(legProg>=0.95)drawMultiNode(ar.u2,ar.dest);
+        }
+      }
+
       // 6. Sunlit upper-right specular glow & spherical rim shading
       var spec=ctx.createRadialGradient(cx+viewR*0.36,cy-viewR*0.38,viewR*0.02,cx+viewR*0.30,cy-viewR*0.32,viewR*0.65);
       spec.addColorStop(0,'rgba(255,255,255,0.28)');
@@ -3481,6 +4236,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
     }
 
     function setGlobeRoute(orig,dest){
+      multiLegs=null;
       if(!orig||!dest||orig===dest||!CITY_COORDS[orig]||!CITY_COORDS[dest]){
         if(!route)return;
         route=null;
@@ -3541,7 +4297,50 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
     canvas.addEventListener('pointerup',endDrag);
     canvas.addEventListener('pointercancel',endDrag);
 
+    function setGlobeLegs(legs){
+      route=null;
+      if(!legs||!legs.length){multiLegs=null;return;}
+      var key=legs.map(function(l){return l.orig+'>'+l.dest;}).join('|');
+      if(multiLegs&&multiLegs.key===key)return;
+      var arcs=[],cities=[],sumX=0,sumY=0,sumZ=0,totalKm=0,chain=[];
+      for(var i=0;i<legs.length;i++){
+        var o=legs[i].orig,d=legs[i].dest;
+        if(!o||!d||o===d||!CITY_COORDS[o]||!CITY_COORDS[d])continue;
+        var c1=CITY_COORDS[o],c2=CITY_COORDS[d];
+        var u1=ll2xyz(c1[0],c1[1]),u2=ll2xyz(c2[0],c2[1]);
+        var dot=Math.max(-1,Math.min(1,u1[0]*u2[0]+u1[1]*u2[1]+u1[2]*u2[2]));
+        var omega=Math.acos(dot);
+        var distKm=Math.round(omega*6371);
+        totalKm+=distKm;
+        arcs.push({orig:o,dest:d,u1:u1,u2:u2,omega:omega,distKm:distKm});
+        if(cities.indexOf(o)<0){cities.push(o);sumX+=u1[0];sumY+=u1[1];sumZ+=u1[2];}
+        if(cities.indexOf(d)<0){cities.push(d);sumX+=u2[0];sumY+=u2[1];sumZ+=u2[2];}
+        var oCode=CITY_CODES[o]||o.slice(0,3).toUpperCase();
+        var dCode=CITY_CODES[d]||d.slice(0,3).toUpperCase();
+        if(!chain.length||chain[chain.length-1]!==oCode)chain.push(oCode);
+        chain.push(dCode);
+      }
+      if(!arcs.length){multiLegs=null;return;}
+      var ml=Math.hypot(sumX,sumY,sumZ)||1;
+      sumX/=ml;sumY/=ml;sumZ/=ml;
+      var midLat=Math.asin(Math.max(-1,Math.min(1,sumY)))/DEG;
+      var midLon=Math.atan2(sumX,sumZ)/DEG;
+      multiLegs={key:key,arcs:arcs,cities:cities,totalKm:totalKm,midLon:midLon,midLat:midLat};
+      var dLon=((midLon-rotLon+540)%360)-180;
+      if(pillEl){
+        pillEl.classList.add('has-route');
+        pillEl.innerHTML='<span class="gl-dot" aria-hidden="true"></span><span>'+escH(chain.join(' → '))+' · '+totalKm.toLocaleString('en-US')+' km</span>';
+      }
+      traceProg=0;
+      anim={
+        t0:performance.now(),spinDur:750,traceDelay:260,traceDur:1100,
+        sLon:rotLon,sLat:rotLat,sZoom:zoom,
+        dLon:dLon,tLat:midLat,tZoom:1.18,mode:'route'
+      };
+    }
+
     window.__setGlobeRoute=setGlobeRoute;
+    window.__setGlobeLegs=setGlobeLegs;
     requestAnimationFrame(drawFrame);
   })();
 
