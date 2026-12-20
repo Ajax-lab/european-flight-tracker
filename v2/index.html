@@ -665,6 +665,10 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
 .tl-trend-btn{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:11.5px;font-weight:700;color:#1e293b;background:rgba(255,255,255,.94);border:1px solid rgba(148,163,184,.55);border-radius:9999px;padding:4px 11px;cursor:pointer;line-height:1.3;white-space:nowrap;transition:background .12s,border-color .12s,color .12s}
 .tl-trend-btn:hover{border-color:#1d4ed8;color:#1d4ed8;background:#eff6ff}
 .tl-trend-btn.on{background:#1d4ed8;border-color:#1d4ed8;color:#ffffff;box-shadow:0 1px 4px rgba(29,78,216,.28)}
+.tl-axmode{display:inline-flex;align-items:center;background:rgba(226,232,240,.65);border:1px solid rgba(148,163,184,.45);border-radius:9999px;padding:2px;gap:2px}
+.tl-axmode button{font:inherit;font-size:11.5px;font-weight:700;color:#475569;background:transparent;border:0;border-radius:9999px;padding:3px 10px;cursor:pointer;line-height:1.3;white-space:nowrap;transition:background .12s,color .12s,box-shadow .12s}
+.tl-axmode button:hover{color:#0f172a}
+.tl-axmode button.on{background:#ffffff;color:#004C8C;box-shadow:0 1px 3px rgba(15,23,42,.12)}
 .tl-leg-trend{display:inline-block;width:18px;height:2.5px;border-radius:2px;background:#1d4ed8}
 .tl-trend-g{cursor:pointer}
 .tl-trend-halo{fill:none;stroke:rgba(255,255,255,.86);stroke-width:3.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
@@ -2950,6 +2954,8 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
     var TL_SCROLL_MEM={};
     var TL_TREND=false;
     try{TL_TREND=(localStorage.getItem('tlTrend')==='1');}catch(e){}
+    var TL_AXIS_MODE='stacked';
+    try{var _am=localStorage.getItem('tlAxisMode');if(_am==='split'||_am==='stacked')TL_AXIS_MODE=_am;}catch(e){}
     var TL_TREND_SVG='<svg width="14" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 9.5 C4 9.5, 5 3.5, 8 5.5 C10.5 7, 12 2.5, 15 2"/></svg>';
 
     function tlSmoothPath(pts){
@@ -3227,10 +3233,253 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
       }
       var xLeft=10, xRight=xCur, totalW=xCur+18;
 
+      var isSplit=(N>=2&&TL_AXIS_MODE==='split');
+      var yAxisHtml='', canvasHtml='', xSel=null;
+      if(isSplit){
+        // ---- SPLIT MODE: N flat-baseline strips stacked vertically inside one unified locked-scroll SVG ----
+        var splitPts=[], hasSplitFlights=false;
+        for(var sr0=0;sr0<N;sr0++){
+          var scfg0=cfgs[sr0], sraw=[];
+          for(var sc0=0;sc0<cols.length;sc0++){
+            var scol=cols[sc0];
+            if(scol.type!=='day')continue;
+            var sbkt=scfg0.flightsByK[scol.k];
+            if(!sbkt||!sbkt.fl.length)continue;
+            hasSplitFlights=true;
+            for(var sfi0=0;sfi0<sbkt.fl.length;sfi0++){
+              var sf=sbkt.fl[sfi0], sdm=sf[0]||0;
+              sraw.push({x:scol.x+(sdm/1440)*TL_DAY_W,p:sf[1]});
+            }
+          }
+          sraw.sort(function(a,b){return a.x-b.x||a.p-b.p;});
+          var smerged=[];
+          for(var spi=0;spi<sraw.length;spi++){
+            var spt=sraw[spi];
+            if(smerged.length&&Math.abs(spt.x-smerged[smerged.length-1].x)<2.5){
+              if(spt.p<smerged[smerged.length-1].p)smerged[smerged.length-1].p=spt.p;
+            }else smerged.push({x:spt.x,p:spt.p});
+          }
+          splitPts.push(smerged);
+        }
+
+        if(!hasSplitFlights){
+          canvasHtml='<div class="tl-empty">No flights match the current Stops / Departure time filters for the selected routes.</div>';
+        }else{
+          var fxRateS=(FXD.rates&&FXD.rates[CUR])||1;
+          var sTopH=N*20+12, sStripH=(N===2?142:(N===3?126:112)), sGap=10, sBotH=24;
+          var sTotalH=sTopH+N*sStripH+(N-1)*sGap+sBotH;
+          var sStripsBot=sTopH+N*sStripH+(N-1)*sGap;
+          var ywS=68, redWS=TL_DAY_W/3;
+          var dayColsS=cols.filter(function(cc){return cc.type==='day';});
+
+          var ySvgS=['<svg viewBox="0 0 '+ywS+' '+sTotalH+'" width="'+ywS+'" height="'+sTotalH+'">'];
+          for(var yrS=0;yrS<N;yrS++){
+            ySvgS.push('<text x="'+(ywS-6)+'" y="'+(14+yrS*20)+'" text-anchor="end" class="tl-ax-rtag" fill="'+cfgs[yrS].pal.hex+'">'+escH(cfgs[yrS].shortRoute)+'</text>');
+          }
+
+          var svgS=['<svg viewBox="0 0 '+totalW+' '+sTotalH+'" width="'+totalW+'" height="'+sTotalH+'" role="img" aria-label="Split flight price timelines">'];
+
+          // Top aligned colour-coded date headers (one row per route) + bottom time ticks
+          for(var hdS=0;hdS<dayColsS.length;hdS++){
+            var dcS=dayColsS[hdS], dxS=dcS.x, isSelDS=(dcS.k===0);
+            for(var hrS=0;hrS<N;hrS++){
+              var ryS=14+hrS*20;
+              var dHrS=addDays(cfgs[hrS].anchorDate,dcS.k);
+              if(isSelDS)svgS.push('<rect x="'+(dxS+10)+'" y="'+(ryS-12)+'" width="'+(TL_DAY_W-20)+'" height="16" rx="8" fill="'+cfgs[hrS].pal.softBg+'" stroke="'+cfgs[hrS].pal.border+'" stroke-width=".9"/>');
+              svgS.push('<text x="'+(dxS+TL_DAY_W/2).toFixed(1)+'" y="'+ryS+'" text-anchor="middle" class="tl-ax-date" fill="'+cfgs[hrS].pal.hex+'" font-weight="'+(isSelDS?'800':'700')+'">'+escH(tlCompactDate(dHrS))+' · ['+escH(cfgs[hrS].fullRoute)+']</text>');
+            }
+            svgS.push('<text x="'+(dxS+3)+'" y="'+(sStripsBot+15)+'" text-anchor="start" class="tl-ax-time" style="fill:'+cfgs[0].pal.dark+'">00:00</text>');
+            svgS.push('<text x="'+(dxS+redWS).toFixed(1)+'" y="'+(sStripsBot+15)+'" text-anchor="middle" class="tl-ax-time" style="fill:'+cfgs[0].pal.dark+'">08:00</text>');
+            svgS.push('<text x="'+(dxS+redWS*2).toFixed(1)+'" y="'+(sStripsBot+15)+'" text-anchor="middle" class="tl-ax-time" style="fill:'+cfgs[0].pal.dark+'">16:00</text>');
+          }
+
+          // Continuous full-height pale-red 00:00-08:00 red-eye columns across all strips (matching mockup!)
+          for(var rdS=0;rdS<cols.length;rdS++){
+            var colRS=cols[rdS];
+            if(colRS.type==='gap'){
+              svgS.push('<rect x="'+colRS.x+'" y="'+sTopH+'" width="'+TL_GAP_W+'" height="'+(sStripsBot-sTopH)+'" fill="rgba(241,245,249,.78)"/>');
+              svgS.push('<line x1="'+(colRS.x+TL_GAP_W/2)+'" x2="'+(colRS.x+TL_GAP_W/2)+'" y1="'+sTopH+'" y2="'+sStripsBot+'" stroke="rgba(148,163,184,.55)" stroke-dasharray="3,3" stroke-width="1"/>');
+              svgS.push('<text x="'+(colRS.x+TL_GAP_W/2)+'" y="'+(sStripsBot+16)+'" text-anchor="middle" class="tl-gap-lbl">+'+colRS.diff+'d</text>');
+              continue;
+            }
+            svgS.push('<rect x="'+colRS.x+'" y="'+sTopH+'" width="'+redWS.toFixed(1)+'" height="'+(sStripsBot-sTopH)+'" fill="rgba(239,68,68,.11)"/>');
+          }
+
+          // Render N flat-baseline strips: top = Route N-1 (Purple), ..., bottom = Route 0 (Blue)
+          for(var viS=0;viS<N;viS++){
+            var rS=(N-1)-viS;
+            var cfgS=cfgs[rS], palS=cfgS.pal, ptsS=splitPts[rS];
+            var stTop=sTopH+viS*(sStripH+sGap), stBot=stTop+sStripH;
+
+            // Gather prices for this route's independent Y-axis
+            var rPrices=[];
+            for(var pc=0;pc<dayColsS.length;pc++){
+              var pb=cfgS.flightsByK[dayColsS[pc].k];
+              if(!pb||!pb.fl.length)continue;
+              for(var pfj=0;pfj<pb.fl.length;pfj++){
+                rPrices.push(pb.fl[pfj][1]);
+                if(TL_TREND&&pb.fl[pfj].length>8&&pb.fl[pfj][8]){
+                  for(var phi=0;phi<pb.fl[pfj][8].length;phi++)rPrices.push(pb.fl[pfj][8][phi][1]);
+                }
+              }
+            }
+            if(!rPrices.length)rPrices=[100];
+            rPrices.sort(function(a,b){return a-b;});
+            var rpMax=rPrices[rPrices.length-1];
+            var rp96=rPrices[Math.min(rPrices.length-1,Math.floor(rPrices.length*0.96))];
+            var rCap=(rPrices.length>=12&&rpMax>rp96*1.55)?(rp96*1.18):rpMax;
+            if(cfgS.resolvedFlight&&cfgS.resolvedFlight[1]>rCap)rCap=cfgS.resolvedFlight[1];
+            var rMaxCur=Math.max(20,rCap*fxRateS);
+            var rStep=tlNiceStep(rMaxCur*1.12,3);
+            var rYMax=Math.ceil((rMaxCur*1.08)/rStep)*rStep;
+            if(rYMax<=0)rYMax=rStep*3;
+            var rTicks=[];
+            for(var rtv=0;rtv<=rYMax+rStep*0.01;rtv+=rStep)rTicks.push(rtv);
+            if(rTicks.length>5){
+              var rStep2=rStep*2; rTicks=[];
+              for(var rtv2=0;rtv2<=rYMax+rStep2*0.01;rtv2+=rStep2)rTicks.push(rtv2);
+            }
+
+            function rPriceToY(u){
+              var f=Math.max(0,Math.min(1,(u*fxRateS)/rYMax));
+              return Math.max(stTop+7,Math.min(stBot-7,stBot-f*sStripH));
+            }
+            function rEnvToY(u){
+              var f=Math.max(0,Math.min(1,(u*fxRateS)/rYMax));
+              return stBot-f*sStripH;
+            }
+            function rTickToY(cv){
+              return stBot-(cv/rYMax)*sStripH;
+            }
+
+            // Independent Y-axis for strip rS
+            ySvgS.push('<rect x="0" y="'+stTop+'" width="3.5" height="'+sStripH+'" fill="'+palS.hex+'"/>');
+            for(var rti=0;rti<rTicks.length;rti++){
+              var rty=rTickToY(rTicks[rti]);
+              if(rty<stTop+5)rty=stTop+5;
+              ySvgS.push('<line x1="'+(ywS-5)+'" x2="'+ywS+'" y1="'+rty.toFixed(1)+'" y2="'+rty.toFixed(1)+'" stroke="rgba(100,116,139,.45)" stroke-width="1"/>');
+              ySvgS.push('<text x="'+(ywS-8)+'" y="'+(rty+3.5).toFixed(1)+'" text-anchor="end" class="tl-ax-price">'+escH(fmtMoney(rTicks[rti]/fxRateS,0))+'</text>');
+            }
+            ySvgS.push('<line x1="0" x2="'+ywS+'" y1="'+stBot+'" y2="'+stBot+'" stroke="rgba(148,163,184,.42)" stroke-width="1"/>');
+
+            // Strip background, selected column tint, vertical day lines & horizontal gridlines
+            svgS.push('<g class="tl-split-strip" data-route-idx="'+rS+'">');
+            for(var dcs=0;dcs<dayColsS.length;dcs++){
+              var colS=dayColsS[dcs];
+              if(colS.k===0){
+                svgS.push('<rect x="'+colS.x+'" y="'+stTop+'" width="'+TL_DAY_W+'" height="'+sStripH+'" fill="rgba(240,249,255,.42)"/>');
+                svgS.push('<rect x="'+colS.x+'" y="'+stTop+'" width="'+TL_DAY_W+'" height="2.5" fill="'+palS.hex+'"/>');
+              }
+              svgS.push('<line x1="'+colS.x+'" x2="'+colS.x+'" y1="'+stTop+'" y2="'+stBot+'" stroke="rgba(148,163,184,.32)" stroke-width="1"/>');
+              svgS.push('<line x1="'+(colS.x+redWS).toFixed(1)+'" x2="'+(colS.x+redWS).toFixed(1)+'" y1="'+stTop+'" y2="'+stBot+'" stroke="rgba(239,68,68,.18)" stroke-width="1"/>');
+              svgS.push('<line x1="'+(colS.x+redWS*2).toFixed(1)+'" x2="'+(colS.x+redWS*2).toFixed(1)+'" y1="'+stTop+'" y2="'+stBot+'" stroke="rgba(148,163,184,.18)" stroke-dasharray="2,3" stroke-width="1"/>');
+            }
+            for(var rgi=0;rgi<rTicks.length;rgi++){
+              var rgy=rTickToY(rTicks[rgi]);
+              svgS.push('<line x1="'+xLeft+'" x2="'+xRight+'" y1="'+rgy.toFixed(1)+'" y2="'+rgy.toFixed(1)+'" stroke="rgba(15,23,42,.065)" stroke-width="1"/>');
+            }
+
+            // Flat-baseline area polygon & top curve
+            if(ptsS.length){
+              var sXs=[xLeft,xRight];
+              for(var uxi=0;uxi<ptsS.length;uxi++)sXs.push(ptsS[uxi].x);
+              sXs.sort(function(a,b){return a-b;});
+              var topCS=[];
+              for(var siS=0;siS<sXs.length;siS++){
+                var xx=sXs[siS];
+                if(xx<xLeft||xx>xRight)continue;
+                topCS.push(xx.toFixed(1)+','+rEnvToY(tlEvalEnv(ptsS,xx)).toFixed(1));
+              }
+              if(topCS.length>=2){
+                var sAreaD='M'+topCS.join(' L')+' L'+xRight.toFixed(1)+','+stBot.toFixed(1)+' L'+xLeft.toFixed(1)+','+stBot.toFixed(1)+' Z';
+                var sLineD='M'+topCS.join(' L');
+                svgS.push('<path class="tl-band" d="'+sAreaD+'" fill="'+palS.fill+'"/>');
+                svgS.push('<path class="tl-band-edge" d="'+sLineD+'" fill="none" stroke="'+palS.stroke+'" stroke-width="1.25"/>');
+              }
+            }
+
+            // Trend tails & flight markers for this strip
+            var sTrends=[], sNorm=[], sSel=[];
+            for(var fcS=0;fcS<dayColsS.length;fcS++){
+              var fcolS=dayColsS[fcS], fbktS=cfgS.flightsByK[fcolS.k];
+              if(!fbktS||!fbktS.fl.length)continue;
+              var fliS=fbktS.li, flistS=fbktS.fl, baseXS=fcolS.x;
+              var isDimS=(cfgS.minLead!=null&&D.leads[fliS]<cfgS.minLead);
+              for(var fjS=0;fjS<flistS.length;fjS++){
+                var fS=flistS[fjS], depMS=fS[0]||0, priceS=fS[1];
+                var airS=D.airNames[fS[2]]||D.airShort[fS[2]]||'';
+                var stopsS=fS[3]||0, viaS=fS[4]||'', durS=fS[5]>0?fS[5]:120, lminS=fS[6]||0;
+                var histS=(fS.length>8&&fS[8]&&fS[8].length>=2)?fS[8]:null;
+                var isSelS=(fliS===cfgS.selLi&&fjS===cfgS.resolvedSelFi&&!isDimS);
+                var xStS=baseXS+(depMS/1440)*TL_DAY_W;
+                var capWS=(durS/1440)*TL_DAY_W;
+                capWS=stopsS>0?Math.max(20,capWS):Math.max(12,capWS);
+                if(xStS+capWS>xRight-2)capWS=Math.max(12,xRight-2-xStS);
+                var cyS=rPriceToY(priceS);
+                var arrS=fmtArr(fS).replace(/<[^>]+>/g,'');
+                var stopTxtS=stopsS>0?('1 stop'+(viaS?' via '+viaS:'')+(lminS?' · '+fmtDur(lminS)+' layover':'')):'Direct';
+                var trendTipS='';
+                if(histS){
+                  var fpS=histS[0][1], lpS=histS[histS.length-1][1];
+                  var pctS=fpS>0?Math.round(((lpS-fpS)/fpS)*100):0;
+                  var pctTxtS=pctS===0?'0%':((pctS>0?'+':'')+pctS+'%');
+                  var seqS=histS.map(function(pt){return tlScanDateAgo(pt[0])+' '+fmtMoney(pt[1],0);}).join(' → ');
+                  trendTipS='<br><span style="color:'+palS.hex+'">Trend ('+histS.length+' scans): '+escH(seqS)+' ('+pctTxtS+')</span>';
+                }
+                var tipS='<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+palS.hex+';margin-right:5px;vertical-align:0"></span>'
+                  +'<b style="color:'+palS.dark+'">'+escH(cfgS.badge)+': '+escH(cfgS.orig+' → '+cfgS.dest)+'</b><br>'
+                  +escH(tlShortDate(D.depDates[fliS]))+' · <b>'+hhmm(depMS)+(arrS?' → '+arrS:'')+'</b> ('+escH(fmtDur(durS))+')<br>'
+                  +escH(airS)+' · '+escH(stopTxtS)+'<br>'
+                  +'Leg price: <b>'+escH(fmtMoney(priceS,0))+'</b>'+(isSelS?' · <i>Selected</i>':(isDimS?' · <i>Before previous flight</i>':' · Click to select'))
+                  +trendTipS;
+
+                if(TL_TREND&&histS){
+                  var maxDS=Math.max(1,histS[0][0]);
+                  var tailWS=Math.min(92,42+(maxDS-1)*16);
+                  var tPtsS=[];
+                  for(var hiS=0;hiS<histS.length;hiS++){
+                    tPtsS.push([Math.max(xLeft+2,xStS-(histS[hiS][0]/maxDS)*tailWS),rPriceToY(histS[hiS][1])]);
+                  }
+                  var pDS=tlSmoothPath(tPtsS);
+                  if(pDS){
+                    sTrends.push('<g class="tl-trend-g'+(isSelS?' is-sel':'')+(isDimS?' is-dim':'')+'" data-tl-key="'+cfgS.key+'" data-li="'+fliS+'" data-fi="'+fjS+'" data-tip="'+escH(tipS)+'">'
+                      +'<path class="tl-trend-halo" d="'+pDS+'"/><path class="tl-trend-line" style="stroke:'+palS.hex+'" d="'+pDS+'"/></g>');
+                  }
+                }
+
+                var xEndS=xStS+capWS, dRS=isSelS?4.2:3.6, d2RS=isSelS?3.3:2.9;
+                var gS='<g class="tl-flight'+(isSelS?' is-sel':'')+(isDimS?' is-dim':'')+'" data-tl-key="'+cfgS.key+'" data-li="'+fliS+'" data-fi="'+fjS+'" data-tip="'+escH(tipS)+'">'
+                  +'<line class="tl-hit" x1="'+(xStS-6).toFixed(1)+'" y1="'+cyS.toFixed(1)+'" x2="'+(xEndS+4).toFixed(1)+'" y2="'+cyS.toFixed(1)+'"/>'
+                  +'<line class="tl-ln" x1="'+xStS.toFixed(1)+'" y1="'+cyS.toFixed(1)+'" x2="'+xEndS.toFixed(1)+'" y2="'+cyS.toFixed(1)+'"/>'
+                  +'<line class="tl-ln" x1="'+xEndS.toFixed(1)+'" y1="'+(cyS-4).toFixed(1)+'" x2="'+xEndS.toFixed(1)+'" y2="'+(cyS+4).toFixed(1)+'"/>';
+                if(stopsS>0){
+                  var sfS=(lminS>0&&durS>lminS)?Math.min(0.66,Math.max(0.32,0.5-(lminS/durS)*0.12)):0.48;
+                  var d2XS=xStS+Math.max(9,Math.min(capWS-7,capWS*sfS));
+                  gS+='<circle class="tl-dot s2" cx="'+d2XS.toFixed(1)+'" cy="'+cyS.toFixed(1)+'" r="'+d2RS+'" fill="'+palS.hex+'"/>';
+                }
+                gS+='<circle class="tl-dot" cx="'+xStS.toFixed(1)+'" cy="'+cyS.toFixed(1)+'" r="'+dRS+'" fill="'+palS.hex+'"/></g>';
+                if(isSelS)sSel.push(gS); else sNorm.push(gS);
+              }
+            }
+            var hsS=sSel.length?' has-sel':'';
+            if(sTrends.length)svgS.push('<g class="tl-route-trends'+hsS+'" data-route-idx="'+rS+'">'+sTrends.join('')+'</g>');
+            svgS.push('<g class="tl-route-flights'+hsS+'" data-route-idx="'+rS+'">'+sNorm.join('')+sSel.join('')+'</g>');
+            svgS.push('<rect x="'+xLeft+'" y="'+stTop+'" width="'+(xRight-xLeft)+'" height="'+sStripH+'" fill="none" stroke="rgba(100,116,139,.48)" stroke-width="1"/>');
+            svgS.push('</g>');
+          }
+
+          ySvgS.push('</svg>');
+          svgS.push('</svg>');
+          yAxisHtml=ySvgS.join('');
+          canvasHtml=svgS.join('');
+        }
+        xSel=(colX[0]!=null?colX[0]:xLeft)+TL_DAY_W/2;
+      }else{
+
       // Compute xSel (Route 0 selected flight X) and per-route horizontal shiftPx[r]
       // so all selected flights stack on the exact same vertical line x = xSel!
       var selF0=cfgs[0]?cfgs[0].resolvedFlight:null;
-      var xSel=(colX[0]!=null?colX[0]:xLeft)+((selF0?(selF0[0]||0):720)/1440)*TL_DAY_W;
+      xSel=(colX[0]!=null?colX[0]:xLeft)+((selF0?(selF0[0]||0):720)/1440)*TL_DAY_W;
       var shiftPx=[];
       for(var sr=0;sr<N;sr++){
         if(sr===0){
@@ -3331,7 +3580,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
         }
       }
 
-      var yAxisHtml='', canvasHtml='';
+
       if(!hasAnyFlights||!allStacked.length){
         canvasHtml='<div class="tl-empty">No flights match the current Stops / Departure time filters for the selected routes.</div>';
       }else{
@@ -3653,6 +3902,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
         svg.push('</svg>');
         canvasHtml=svg.join('');
       }
+      }
       TL_COLX.merged=colX;
       TL_CENTER_X.merged=xSel;
 
@@ -3678,7 +3928,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
         );
       }
 
-      var titleTxt=N===1?(cityWithCode(cfgs[0].orig)+' → '+cityWithCode(cfgs[0].dest)):(N===2?'Stacked Return Timeline':'Stacked Multi-City Timeline ('+N+' legs)');
+      var titleTxt=N===1?(cityWithCode(cfgs[0].orig)+' → '+cityWithCode(cfgs[0].dest)):(N===2?(isSplit?'Split Return Timelines':'Stacked Return Timeline'):(isSplit?'Split Multi-City Timelines ('+N+' legs)':'Stacked Multi-City Timeline ('+N+' legs)'));
       var badgeTxt=N===1?'One-way':(N===2?'Return':'Multi-city');
       var selSummaryHtml='';
       if(N===1&&cfgs[0].resolvedFlight){
@@ -3698,6 +3948,12 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
         +'</span>';
       var trendBtnHtml='<button type="button" class="tl-trend-btn'+(TL_TREND?' on':'')+'" data-tl-trend="1" aria-pressed="'+(TL_TREND?'true':'false')+'" title="Overlay compressed historical price trend curves (up to 30 days; '+nHistDays+' scan days populated)">'+TL_TREND_SVG+'<span>Show 30-day price trend</span></button>';
 
+      var axisToggleHtml=(N>=2)
+        ?('<div class="tl-axmode" role="group" aria-label="Timeline axis mode">'
+          +'<button type="button" class="'+(isSplit?'':'on')+'" data-tl-axmode="stacked" aria-pressed="'+(isSplit?'false':'true')+'">Stacked</button>'
+          +'<button type="button" class="'+(isSplit?'on':'')+'" data-tl-axmode="split" aria-pressed="'+(isSplit?'true':'false')+'">Split</button>'
+          +'</div>')
+        :'';
       return '<div class="tl-card" id="tl-card-merged" data-tl-card="merged">'
         +'<div class="tl-head">'
         +'<div class="tl-title-grp">'
@@ -3705,7 +3961,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
         +'<span class="tl-route">'+escH(titleTxt)+'</span>'
         +'<span class="tl-sel-info">'+selSummaryHtml+'</span>'
         +'</div>'
-        +'<div class="tl-ctrl">'+legHtml+trendBtnHtml
+        +'<div class="tl-ctrl">'+legHtml+axisToggleHtml+trendBtnHtml
         +'<div class="tl-nav">'
         +'<button type="button" class="tl-btn" data-tl-step="merged:-1" title="Scroll all routes earlier" aria-label="Scroll timeline earlier">◀</button>'
         +'<button type="button" class="tl-btn tl-center" data-tl-center="merged" data-tl-selli="0" title="Center on stacked selected flights">'+TL_CENTER_SVG+'</button>'
@@ -3822,6 +4078,17 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
       stack.addEventListener('click',function(e){
         if(e.target.closest('#mc-agent-btn')){
           openAgent(mcRouteIdx(MC.legs[0])>=0?mcRouteIdx(MC.legs[0]):SP.ri);
+          return;
+        }
+        var axm=e.target.closest('[data-tl-axmode]');
+        if(axm){
+          var nv=axm.dataset.tlAxmode;
+          if((nv==='stacked'||nv==='split')&&nv!==TL_AXIS_MODE){
+            TL_AXIS_MODE=nv;
+            try{localStorage.setItem('tlAxisMode',TL_AXIS_MODE);}catch(err){}
+            TL_LAST_KEYS.merged=null;
+            renderTimelines();
+          }
           return;
         }
         var trb=e.target.closest('[data-tl-trend]');
