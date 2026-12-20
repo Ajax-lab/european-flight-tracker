@@ -638,6 +638,17 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
 .tl-canvas svg{display:block}
 .tl-empty{display:flex;align-items:center;justify-content:center;height:262px;padding:16px;color:var(--muted);font-size:13px;text-align:center}
 .tl-flight{cursor:pointer}
+.tl-flight .tl-hit{stroke:transparent;stroke-width:12;stroke-linecap:round}
+.tl-flight .tl-ln{stroke:#0f172a;stroke-width:1.5;stroke-linecap:round;transition:stroke .12s}
+.tl-flight .tl-dot{fill:#0f172a !important;stroke:#475569;stroke-width:.9}
+.tl-flight:hover .tl-ln{stroke:#004C8C}
+.tl-flight:hover .tl-dot{fill:#004C8C !important}
+.tl-flight.is-sel .tl-ln{stroke:#0066B3;stroke-width:2}
+.tl-flight.is-sel .tl-dot{fill:#0066B3 !important;stroke:#ffffff;stroke-width:1.2;filter:drop-shadow(0 0 3px rgba(0,102,179,.7))}
+.tl-leg-cap{width:22px !important;height:9px !important;border:0 !important;border-radius:0 !important;background:linear-gradient(#0f172a,#0f172a) center/100% 1.5px no-repeat !important;border-right:1.5px solid #0f172a !important}
+.tl-leg-cap i{width:6px !important;height:6px !important;margin-left:0 !important}
+.tl-leg-cap.s1{width:28px !important}
+.tl-leg-cap.s1 b{width:5px !important;height:5px !important;margin-left:6px !important}
 .tl-flight .tl-pill{fill:rgba(226,232,240,.92);stroke:#334155;stroke-width:1.25;transition:fill .12s,stroke .12s,stroke-width .12s}
 .tl-flight .tl-dot{fill:#0f172a;transition:fill .12s}
 .tl-flight:hover .tl-pill{fill:#e0f2fe;stroke:#0066B3;stroke-width:1.6}
@@ -3262,7 +3273,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
             var isSel=(fli===selLi&&fj===selFi&&!isDim);
             var xStart=baseX+(depM/1440)*TL_DAY_W;
             var capW=(dur/1440)*TL_DAY_W;
-            capW=stops>0?Math.max(28,capW):Math.max(18,capW);
+            capW=stops>0?Math.max(20,capW):Math.max(12,capW);
             if(xStart+capW>totalW-6)capW=Math.max(16,totalW-6-xStart);
             var cy=priceToY(price), pillX=xStart-CAP_R, pillW=capW+CAP_R;
             var arrTxt=fmtArr(f).replace(/<[^>]+>/g,'');
@@ -3303,13 +3314,16 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
 
             var gCls='tl-flight'+(isSel?' is-sel':'')+(isDim?' is-dim':'');
             var g='<g class="'+gCls+'" data-tl-key="'+cfg.key+'" data-li="'+fli+'" data-fi="'+fj+'" data-tip="'+escH(tipHtml)+'">';
-            g+='<rect class="tl-pill" x="'+pillX.toFixed(1)+'" y="'+(cy-CAP_R).toFixed(1)+'" width="'+pillW.toFixed(1)+'" height="'+CAP_H+'" rx="'+CAP_R+'" ry="'+CAP_R+'"/>';
-            g+='<circle class="tl-dot" cx="'+xStart.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+DOT_R+'"/>';
+            var xEnd=xStart+capW;
+            g+='<line class="tl-hit" x1="'+(xStart-6).toFixed(1)+'" y1="'+cy.toFixed(1)+'" x2="'+(xEnd+4).toFixed(1)+'" y2="'+cy.toFixed(1)+'"/>';
+            g+='<line class="tl-ln" x1="'+xStart.toFixed(1)+'" y1="'+cy.toFixed(1)+'" x2="'+xEnd.toFixed(1)+'" y2="'+cy.toFixed(1)+'"/>';
+            g+='<line class="tl-ln" x1="'+xEnd.toFixed(1)+'" y1="'+(cy-4).toFixed(1)+'" x2="'+xEnd.toFixed(1)+'" y2="'+(cy+4).toFixed(1)+'"/>';
             if(stops>0){
               var stopFrac=(lmin>0&&dur>lmin)?Math.min(0.66,Math.max(0.32,0.5-(lmin/dur)*0.12)):0.48;
-              var dot2X=xStart+Math.max(13,Math.min(capW-10,capW*stopFrac));
-              g+='<circle class="tl-dot" cx="'+dot2X.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+DOT_R+'"/>';
+              var dot2X=xStart+Math.max(9,Math.min(capW-7,capW*stopFrac));
+              g+='<circle class="tl-dot s2" cx="'+dot2X.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="2.9"/>';
             }
+            g+='<circle class="tl-dot" cx="'+xStart.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="3.4"/>';
             g+='</g>';
             if(isSel)selCaps.push(g); else normalCaps.push(g);
           }
