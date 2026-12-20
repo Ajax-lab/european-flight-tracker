@@ -732,6 +732,113 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 .cb-wrap,.filters input[type=date],.stay-len-sel,.todbar .tod-btn,.flex-toggle,.route-swap,.mc-city,.mc-date,.tl-btn,.tl-trend-btn,.sp-ex-pill,.sp-route-ctrl select,.fl-pick select{background-color:rgba(255,255,255,.82)}
 .tl-body{background:#ffffff !important;opacity:1;margin:0 10px 10px;border:1px solid rgba(148,163,184,.45);border-radius:10px;overflow:hidden}
 .tl-yaxis,.tl-scroll,.tl-canvas,.tl-split-rows,.tl-split-row,.sp-grid,.sp-list,.sp-ex-card,.trend-wrap,.tl-trend{background:#ffffff !important;opacity:1}
+/* Header: no top bar card — float cleanly over muted sky with crisp contrast */
+.topbar2{position:relative !important;top:auto;background:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;border:0 !important;box-shadow:none !important;margin-bottom:4px}
+.topbar2 .in{padding:12px 0 6px}
+.av-title{color:#0b2239 !important;text-shadow:0 1px 12px rgba(255,255,255,.92),0 1px 2px rgba(255,255,255,.96)}
+.av-sub{color:#16324f !important;font-weight:700;text-shadow:0 1px 10px rgba(255,255,255,.9),0 1px 2px rgba(255,255,255,.95)}
+.topbar2 .fresh{background:rgba(255,255,255,.76);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#0f2942;font-weight:600;padding:4px 10px;border-radius:9999px;border:1px solid rgba(255,255,255,.85);box-shadow:0 2px 8px rgba(15,40,70,.08)}
+.topbar2 .versel,.topbar2 .fxsel{background:rgba(255,255,255,.84);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(15,40,70,.14);box-shadow:0 2px 10px rgba(15,40,70,.09)}
+.topbar2 .hbtn{background:rgba(255,255,255,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-color:rgba(15,40,70,.18);color:#0f2942;box-shadow:0 2px 10px rgba(15,40,70,.09)}
+.topbar2 .hbtn:hover{background:#ffffff}
+.topbar2 .hbtn.primary{background:#0066B3;border-color:#00529B;color:#ffffff;box-shadow:0 3px 12px rgba(0,102,179,.28)}
+.topbar2 .hbtn.primary:hover{background:#00529B}
+.sky-eyebrow{margin:0 0 10px}
+.sky-tagline{color:#0f2942 !important;text-shadow:0 1px 10px rgba(255,255,255,.92),0 1px 2px rgba(255,255,255,.96);font-weight:600}
+
+/* Optional TO & Explore trips button */
+.route-pickers{max-width:780px !important}
+.cb-opt-tag{font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.03em;text-transform:lowercase;color:#0066B3;background:rgba(0,102,179,.10);border-radius:9999px;padding:1px 5px;margin-left:3px;vertical-align:1px}
+.cb-dest-opt .cb-wrap{border-style:dashed;border-color:rgba(0,102,179,.42)}
+.cb-dest-opt.has-val .cb-wrap{border-style:solid;border-color:var(--line)}
+.explore-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:9999px;border:1px solid rgba(0,102,179,.38);background:rgba(255,255,255,.88);color:#004C8C;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background .14s,color .14s,border-color .14s,box-shadow .14s}
+.explore-btn:hover{background:#eef7ff;border-color:#0066B3;box-shadow:0 2px 10px rgba(0,102,179,.14)}
+.explore-btn.on{background:#0066B3;color:#ffffff;border-color:#00529B;box-shadow:0 3px 12px rgba(0,102,179,.28)}
+.exp-btn-badge{display:none;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9999px;font-size:11px;font-weight:800;background:#ffffff;color:#0066B3}
+.explore-btn.on .exp-btn-badge.show{display:inline-flex}
+.explore-btn:not(.on) .exp-btn-badge.show{display:inline-flex;background:#0066B3;color:#ffffff}
+
+/* Multi-pick Explore category panel */
+.exp-cat-panel{display:flex;flex-direction:column;gap:8px;width:100%}
+.exp-cat-grid{display:flex;flex-wrap:wrap;gap:6px}
+.exp-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:9999px;border:1px solid rgba(148,163,184,.5);background:rgba(255,255,255,.84);color:#1e293b;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;transition:background .12s,border-color .12s,color .12s,transform .1s}
+.exp-pill:hover{background:#ffffff;border-color:#0066B3;color:#004C8C}
+.exp-pill.on{background:#0066B3;border-color:#00529B;color:#ffffff;box-shadow:0 2px 8px rgba(0,102,179,.22)}
+.exp-pill .ep-ic{font-size:13px;line-height:1}
+.exp-cat-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:#334155}
+.exp-cat-status{font-weight:600}
+.exp-cat-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.exp-clear-btn{border:1px solid rgba(220,38,38,.32);background:rgba(254,242,242,.9);color:#b91c1c;border-radius:9999px;padding:3px 10px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
+.exp-clear-btn:hover{background:#fee2e2}
+.exp-clear-btn.is-hidden{display:none}
+.exp-sort-wrap{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#475569}
+.exp-sort-wrap select{font:inherit;font-size:12px;font-weight:600;color:#0f172a;background:rgba(255,255,255,.88);border:1px solid rgba(148,163,184,.5);border-radius:9999px;padding:3px 10px;cursor:pointer}
+
+/* Explore Trips main section & cards */
+.exp-sec{margin:14px 0 22px}
+.exp-sec.is-hidden,.tl-stack.is-hidden{display:none !important}
+.exp-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.54);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.58);box-shadow:0 8px 24px rgba(15,40,70,.09)}
+.exp-title{margin:0;font-size:18px;font-weight:800;color:#0f172a;letter-spacing:-.015em}
+.exp-sub{display:block;font-size:12.5px;color:#334155;font-weight:500;margin-top:2px}
+.exp-head-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.exp-count{font-size:12.5px;font-weight:700;color:#004C8C;background:rgba(255,255,255,.82);padding:4px 10px;border-radius:9999px;border:1px solid rgba(0,102,179,.2)}
+.exp-exit-btn{font:inherit;font-size:12px;font-weight:700;color:#334155;background:rgba(255,255,255,.84);border:1px solid rgba(148,163,184,.48);border-radius:9999px;padding:5px 12px;cursor:pointer}
+.exp-exit-btn:hover{background:#ffffff;color:#0066B3;border-color:#0066B3}
+
+.exp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+@media (max-width:1120px){.exp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){
+  .exp-grid{grid-template-columns:1fr;gap:14px}
+  .route-pickers{grid-template-columns:1fr 28px 1fr !important}
+  .cb-dest-opt .cb-input{font-size:13px !important}
+  .explore-btn{grid-column:1 / -1;justify-content:center;width:100%}
+}
+
+.exp-card{position:relative;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.62);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.68);box-shadow:0 8px 26px rgba(15,40,70,.10);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;cursor:pointer}
+.exp-card:hover,.exp-card.is-open{transform:translateY(-2px);box-shadow:0 14px 34px rgba(15,40,70,.16);border-color:rgba(0,102,179,.42);background:rgba(255,255,255,.80)}
+.exp-media{position:relative;height:185px;overflow:hidden;background:#dbeafe}
+.exp-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+.exp-card:hover .exp-media img{transform:scale(1.03)}
+.exp-media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,23,42,.18) 0%,rgba(15,23,42,0) 42%,rgba(15,23,42,.62) 100%);pointer-events:none}
+.exp-tags{position:absolute;top:10px;left:10px;right:104px;display:flex;flex-wrap:wrap;gap:4px;z-index:2}
+.exp-tag{font-size:10.5px;font-weight:700;color:#0f172a;background:rgba(255,255,255,.90);backdrop-filter:blur(6px);padding:2px 8px;border-radius:9999px;white-space:nowrap}
+.exp-tag.matched{background:#0066B3;color:#ffffff}
+.exp-price-badge{position:absolute;top:10px;right:10px;z-index:2;display:flex;flex-direction:column;align-items:flex-end;background:rgba(15,23,42,.84);backdrop-filter:blur(8px);color:#ffffff;padding:5px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.22);line-height:1.15}
+.exp-price-badge .ep-lbl{font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;opacity:.82}
+.exp-price-badge .ep-val{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.exp-media-cap{position:absolute;left:12px;right:12px;bottom:10px;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;color:#ffffff}
+.exp-city{font-size:18px;font-weight:800;letter-spacing:-.015em;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.exp-code{font-size:11px;font-weight:700;opacity:.88;margin-left:5px;background:rgba(255,255,255,.2);padding:1px 6px;border-radius:6px}
+.exp-ftime{font-size:11.5px;font-weight:700;background:rgba(15,23,42,.66);padding:3px 8px;border-radius:9999px;white-space:nowrap;backdrop-filter:blur(4px)}
+
+.exp-body{padding:13px 14px 12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.exp-trip-title{font-size:14.5px;font-weight:800;color:#0f172a;line-height:1.25}
+.exp-summary{font-size:12.5px;color:#334155;line-height:1.45;margin:0}
+.exp-todo{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.exp-todo li{font-size:12px;color:#1e293b;line-height:1.35;padding-left:14px;position:relative}
+.exp-todo li::before{content:"•";position:absolute;left:3px;color:#0066B3;font-weight:900}
+.exp-foot{margin-top:auto;padding-top:9px;border-top:1px solid rgba(148,163,184,.28);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.exp-cost-meta{display:flex;flex-direction:column;gap:1px}
+.exp-cost-main{font-size:12.5px;font-weight:800;color:#0f172a;font-variant-numeric:tabular-nums}
+.exp-cost-sub{font-size:11px;color:#475569;font-weight:600}
+.exp-more-cue{font-size:11.5px;font-weight:700;color:#0066B3;display:inline-flex;align-items:center;gap:4px;background:rgba(0,102,179,.08);padding:4px 9px;border-radius:9999px}
+.exp-card.is-open .exp-more-cue{background:#0066B3;color:#ffffff}
+
+/* Hover / Click Pricing Alternatives Drawer */
+.exp-drawer{display:none;background:#ffffff;border-top:1px solid rgba(148,163,184,.35);padding:12px 14px 14px;flex-direction:column;gap:8px;cursor:default}
+.exp-card:hover .exp-drawer,.exp-card.is-open .exp-drawer{display:flex}
+.exp-dr-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#475569;display:flex;align-items:center;justify-content:space-between}
+.exp-alt{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0}
+.exp-alt.save{background:#f0fdf4;border-color:#bbf7d0}
+.exp-alt-l{display:flex;flex-direction:column;gap:2px;min-width:0}
+.exp-alt-k{font-size:11px;font-weight:800;color:#0f172a;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.exp-alt-v{font-size:11.5px;color:#475569;line-height:1.35}
+.exp-alt-p{font-size:13.5px;font-weight:800;color:#0f172a;white-space:nowrap;font-variant-numeric:tabular-nums}
+.exp-save-pill{font-size:10px;font-weight:800;color:#15803d;background:#dcfce7;border:1px solid #86efac;padding:1px 6px;border-radius:9999px}
+.exp-open-tl{width:100%;margin-top:2px;padding:8px 12px;border-radius:10px;border:1px solid #0066B3;background:#0066B3;color:#ffffff;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;text-align:center;transition:background .12s}
+.exp-open-tl:hover{background:#00529B}
+.exp-empty{grid-column:1 / -1;padding:32px 20px;text-align:center;border-radius:16px;background:rgba(255,255,255,.68);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.7);color:#334155;font-size:14px;font-weight:600}
+
 </style></head><body><div class="wrap">
 <div class="topbar2"><div class="in">
 <div class="brand"><div class="av-brand"><svg class="av-globe" viewBox="-8 0 112 46" width="88" height="36" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g fill="#ffffff" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M68 22 C74 12 84 6 102 9 C100 13 96 15 92 16 Q93 18 89 19 Q90 21.5 86 22 Q87 25 82 25 Q83 28 78 28 Q78.5 31 73 31 Q71 33 67 31 Z"/><path d="M71 21 C77 14 85 11 95 12" fill="none"/><path d="M90 16.5 L80 19.2 M86 21.8 L76.5 23.4 M81.5 25 L73 26.6" fill="none" stroke-width="1.1"/><g transform="matrix(-1 0 0 1 96 0)"><path d="M68 22 C74 12 84 6 102 9 C100 13 96 15 92 16 Q93 18 89 19 Q90 21.5 86 22 Q87 25 82 25 Q83 28 78 28 Q78.5 31 73 31 Q71 33 67 31 Z"/><path d="M71 21 C77 14 85 11 95 12" fill="none"/><path d="M90 16.5 L80 19.2 M86 21.8 L76.5 23.4 M81.5 25 L73 26.6" fill="none" stroke-width="1.1"/></g></g><defs><clipPath id="av-gclip"><circle cx="48" cy="24" r="21.5"/></clipPath></defs><circle cx="48" cy="24" r="22.5" fill="#0066B3"/><g clip-path="url(#av-gclip)" fill="none" stroke="#ffffff" stroke-linecap="round"><line x1="26" y1="24" x2="70" y2="24" stroke-width="1.85"/><path d="M 27 16.5 Q 48 20.5 69 16.5" stroke-width="1.65"/><path d="M 31 9.5 Q 48 14 65 9.5" stroke-width="1.5"/><path d="M 27 31.5 Q 48 27.5 69 31.5" stroke-width="1.65"/><path d="M 31 38.5 Q 48 34 65 38.5" stroke-width="1.5"/><line x1="48" y1="2" x2="48" y2="46" stroke-width="1.85"/><ellipse cx="48" cy="24" rx="9.5" ry="22" stroke-width="1.65"/><ellipse cx="48" cy="24" rx="17" ry="22" stroke-width="1.5"/></g><circle cx="48" cy="24" r="21.8" fill="none" stroke="#0066B3" stroke-width="1.5"/></svg><div class="av-wordmark"><h1 class="av-title">Wingskip</h1><span class="av-sub">We make travel fun again</span></div></div><span class="fresh" title="Latest scan 2026-12-20 · finished 18:38 CET · Day 3 · Economy · 1 adult · updated daily 08:00 CET">Sun 20 Dec 2026 · 870 routes</span></div>
@@ -742,7 +849,6 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 
 <div class="sky-hero"><div class="sky-hero-inner">
 <div class="sky-eyebrow">
-<span class="sky-pill"><span class="sun-dot" aria-hidden="true"></span>Golden-Age European Airfare Intelligence</span>
 <span class="sky-tagline">Live one-way &amp; return fares, 3★–4★ hotels &amp; airport car rentals across 30 European cities</span>
 </div>
 <section class="filters" role="region" aria-label="Flight selection">
@@ -753,14 +859,31 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 <div class="route-pickers">
 <div class="cb" id="f-origin-box">
 <input type="hidden" id="f-origin" value="">
-<div class="cb-wrap"><span class="cb-prefix">From</span><input type="text" class="cb-input" id="f-origin-input" placeholder="All origins" aria-label="From origin city or airport" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off"><button type="button" class="cb-clear" aria-label="Clear origin">×</button><button type="button" class="cb-chev" aria-label="Toggle origin list" tabindex="-1">▾</button></div>
+<div class="cb-wrap"><span class="cb-prefix">From</span><input type="text" class="cb-input" id="f-origin-input" placeholder="Pick origin (e.g. London)" aria-label="From origin city or airport" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off"><button type="button" class="cb-clear" aria-label="Clear origin">×</button><button type="button" class="cb-chev" aria-label="Toggle origin list" tabindex="-1">▾</button></div>
 <div class="cb-menu" role="listbox" aria-label="Origin cities"></div>
 </div>
 <button type="button" class="route-swap" id="f-route-swap" title="Swap From and To" aria-label="Swap From and To">⇄</button>
-<div class="cb" id="f-dest-box">
+<div class="cb cb-dest-opt" id="f-dest-box">
 <input type="hidden" id="f-dest" value="">
-<div class="cb-wrap"><span class="cb-prefix">To</span><input type="text" class="cb-input" id="f-dest-input" placeholder="All destinations" aria-label="To destination city or airport" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off"><button type="button" class="cb-clear" aria-label="Clear destination">×</button><button type="button" class="cb-chev" aria-label="Toggle destination list" tabindex="-1">▾</button></div>
+<div class="cb-wrap"><span class="cb-prefix">To <em class="cb-opt-tag">optional</em></span><input type="text" class="cb-input" id="f-dest-input" placeholder="Anywhere (optional)" aria-label="To destination city or airport (optional)" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off"><button type="button" class="cb-clear" aria-label="Clear destination">×</button><button type="button" class="cb-chev" aria-label="Toggle destination list" tabindex="-1">▾</button></div>
 <div class="cb-menu" role="listbox" aria-label="Destination cities"></div>
+</div>
+<button type="button" class="explore-btn" id="btn-explore-trips" aria-pressed="false" aria-expanded="false" title="Browse curated trip ideas without picking a destination">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+<span>Explore trips</span><span class="exp-btn-badge" id="explore-btn-badge"></span>
+</button>
+</div>
+</div>
+</div>
+<div class="frow-item is-hidden" id="explore-cat-row">
+<span class="flabel">Explore</span>
+<div class="fctrl exp-cat-panel" id="explore-cat-panel">
+<div class="exp-cat-grid" id="explore-cat-grid" role="group" aria-label="Trip categories (multi-select)"></div>
+<div class="exp-cat-meta">
+<span class="exp-cat-status" id="explore-cat-status">Pick one or more themes, or browse all destinations</span>
+<div class="exp-cat-actions">
+<button type="button" class="exp-clear-btn is-hidden" id="explore-cat-clear">Clear categories</button>
+<label class="exp-sort-wrap"><span>Sort</span><select id="explore-sort" aria-label="Sort trip ideas"><option value="match">Best match</option><option value="price">Lowest price</option><option value="duration">Shortest flight</option></select></label>
 </div>
 </div>
 </div>
@@ -798,6 +921,20 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 </div>
 </section>
 </div></div>
+
+<section class="exp-sec is-hidden" id="explore-section" aria-label="Explore European trip ideas">
+<div class="exp-head">
+<div class="exp-head-left">
+<h2 class="exp-title" id="explore-title">Explore trips</h2>
+<span class="exp-sub" id="explore-sub"></span>
+</div>
+<div class="exp-head-right">
+<span class="exp-count" id="explore-count"></span>
+<button type="button" class="exp-exit-btn" id="explore-exit-btn">Switch to price timeline</button>
+</div>
+</div>
+<div class="exp-grid" id="explore-grid"></div>
+</section>
 
 <section class="tl-stack" id="timeline-stack" aria-label="Flight price and departure time timelines"></section>
 
@@ -1486,6 +1623,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
     renderKpis();
     renderCurve();
     if(window.__renderSplit)window.__renderSplit();if(window.__renderExtrasMatrix)window.__renderExtrasMatrix();
+    if(window.__renderExplore)window.__renderExplore();
     renderMatrix();
     renderAirlines();
     if(window.__refreshAgentModal)window.__refreshAgentModal();
@@ -1857,6 +1995,8 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
   var CITY_CODES={London:'LHR',Stockholm:'ARN',Paris:'CDG',Nice:'NCE',Zurich:'ZRH',Rome:'FCO',Athens:'ATH',Amsterdam:'AMS',Barcelona:'BCN',Berlin:'BER',Brussels:'BRU',Budapest:'BUD',Copenhagen:'CPH',Dublin:'DUB',Edinburgh:'EDI',Frankfurt:'FRA',Geneva:'GVA',Helsinki:'HEL',Istanbul:'IST',Lisbon:'LIS',Madrid:'MAD',Malaga:'AGP',Milan:'MXP',Munich:'MUC',Oslo:'OSL','Palma de Mallorca':'PMI',Prague:'PRG',Venice:'VCE',Vienna:'VIE',Warsaw:'WAW'};
   function applyRouteFilters(){
     ORIG=fo.value;DEST=fd.value;Q='';
+    if(DEST&&window.__setExploreMode){window.__setExploreMode(false,true);}
+    else if(ORIG&&!DEST&&TRIP!=='multi'&&window.__setExploreMode){window.__setExploreMode(true,true);}
     if(TRIP!=='multi'&&window.__setGlobeRoute){
       if(ORIG&&DEST&&ORIG!==DEST)window.__setGlobeRoute(ORIG,DEST);
       else window.__setGlobeRoute(null,null);
@@ -1980,7 +2120,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
     return {sync:syncDisplay};
   }
   var cbFrom=initCityCombo('f-origin-box',fo,'All origins');
-  var cbTo=initCityCombo('f-dest-box',fd,'All destinations');
+  var cbTo=initCityCombo('f-dest-box',fd,'Anywhere — Explore trips');
   window.__syncRouteCombos=function(){cbFrom.sync();cbTo.sync();};
   (function(){
     var sw=document.getElementById('f-route-swap');
@@ -5168,6 +5308,596 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
     window.__setGlobeLegs=setGlobeLegs;
     window.__getGlobeState=function(){return {rotLon:rotLon,rotLat:rotLat,zoom:zoom,hasRoute:!!route,hasMulti:!!(multiLegs&&multiLegs.arcs&&multiLegs.arcs.length),animating:!!anim,midLon:route?route.midLon:(multiLegs?multiLegs.midLon:null),midLat:route?route.midLat:(multiLegs?multiLegs.midLat:null)};};
     requestAnimationFrame(drawFrame);
+  })();
+
+
+  // ================= Explore Trips Mode (Optional TO + Multi-Pick Categories + Curated Cards + Live Alternatives) =================
+  (function(){
+    var EXPLORE_CATS=[
+      {id:'sunny',     ic:'☀️', label:'Sunny holidays'},
+      {id:'skiing',    ic:'⛷️', label:'Skiing trips'},
+      {id:'mountains', ic:'🏔️', label:'Mountains & hiking'},
+      {id:'tennis',    ic:'🎾', label:'Tennis'},
+      {id:'culture',   ic:'🏛️', label:'Culture & museums'},
+      {id:'cities',    ic:'✨', label:'Exciting cities'},
+      {id:'value',     ic:'💎', label:'Great value'},
+      {id:'food',      ic:'🍷', label:'Food & wine'},
+      {id:'coastal',   ic:'🌊', label:'Coastal & islands'},
+      {id:'weekend',   ic:'🧳', label:'Weekend breaks'},
+      {id:'wellness',  ic:'♨️', label:'Wellness & thermal spas'},
+      {id:'nightlife', ic:'🎶', label:'Nightlife & music'}
+    ];
+    var CAT_LABEL={};EXPLORE_CATS.forEach(function(c){CAT_LABEL[c.id]=c.label;});
+
+    var TRIP_IDEAS=[
+      {city:'Nice', title:'Riviera Sun & Clay Courts', cats:['sunny','tennis','coastal','food','mountains','weekend'],
+       summary:'300 days of Côte d\u2019Azur sunshine pairing seaside promenades, hillside villages, and legendary red-clay tennis.',
+       todo:['Hit clay courts near Monte-Carlo Country Club or Mouratoglou Academy','Walk Promenade des Anglais & climb Colline du Château for bay views','Day-hike Èze to Cap-Ferrat & dine on socca in Vieux Nice']},
+      {city:'Barcelona', title:'Gaudí, Tapas & Mediterranean Beach', cats:['sunny','cities','tennis','culture','food','coastal','nightlife','weekend'],
+       summary:'Modernist architecture, golden city beaches, and late-night tapas energy all within a walkable coastal grid.',
+       todo:['Explore Park Güell, Sagrada Família & the Gothic Quarter','Book clay-court sessions at Real Club de Tenis or coastal clubs','Swim at Barceloneta & sample vermut + pintxos in El Born']},
+      {city:'Palma de Mallorca', title:'Island Coves, Tramuntana & Tennis', cats:['sunny','coastal','mountains','tennis','weekend','value'],
+       summary:'Turquoise Balearic coves and dramatic limestone peaks minutes from Palma\u2019s Gothic cathedral and tapas bars.',
+       todo:['Hike or cycle the UNESCO Serra de Tramuntana mountain villages','Train or rally at Rafa Nadal Academy in Manacor','Sail or swim in Cala Deià & stroll Palma\u2019s Santa Catalina']},
+      {city:'Malaga', title:'Andalusian Sun, Sierra & Coast', cats:['sunny','coastal','mountains','tennis','value','food'],
+       summary:'Year-round southern Spanish warmth with Moorish fortresses, dramatic gorge hikes, and Costa del Sol tennis.',
+       todo:['Walk the cliffside Caminito del Rey gorge trail','Play outdoor clay courts in Marbella / Puente Romano','Tour the Alcazaba, Picasso Museum & eat espetos on the beach']},
+      {city:'Lisbon', title:'Sunlit Hills, Tiles & Atlantic Surf', cats:['sunny','cities','food','coastal','weekend','nightlife','value'],
+       summary:'Golden tram-lined hills, rooftop miradouros, seafood markets, and dramatic Atlantic cliffs 30 minutes away.',
+       todo:['Ride Tram 28 through Alfama & watch sunset from Miradouro da Graça','Feast on pastéis de nata & grilled seafood at Time Out Market','Day trip to Sintra\u2019s palaces or surf at Cascais & Costa da Caparica']},
+      {city:'Athens', title:'Acropolis Sun & Aegean Islands', cats:['sunny','culture','coastal','food','value'],
+       summary:'Ancient marble wonders overlooking a buzzing café scene, with Aegean ferries departing right from Piraeus.',
+       todo:['Beat the crowds at the Acropolis & Acropolis Museum at sunrise','Meze-hop through Plaka, Psyrri & rooftop bars facing the Parthenon','Take a morning ferry to Aegina or Hydra for crystal-clear swims']},
+      {city:'Rome', title:'Eternal Classics, Clay & Trattorias', cats:['sunny','culture','cities','food','tennis'],
+       summary:'Open-air Roman history, Renaissance masterpieces, and unforgettable pasta in sun-drenched piazzas.',
+       todo:['Walk the Colosseum, Roman Forum & Pantheon before golden hour','Catch or play clay tennis around Foro Italico','Dine on cacio e pepe & natural wine in Trastevere or Testaccio']},
+      {city:'Venice', title:'Lagoon Canals & Renaissance Art', cats:['culture','food','coastal','weekend','sunny'],
+       summary:'Car-free marble palazzos, quiet back-canal cicchetti bars, and island-hopping across the Venetian lagoon.',
+       todo:['Cross the Grand Canal by vaporetto to Piazza San Marco & Doge\u2019s Palace','Hop between bacari for cicchetti & spritz in Cannaregio','Boat out to Murano glassmakers & colourful Burano']},
+      {city:'Milan', title:'Alps Gateway, Design & Aperitivo', cats:['skiing','cities','food','culture','weekend'],
+       summary:'Italy\u2019s design and fashion capital — equally effortless for a chic city break or a quick transfer to Alpine powder.',
+       todo:['Ski Courmayeur, Cervinia or the Dolomites within ~2\u20133h','Climb the Duomo terraces & browse Brera galleries','Enjoy sunset aperitivo along the Navigli canals']},
+      {city:'Geneva', title:'Chamonix & Verbier Alpine Gateway', cats:['skiing','mountains','wellness'],
+       summary:'Europe\u2019s fastest airport-to-piste hub, placing Mont Blanc, Chamonix, and Swiss four-thousanders under 90 minutes away.',
+       todo:['Ski world-class powder in Chamonix, Verbier, Avoriaz or Megève','Hike Mont Salève or lakeside vineyard trails in Lavaux','Stroll Lake Geneva\u2019s Jet d\u2019Eau & Bains des Pâquis sauna']},
+      {city:'Zurich', title:'Swiss Peaks, Lake Swims & Thermal Spas', cats:['skiing','mountains','wellness','culture'],
+       summary:'Immaculate lakeside charm paired with fast rail links to Engelberg, Flims-Laax, and rooftop thermal baths.',
+       todo:['Take direct trains to ski or hike Engelberg-Titlis & Flims-Laax','Unwind in the rooftop thermal pool at Hürlimannbad & Spa','Wander Niederdorf old town & Kunsthaus Zurich']},
+      {city:'Munich', title:'Bavarian Alps, Ski Runs & Beer Gardens', cats:['skiing','mountains','culture','food','weekend'],
+       summary:'Grand Bavarian plazas and cozy beer halls just an hour from Zugspitze, Garmisch, and Austrian Tyrol ski slopes.',
+       todo:['Day-ski or hike Garmisch-Partenkirchen, Zugspitze or Kitzbühel','Watch river surfers in the Englischer Garten & visit Marienplatz','Feast on pretzels & weissbier at Viktualienmarkt or Augustiner']},
+      {city:'Vienna', title:'Imperial Palaces, Coffeehouses & Spas', cats:['culture','skiing','wellness','food','weekend'],
+       summary:'Classical concert halls, Baroque palaces, storied cafés, and easy access to Austrian Alpine ski slopes.',
+       todo:['Tour Schönbrunn & Belvedere palaces plus the Kunsthistorisches Museum','Relax at Therme Wien or ski Semmering / Stuhleck nearby','Savour Sachertorte in a historic Viennese coffeehouse']},
+      {city:'Paris', title:'Louvre, Bistros & Roland-Garros Clay', cats:['culture','cities','food','tennis','weekend'],
+       summary:'Timeless boulevards, world-leading art museums, neighbourhood wine bars, and iconic Parisian clay courts.',
+       todo:['Spend a morning at the Louvre, Musée d\u2019Orsay or Palais de Tokyo','Visit Roland-Garros or rally at Luxembourg Gardens courts','Dine at classic brasseries in Le Marais & Saint-Germain']},
+      {city:'London', title:'West End Energy, Museums & Wimbledon', cats:['cities','culture','tennis','nightlife','food'],
+       summary:'Nonstop theatre, free world-class museums, legendary grass-court tennis heritage, and global dining.',
+       todo:['Explore the British Museum, Tate Modern & South Bank','Tour Wimbledon\u2019s All England Club or play in Regent\u2019s Park','Eat through Borough Market & catch live music in Soho or Shoreditch']},
+      {city:'Madrid', title:'Prado Masterpieces, Tapas & Late Nights', cats:['cities','culture','food','tennis','nightlife'],
+       summary:'Sun-soaked boulevards, three world-famous art museums, Caja Mágica tennis, and Europe\u2019s liveliest midnight dining.',
+       todo:['Visit the Prado, Reina Sofía & row boats in Retiro Park','Catch tennis at Caja Mágica or play at Club de Campo','Hop tapas bars along Calle de la Cava Baja & Malasaña']},
+      {city:'Budapest', title:'Thermal Baths, Danube Views & Ruin Bars', cats:['wellness','cities','nightlife','weekend','value','culture'],
+       summary:'Steaming Ottoman and Art Nouveau thermal spas by day, dramatic illuminated bridges and ruin pubs by night.',
+       todo:['Soak in Széchenyi, Gellért or Rudas rooftop thermal baths','Walk Buda Castle & Fisherman\u2019s Bastion at sunset','Explore Szimpla Kert ruin bars & Jewish Quarter bistros']},
+      {city:'Prague', title:'Fairytale Spires & Craft Beer Cellars', cats:['culture','weekend','nightlife','value'],
+       summary:'Cobblestone medieval lanes, Gothic bridges over the Vltava, and unbeatable Central European value.',
+       todo:['Cross Charles Bridge at dawn & climb to Prague Castle','Wander Old Town Square, Astronomical Clock & Mala Strana','Sample Pilsner Urquell tank beer & live jazz clubs']},
+      {city:'Amsterdam', title:'Golden-Age Canals, Cycling & Museums', cats:['cities','culture','weekend','nightlife'],
+       summary:'Bike-friendly 17th-century canals, Dutch Masters art, cozy brown cafés, and vibrant electronic music.',
+       todo:['Rent a bike through Jordaan, Nine Streets & Vondelpark','Book Rijksmuseum & Van Gogh Museum timed tickets','Cruise the canals at dusk & explore Noord\u2019s creative waterfront']},
+      {city:'Berlin', title:'Creative Pulse, History & Club Culture', cats:['cities','nightlife','culture','value','weekend'],
+       summary:'Raw history, cutting-edge galleries, leafy parks, and Europe\u2019s undisputed capital of electronic music.',
+       todo:['Walk Museum Island, Brandenburg Gate & East Side Gallery','Explore Kreuzberg & Neukölln food halls and vintage markets','Experience iconic late-night techno & live venues']},
+      {city:'Copenhagen', title:'Nordic Design, Harbour Swims & Dining', cats:['food','coastal','weekend','cities','culture'],
+       summary:'Effortlessly stylish waterfront living with world-class bakeries, colourful harbours, and crisp cycling paths.',
+       todo:['Start with cardamom buns & coffee along Nyhavn and Christianshavn','Bike to Reffen street-food harbour & swim at Islands Brygge','Explore Tivoli Gardens & Louisiana Museum of Modern Art']},
+      {city:'Stockholm', title:'Archipelago Islands, Fika & Nordic Spas', cats:['coastal','culture','wellness','skiing','weekend'],
+       summary:'14 islands connected by bridges and ferries, blending royal old-town charm with forest saunas and Nordic design.',
+       todo:['Wander Gamla Stan, Vasa Museum & Fotografiska','Take a ferry into the Stockholm Archipelago or Yasuragi spa','Enjoy cinnamon buns & fika in Södermalm (or ski Åre via ARN)']},
+      {city:'Oslo', title:'Fjord Saunas, Forest Trails & Ski Slopes', cats:['skiing','mountains','wellness','coastal'],
+       summary:'Where urban Nordic architecture meets instant wilderness — floating fjord saunas and metro-accessible ski hills.',
+       todo:['Jump from floating fjord saunas straight into Oslofjord','Ski Holmenkollen / Tryvann or hike Nordmarka forest trails','Walk the marble roof of Oslo Opera House & MUNCH Museum']},
+      {city:'Helsinki', title:'Design District & Seaside Finnish Saunas', cats:['wellness','coastal','culture','weekend'],
+       summary:'Calm Baltic archipelago beauty anchored by wood-fired seaside saunas, Art Nouveau blocks, and island ferries.',
+       todo:['Alternate wood-fired sauna & sea dips at Löyly and Allas Sea Pool','Ferry 15 minutes to Suomenlinna sea fortress','Browse Punavuori Design District & Senate Square']},
+      {city:'Dublin', title:'Literary Pubs, Live Trad & Coastal Cliffs', cats:['weekend','nightlife','culture','value'],
+       summary:'Warm Irish hospitality, historic Georgian squares, live fiddle sessions, and dramatic Howth cliff walks.',
+       todo:['Tour Trinity College\u2019s Long Room & Guinness Storehouse','Hike the Howth Head coastal cliff loop 30 min by DART train','Catch live traditional music in Temple Bar & Liberties pubs']},
+      {city:'Edinburgh', title:'Castle Views, Volcanic Hikes & Whisky', cats:['mountains','culture','weekend','food'],
+       summary:'Dramatic medieval skyline perched on volcanic crags, with Arthur\u2019s Seat hikes and Highland day trips.',
+       todo:['Climb Arthur\u2019s Seat & Calton Hill for 360° skyline views','Walk the Royal Mile from Edinburgh Castle to Holyroodhouse','Taste single malts in Old Town cellars & Stockbridge']},
+      {city:'Brussels', title:'Grand-Place, Craft Beer & Chocolate', cats:['food','weekend','culture','value'],
+       summary:'Ornate gilded squares, Art Nouveau townhouses, Trappist beer cafés, and fast train hops to Bruges and Ghent.',
+       todo:['Admire Grand-Place at twilight & the Magritte Museum','Taste lambic beers at Cantillon & artisanal pralines','Take a 1-hour train to medieval Bruges or Ghent']},
+      {city:'Istanbul', title:'Two Continents, Bazaars & Hammams', cats:['cities','culture','food','wellness','sunny','value'],
+       summary:'Minaret-studded Bosphorus sunsets, centuries-old spice bazaars, steamy marble hammams, and extraordinary cuisine.',
+       todo:['Visit Hagia Sophia, Blue Mosque & Topkapı Palace','Cross the Bosphorus by ferry to Kadıköy\u2019s street-food alleys','Unwind in a historic Ottoman hammam & browse the Grand Bazaar']},
+      {city:'Warsaw', title:'Rebuilt Old Town, Parks & Modern Skyline', cats:['cities','value','culture','nightlife','weekend'],
+       summary:'A dynamic, great-value European capital pairing colourful historic squares with sleek food halls and leafy parks.',
+       todo:['Stroll Royal Route, Castle Square & Łazienki Palace Park','Dine at Hala Koszyki & Praga\u2019s creative bars','Enjoy rooftop views from Palace of Culture or Varso Tower']},
+      {city:'Frankfurt', title:'Main Skyline, Rhine Wine & Museum Embankment', cats:['culture','food','weekend'],
+       summary:'Compact riverside hub blending Germany\u2019s premier museum row, apple-wine taverns, and quick Rhine Valley vineyards.',
+       todo:['Walk the Museumsufer (Städel Museum) & Römerberg half-timbered square','Drink Ebbelwoi in traditional Sachsenhausen taverns','Day-trip 45 min to Rheingau Riesling vineyards or Heidelberg']}
+    ];
+
+    var EXPLORE_MODE=false;
+    var EXP_CATS=[];
+    var EXP_SORT='match';
+    var EXP_OPEN_CITY='';
+    try{
+      var sc=JSON.parse(localStorage.getItem('explore_cats')||'[]');
+      if(Array.isArray(sc))EXP_CATS=sc.filter(function(c){return !!CAT_LABEL[c];});
+      var ss=localStorage.getItem('explore_sort');
+      if(ss==='match'||ss==='price'||ss==='duration')EXP_SORT=ss;
+    }catch(e){}
+
+    var btnExplore=document.getElementById('btn-explore-trips');
+    var btnBadge=document.getElementById('explore-btn-badge');
+    var catRow=document.getElementById('explore-cat-row');
+    var catGrid=document.getElementById('explore-cat-grid');
+    var catStatus=document.getElementById('explore-cat-status');
+    var catClear=document.getElementById('explore-cat-clear');
+    var sortSel=document.getElementById('explore-sort');
+    var expSec=document.getElementById('explore-section');
+    var expTitle=document.getElementById('explore-title');
+    var expSub=document.getElementById('explore-sub');
+    var expCount=document.getElementById('explore-count');
+    var expGrid=document.getElementById('explore-grid');
+    var expExit=document.getElementById('explore-exit-btn');
+
+    function fmtDurShort(min){
+      if(!min||min<=0)return '';
+      var h=Math.floor(min/60),m=min%60;
+      return h?((m?(h+'h '+m+'m'):(h+'h'))):(m+'m');
+    }
+    function fmtTime(min){
+      if(min==null||isNaN(min))return '';
+      var t=((min%1440)+1440)%1440;
+      var h=Math.floor(t/60),m=t%60;
+      return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;
+    }
+    function fmtAir(f){
+      if(!f)return '';
+      return (D.airShort&&D.airShort[f[2]])||(D.airNames&&D.airNames[f[2]])||'Airline';
+    }
+    function currentOutLi(){
+      var inp=document.getElementById('f-out-date');
+      var v=inp&&inp.value;
+      if(v){
+        var idx=D.depDates.indexOf(v);
+        if(idx>=0)return idx;
+        var best=0,bd=1e9,vt=Date.parse(v+'T00:00:00Z');
+        for(var i=0;i<D.depDates.length;i++){
+          var d=Math.abs(Date.parse(D.depDates[i]+'T00:00:00Z')-vt);
+          if(d<bd){bd=d;best=i;}
+        }
+        return best;
+      }
+      return Math.min(6,D.leads.length-1);
+    }
+    function nearestLeadIdxFor(targetLead,minIdx){
+      var best=Math.max(minIdx||0,0),bd=1e9;
+      for(var i=best;i<D.leads.length;i++){
+        var d=Math.abs(D.leads[i]-targetLead);
+        if(d<bd){bd=d;best=i;}
+      }
+      return best;
+    }
+    function getHotelMinNight(city,outLi){
+      var hx=D.extras&&D.extras.hotels&&D.extras.hotels[city];
+      if(!hx)return null;
+      var stayKey=String(STAY_DAYS>=5?7:3);
+      var bucket=hx[stayKey]||hx['3']||hx['7'];
+      if(!bucket)return null;
+      var lead=D.leads[outLi]||7;
+      var bestK=null,bd=1e9;
+      Object.keys(bucket).forEach(function(k){
+        var d=Math.abs(parseInt(k,10)-lead);
+        if(d<bd){bd=d;bestK=k;}
+      });
+      return bestK&&bucket[bestK]?bucket[bestK].min:null;
+    }
+    function bestFlightOn(ri,li,allowOneStopOverride){
+      if(ri==null||ri<0||li<0||li>=D.leads.length)return null;
+      var arr=D.ow[ri][li]||[];
+      var fl=[];
+      for(var i=0;i<arr.length;i++){
+        var f=arr[i];
+        if(allowOneStopOverride){
+          if((f[3]||0)>1)continue;
+          if(!matchesTod(f[0]))continue;
+          if(TODS.indexOf('longlay')>=0&&(f[3]||0)>0&&(f[6]||0)>180)continue;
+        }else{
+          if(!matchesFlight(f))continue;
+        }
+        fl.push(f);
+      }
+      if(!fl.length)return null;
+      fl.sort(function(a,b){return a[1]-b[1]||(a[3]||0)-(b[3]||0)||(a[5]||999)-(b[5]||999);});
+      var direct=fl.filter(function(f){return (f[3]||0)===0;});
+      var conn=fl.filter(function(f){return (f[3]||0)>0;});
+      return {all:fl, cheapest:fl[0], bestDirect:direct[0]||null, bestConn:conn[0]||null};
+    }
+
+    function nearestAvailLi(ri,targetLead,minIdx,allowOneStop){
+      var best=-1,bd=1e9;
+      for(var i=Math.max(0,minIdx||0);i<D.leads.length;i++){
+        var res=bestFlightOn(ri,i,allowOneStop);
+        if(!res)continue;
+        var d=Math.abs(D.leads[i]-targetLead);
+        if(d<bd){bd=d;best=i;}
+      }
+      return best;
+    }
+
+    function computeDestPricing(orig,dest,outLi){
+      var ri=ROUTE_IDX[orig+'>'+dest];
+      if(ri==null)return null;
+      var isRet=(TRIP==='return');
+      var revRi=isRet?ROUTE_IDX[dest+'>'+orig]:-1;
+
+      var effOutLi=outLi;
+      var outRes=bestFlightOn(ri,effOutLi,false);
+      if(!outRes){
+        effOutLi=nearestAvailLi(ri,D.leads[outLi],0,false);
+        if(effOutLi<0)return null;
+        outRes=bestFlightOn(ri,effOutLi,false);
+      }
+      var effRetLi=-1, retRes=null;
+      if(isRet){
+        effRetLi=nearestLeadIdxFor(D.leads[effOutLi]+STAY_DAYS,effOutLi);
+        retRes=bestFlightOn(revRi,effRetLi,false);
+        if(!retRes){
+          effRetLi=nearestAvailLi(revRi,D.leads[effOutLi]+STAY_DAYS,Math.min(effOutLi+1,D.leads.length-1),false);
+          if(effRetLi<0)effRetLi=nearestAvailLi(revRi,D.leads[effOutLi]+STAY_DAYS,effOutLi,false);
+          if(effRetLi<0)return null;
+          retRes=bestFlightOn(revRi,effRetLi,false);
+        }
+      }
+      outLi=effOutLi;
+      var retLi=effRetLi;
+
+      // Primary flight: prefer direct if available and within 35% of cheapest (so card highlights best comfortable option, while cheaper layover shows as alternative!)
+      var primaryOut=(outRes.bestDirect && outRes.bestDirect[1] <= outRes.cheapest[1]*1.35) ? outRes.bestDirect : outRes.cheapest;
+      var primaryRet=isRet ? ((retRes.bestDirect && retRes.bestDirect[1] <= retRes.cheapest[1]*1.35) ? retRes.bestDirect : retRes.cheapest) : null;
+      var primaryPrice=primaryOut[1]+(primaryRet?primaryRet[1]:0);
+
+      // Alternative 1: Cheaper flight on the SAME date (e.g. cheaper 1-stop layover or cheaper off-peak flight)
+      var cheaperSameDay=null;
+      var outAny=bestFlightOn(ri,outLi,true);
+      var retAny=isRet?bestFlightOn(revRi,retLi,true):null;
+      if(outAny && (!isRet || retAny)){
+        var cOut=outAny.cheapest;
+        var cRet=isRet?retAny.cheapest:null;
+        var cPrice=cOut[1]+(cRet?cRet[1]:0);
+        if(cPrice < primaryPrice - 2){
+          var outCheaper=cOut[1] < primaryOut[1] - 1;
+          var retCheaper=isRet && cRet && primaryRet && (cRet[1] < primaryRet[1] - 1);
+          var isConn=(cOut[3]||0)>0 || (cRet&&(cRet[3]||0)>0);
+          var detail='';
+          if(outCheaper){
+            var oVia=(cOut[3]||0)>0 ? ('1 stop'+(cOut[4]?' via '+cOut[4]:'')+(cOut[6]?' ('+fmtDurShort(cOut[6])+' layover)':'')) : 'Direct';
+            detail='Out: '+fmtAir(cOut)+' · '+fmtTime(cOut[0])+'–'+fmtTime(cOut[7])+' · '+oVia;
+          }
+          if(retCheaper){
+            var rVia=(cRet[3]||0)>0 ? ('1 stop'+(cRet[4]?' via '+cRet[4]:'')+(cRet[6]?' ('+fmtDurShort(cRet[6])+' layover)':'')) : 'Direct';
+            detail+=(detail?' · ':'')+'Return: '+fmtAir(cRet)+' · '+fmtTime(cRet[0])+' · '+rVia;
+          }
+          if(!detail)detail=fmtAir(cOut)+' · '+fmtTime(cOut[0])+' ('+(isConn?'1 stop':'Direct')+')';
+          cheaperSameDay={
+            label: isConn ? 'Cheaper flight with layover' : 'Cheaper departure (same date)',
+            detail: detail,
+            price: cPrice,
+            save: primaryPrice - cPrice
+          };
+        }
+      }
+
+      // Alternative 2: Cheaper nearby date (within ±14 days, or next 30d window)
+      var cheaperDate=null;
+      var bestDateP=primaryPrice;
+      var curLead=D.leads[outLi];
+      for(var li=0;li<D.leads.length;li++){
+        if(li===outLi)continue;
+        var ld=D.leads[li];
+        if(Math.abs(ld-curLead)>21 && ld>30)continue;
+        var o2=bestFlightOn(ri,li,false);
+        if(!o2)continue;
+        var p2=o2.cheapest[1];
+        var r2Date='';
+        if(isRet){
+          var rli2=nearestLeadIdxFor(ld+STAY_DAYS,li);
+          var r2=bestFlightOn(revRi,rli2,false);
+          if(!r2){
+            rli2=nearestAvailLi(revRi,ld+STAY_DAYS,Math.min(li+1,D.leads.length-1),false);
+            if(rli2<=li)continue;
+            r2=bestFlightOn(revRi,rli2,false);
+          }
+          if(!r2||rli2<=li)continue;
+          p2+=r2.cheapest[1];
+          r2Date=' – '+fmtDep(D.depDates[rli2],false);
+        }
+        if(p2 < bestDateP - 3){
+          bestDateP=p2;
+          cheaperDate={
+            li: li,
+            depIso: D.depDates[li],
+            label: 'Fly '+fmtDep(D.depDates[li],false)+r2Date+' instead',
+            detail: fmtAir(o2.cheapest)+' · '+((o2.cheapest[3]||0)>0?'1 stop':'Direct')+(isRet?(' · '+STAY_DAYS+' nights'):''),
+            price: p2,
+            save: primaryPrice - p2
+          };
+        }
+      }
+
+      return {
+        ri: ri,
+        orig: orig,
+        dest: dest,
+        isRet: isRet,
+        outLi: outLi,
+        retLi: retLi,
+        primaryOut: primaryOut,
+        primaryRet: primaryRet,
+        price: primaryPrice,
+        durMin: primaryOut[5]||0,
+        stops: primaryOut[3]||0,
+        cheaperSameDay: cheaperSameDay,
+        cheaperDate: cheaperDate,
+        hotelNight: getHotelMinNight(dest,outLi)
+      };
+    }
+
+    function renderCatMenu(){
+      if(!catGrid)return;
+      catGrid.innerHTML=EXPLORE_CATS.map(function(c){
+        var on=EXP_CATS.indexOf(c.id)>=0;
+        return '<button type="button" class="exp-pill'+(on?' on':'')+'" data-ecat="'+c.id+'" aria-pressed="'+(on?'true':'false')+'"><span class="ep-ic" aria-hidden="true">'+c.ic+'</span><span>'+escH(c.label)+'</span></button>';
+      }).join('');
+      if(btnBadge){
+        btnBadge.textContent=EXP_CATS.length?String(EXP_CATS.length):'';
+        btnBadge.classList.toggle('show',EXP_CATS.length>0);
+      }
+      if(catClear)catClear.classList.toggle('is-hidden',EXP_CATS.length===0);
+      if(catStatus){
+        if(!EXP_CATS.length)catStatus.textContent='Pick one or more themes, or browse all destinations';
+        else catStatus.textContent='Matching '+EXP_CATS.map(function(id){return CAT_LABEL[id];}).join(' + ');
+      }
+      if(sortSel&&sortSel.value!==EXP_SORT)sortSel.value=EXP_SORT;
+    }
+
+    function syncExploreVisibility(){
+      if(btnExplore){
+        btnExplore.classList.toggle('on',EXPLORE_MODE);
+        btnExplore.setAttribute('aria-pressed',EXPLORE_MODE?'true':'false');
+        btnExplore.setAttribute('aria-expanded',EXPLORE_MODE?'true':'false');
+      }
+      if(catRow)catRow.classList.toggle('is-hidden',!EXPLORE_MODE);
+      if(expSec)expSec.classList.toggle('is-hidden',!EXPLORE_MODE);
+      var tlStack=document.getElementById('timeline-stack');
+      var spSec=document.getElementById('split-explorer');
+      if(tlStack)tlStack.classList.toggle('is-hidden',EXPLORE_MODE);
+      if(spSec&&EXPLORE_MODE)spSec.classList.add('is-hidden');
+      else if(spSec&&!EXPLORE_MODE&&TRIP!=='multi')spSec.classList.remove('is-hidden');
+    }
+
+    function setExploreMode(on,silent){
+      EXPLORE_MODE=!!on;
+      if(EXPLORE_MODE){
+        if(TRIP==='multi'){
+          TRIP='return';
+          try{localStorage.setItem('tripmode',TRIP);}catch(e){}
+        }
+        if(!ORIG){
+          ORIG='London';
+          fo.value='London';
+          if(window.__syncRouteCombos)window.__syncRouteCombos();
+        }
+        if(DEST){
+          DEST='';
+          fd.value='';
+          if(window.__syncRouteCombos)window.__syncRouteCombos();
+        }
+        if(window.__setGlobeRoute)window.__setGlobeRoute(null,null);
+      }
+      syncExploreVisibility();
+      if(!silent)renderAll();
+    }
+    window.__setExploreMode=setExploreMode;
+
+    function openCityTimeline(city,preferredLi){
+      EXPLORE_MODE=false;
+      DEST=city;
+      fd.value=city;
+      if(window.__syncRouteCombos)window.__syncRouteCombos();
+      if(preferredLi!=null&&D.depDates[preferredLi]){
+        var inp=document.getElementById('f-out-date');
+        if(inp){inp.value=D.depDates[preferredLi];inp.dispatchEvent(new Event('change'));}
+      }
+      syncExploreVisibility();
+      if(window.__setGlobeRoute&&ORIG&&DEST&&ORIG!==DEST)window.__setGlobeRoute(ORIG,DEST);
+      renderAll();
+      var tl=document.getElementById('timeline-stack');
+      if(tl)tl.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+
+    function renderExplore(){
+      renderCatMenu();
+      syncExploreVisibility();
+      if(!EXPLORE_MODE||!expGrid)return;
+
+      var orig=ORIG||'London';
+      var outLi=currentOutLi();
+      var depIso=D.depDates[outLi];
+      var isRet=(TRIP==='return');
+      var stayTxt=isRet?('Return · '+STAY_DAYS+' night'+(STAY_DAYS===1?'':'s')):'One-way';
+      if(expTitle)expTitle.textContent='Explore trips from '+orig+(CITY_CODES[orig]?' ('+CITY_CODES[orig]+')':'');
+      if(expSub)expSub.textContent=stayTxt+' · departing '+fmtDep(depIso,true)+' · hover or click any card for cheaper flights & nearby dates';
+
+      // Build priced items for all destinations !== orig
+      var items=[];
+      for(var i=0;i<TRIP_IDEAS.length;i++){
+        var idea=TRIP_IDEAS[i];
+        if(idea.city===orig)continue;
+        var pr=computeDestPricing(orig,idea.city,outLi);
+        if(!pr)continue;
+        items.push({idea:idea,pr:pr});
+      }
+
+      // Compute dynamic "Great value" threshold (cheapest 45% of live fares from this origin)
+      var prices=items.map(function(x){return x.pr.price;}).sort(function(a,b){return a-b;});
+      var valThresh=prices.length?prices[Math.min(prices.length-1,Math.floor(prices.length*0.45))]:Infinity;
+
+      // Filter & score by selected multi-pick categories
+      var filtered=[];
+      items.forEach(function(it){
+        var effCats=it.idea.cats.slice();
+        if(it.pr.price<=valThresh && effCats.indexOf('value')<0)effCats.push('value');
+        var matched=[];
+        if(EXP_CATS.length){
+          EXP_CATS.forEach(function(c){if(effCats.indexOf(c)>=0)matched.push(c);});
+          if(!matched.length)return;
+        }
+        // Score: matched count + value bonus + direct bonus
+        var score=matched.length*100 + (it.pr.stops===0?12:0) - (it.pr.price/25);
+        if(EXP_CATS.indexOf('value')>=0 && it.pr.price<=valThresh)score+=40;
+        filtered.push({idea:it.idea,pr:it.pr,effCats:effCats,matched:matched,score:score});
+      });
+
+      filtered.sort(function(a,b){
+        if(EXP_SORT==='price')return a.pr.price-b.pr.price;
+        if(EXP_SORT==='duration')return (a.pr.durMin||999)-(b.pr.durMin||999)||a.pr.price-b.pr.price;
+        return b.score-a.score||a.pr.price-b.pr.price;
+      });
+
+      if(expCount)expCount.textContent=filtered.length+' trip'+(filtered.length===1?'':'s')+' found';
+
+      if(!filtered.length){
+        expGrid.innerHTML='<div class="exp-empty">No flights match your current Stops / Exclude filters for these categories. Try clearing an Exclude filter or picking different themes.</div>';
+        return;
+      }
+
+      expGrid.innerHTML=filtered.map(function(row){
+        var idea=row.idea, pr=row.pr;
+        var code=CITY_CODES[idea.city]||idea.city.slice(0,3).toUpperCase();
+        var imgSrc='assets/destinations/'+code.toLowerCase()+'.jpg';
+        var isOpen=(EXP_OPEN_CITY===idea.city);
+
+        // Show up to 3 tags (prioritise matched tags first)
+        var showTags=row.matched.slice(0,3);
+        row.effCats.forEach(function(c){if(showTags.length<3&&showTags.indexOf(c)<0)showTags.push(c);});
+        var tagsHtml=showTags.map(function(c){
+          var isM=row.matched.indexOf(c)>=0;
+          return '<span class="exp-tag'+(isM?' matched':'')+'">'+escH(CAT_LABEL[c]||c)+'</span>';
+        }).join('');
+
+        var fTimeTxt=(pr.durMin?fmtDurShort(pr.durMin)+' · ':'')+(pr.stops===0?'Direct':'1 stop');
+        var pLbl=pr.isRet?(STAY_DAYS+'n Return'):'One-way';
+        var todoHtml=idea.todo.map(function(t){return '<li>'+escH(t)+'</li>';}).join('');
+        var hotelTxt=pr.hotelNight!=null?('Hotels from '+fmtMoney(pr.hotelNight,0)+'/night'):(fmtAir(pr.primaryOut)+' · '+fmtTime(pr.primaryOut[0]));
+
+        // Drawer alternatives
+        var bestDesc=fmtAir(pr.primaryOut)+' · '+fmtTime(pr.primaryOut[0])+'–'+fmtTime(pr.primaryOut[7])+(pr.durMin?' ('+fmtDurShort(pr.durMin)+')':'')+' · '+(pr.stops===0?'Direct':'1 stop'+(pr.primaryOut[4]?' via '+pr.primaryOut[4]:''));
+        if(pr.isRet&&pr.primaryRet){
+          bestDesc+=' · Return '+fmtDep(D.depDates[pr.retLi],false)+' '+fmtTime(pr.primaryRet[0]);
+        }
+        var altsHtml='<div class="exp-alt"><div class="exp-alt-l"><span class="exp-alt-k">'+(pr.stops===0?'Best direct flight':'Best matching flight')+'</span><span class="exp-alt-v">'+escH(bestDesc)+'</span></div><span class="exp-alt-p">'+escH(fmtMoney(pr.price,0))+'</span></div>';
+
+        if(pr.cheaperSameDay){
+          altsHtml+='<div class="exp-alt save"><div class="exp-alt-l"><span class="exp-alt-k">'+escH(pr.cheaperSameDay.label)+' <span class="exp-save-pill">Save '+escH(fmtMoney(pr.cheaperSameDay.save,0))+'</span></span><span class="exp-alt-v">'+escH(pr.cheaperSameDay.detail)+'</span></div><span class="exp-alt-p">'+escH(fmtMoney(pr.cheaperSameDay.price,0))+'</span></div>';
+        }
+        if(pr.cheaperDate){
+          altsHtml+='<div class="exp-alt save"><div class="exp-alt-l"><span class="exp-alt-k">'+escH(pr.cheaperDate.label)+' <span class="exp-save-pill">Save '+escH(fmtMoney(pr.cheaperDate.save,0))+'</span></span><span class="exp-alt-v">'+escH(pr.cheaperDate.detail)+'</span></div><span class="exp-alt-p">'+escH(fmtMoney(pr.cheaperDate.price,0))+'</span></div>';
+        }
+
+        var altCount=1+(pr.cheaperSameDay?1:0)+(pr.cheaperDate?1:0);
+        return '<article class="exp-card'+(isOpen?' is-open':'')+'" data-ecity="'+escH(idea.city)+'">'
+          +'<div class="exp-media">'
+            +'<img src="'+escH(imgSrc)+'" alt="'+escH(idea.city)+' preview" loading="lazy">'
+            +'<div class="exp-tags">'+tagsHtml+'</div>'
+            +'<div class="exp-price-badge"><span class="ep-lbl">'+escH(pLbl)+'</span><span class="ep-val">'+escH(fmtMoney(pr.price,0))+'</span></div>'
+            +'<div class="exp-media-cap"><div><span class="exp-city">'+escH(idea.city)+'</span><span class="exp-code">'+escH(code)+'</span></div><span class="exp-ftime">'+escH(fTimeTxt)+'</span></div>'
+          +'</div>'
+          +'<div class="exp-body">'
+            +'<div class="exp-trip-title">'+escH(idea.title)+'</div>'
+            +'<p class="exp-summary">'+escH(idea.summary)+'</p>'
+            +'<ul class="exp-todo">'+todoHtml+'</ul>'
+            +'<div class="exp-foot">'
+              +'<div class="exp-cost-meta"><span class="exp-cost-main">From '+escH(fmtMoney(pr.price,0))+' '+escH(pr.isRet?'return':'one-way')+'</span><span class="exp-cost-sub">'+escH(hotelTxt)+'</span></div>'
+              +'<span class="exp-more-cue">'+(altCount>1?(altCount+' options ▾'):'Flight details ▾')+'</span>'
+            +'</div>'
+          +'</div>'
+          +'<div class="exp-drawer">'
+            +'<div class="exp-dr-title"><span>Live pricing options · '+escH(orig)+' → '+escH(idea.city)+'</span><span>'+escH(fmtDep(depIso,false))+'</span></div>'
+            +altsHtml
+            +'<button type="button" class="exp-open-tl" data-open-tl="'+escH(idea.city)+'">Open full price timeline →</button>'
+          +'</div>'
+        +'</article>';
+      }).join('');
+    }
+    window.__renderExplore=renderExplore;
+
+    if(btnExplore){
+      btnExplore.addEventListener('click',function(){
+        setExploreMode(!EXPLORE_MODE,false);
+      });
+    }
+    if(expExit){
+      expExit.addEventListener('click',function(){
+        setExploreMode(false,false);
+      });
+    }
+    if(catGrid){
+      catGrid.addEventListener('click',function(e){
+        var p=e.target.closest('.exp-pill');
+        if(!p)return;
+        var id=p.dataset.ecat;
+        var idx=EXP_CATS.indexOf(id);
+        if(idx>=0)EXP_CATS.splice(idx,1);
+        else EXP_CATS.push(id);
+        try{localStorage.setItem('explore_cats',JSON.stringify(EXP_CATS));}catch(err){}
+        renderExplore();
+      });
+    }
+    if(catClear){
+      catClear.addEventListener('click',function(){
+        EXP_CATS=[];
+        try{localStorage.setItem('explore_cats','[]');}catch(err){}
+        renderExplore();
+      });
+    }
+    if(sortSel){
+      sortSel.addEventListener('change',function(){
+        EXP_SORT=sortSel.value;
+        try{localStorage.setItem('explore_sort',EXP_SORT);}catch(err){}
+        renderExplore();
+      });
+    }
+    if(expGrid){
+      expGrid.addEventListener('click',function(e){
+        var tlBtn=e.target.closest('[data-open-tl]');
+        if(tlBtn){
+          e.stopPropagation();
+          openCityTimeline(tlBtn.getAttribute('data-open-tl'));
+          return;
+        }
+        if(e.target.closest('.exp-drawer'))return;
+        var card=e.target.closest('.exp-card');
+        if(!card)return;
+        var c=card.getAttribute('data-ecity');
+        EXP_OPEN_CITY=(EXP_OPEN_CITY===c)?'':c;
+        expGrid.querySelectorAll('.exp-card').forEach(function(el){
+          el.classList.toggle('is-open',el.getAttribute('data-ecity')===EXP_OPEN_CITY);
+        });
+      });
+    }
+    // Re-render explore when date or stay length changes
+    ['f-out-date','f-in-date','f-stay-len'].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el)el.addEventListener('change',function(){if(EXPLORE_MODE)renderExplore();});
+    });
   })();
 
   renderAll();
