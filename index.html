@@ -638,6 +638,9 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
 .tl-canvas svg{display:block}
 .tl-empty{display:flex;align-items:center;justify-content:center;height:262px;padding:16px;color:var(--muted);font-size:13px;text-align:center}
 .tl-flight{cursor:pointer}
+svg.has-sel .tl-flight:not(.is-sel),svg.has-sel .tl-trend-g:not(.is-sel){opacity:.22;transition:opacity .15s}
+svg.has-sel .tl-flight:not(.is-sel):hover,svg.has-sel .tl-trend-g:not(.is-sel):hover{opacity:.82}
+svg.has-sel .tl-flight.is-dim:not(.is-sel){opacity:.12}
 .tl-flight .tl-hit{stroke:transparent;stroke-width:12;stroke-linecap:round}
 .tl-flight .tl-ln{stroke:#0f172a;stroke-width:1.5;stroke-linecap:round;transition:stroke .12s}
 .tl-flight .tl-dot{fill:#0f172a !important;stroke:#475569;stroke-width:.9}
@@ -3333,6 +3336,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
         svg.push(selCaps.join(''));
         svg.push('</svg>');
         canvasHtml=svg.join('');
+        if(selCaps.length)canvasHtml=canvasHtml.replace('<svg ','<svg class="has-sel" ');
       }
       TL_COLX[cfg.key]=colX;
 
