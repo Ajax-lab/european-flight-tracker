@@ -3154,20 +3154,27 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
       return a.p+(b.p-a.p)*t;
     }
 
+    var TL_CENTER_X={};
+
     function centerTimeline(key,selK,smooth){
       var stack=document.getElementById('timeline-stack');
       if(!stack)return;
       var el=stack.querySelector('.tl-scroll[data-tl-key="'+key+'"]');
-      var colMap=TL_COLX[key];
-      if(!el||!colMap)return;
-      var cx=colMap[selK!=null?selK:0];
-      if(cx==null){
-        var ks=Object.keys(colMap);
-        if(!ks.length)return;
-        cx=colMap[ks[0]];
+      if(!el)return;
+      var focusX=TL_CENTER_X[key];
+      if(focusX==null){
+        var colMap=TL_COLX[key];
+        if(!colMap)return;
+        var cx=colMap[selK!=null?selK:0];
+        if(cx==null){
+          var ks=Object.keys(colMap);
+          if(!ks.length)return;
+          cx=colMap[ks[0]];
+        }
+        focusX=cx+TL_DAY_W/2;
       }
       var vw=el.clientWidth||600;
-      var target=Math.max(0,cx+TL_DAY_W/2-vw/2);
+      var target=Math.max(0,focusX-vw/2);
       if(smooth&&el.scrollTo)el.scrollTo({left:target,behavior:'smooth'});
       else el.scrollLeft=target;
       TL_SCROLL_MEM[key]=target;
@@ -3220,10 +3227,31 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
       }
       var xLeft=10, xRight=xCur, totalW=xCur+18;
 
-      // Build continuous piecewise-linear price envelope per route
+      // Compute xSel (Route 0 selected flight X) and per-route horizontal shiftPx[r]
+      // so all selected flights stack on the exact same vertical line x = xSel!
+      var selF0=cfgs[0]?cfgs[0].resolvedFlight:null;
+      var xSel=(colX[0]!=null?colX[0]:xLeft)+((selF0?(selF0[0]||0):720)/1440)*TL_DAY_W;
+      var shiftPx=[];
+      for(var sr=0;sr<N;sr++){
+        if(sr===0){
+          shiftPx.push(0);
+        }else{
+          var sfR=cfgs[sr].resolvedFlight;
+          if(sfR&&colX[0]!=null){
+            var rawXr=colX[0]+((sfR[0]||0)/1440)*TL_DAY_W;
+            shiftPx.push(xSel-rawXr);
+          }else{
+            shiftPx.push(0);
+          }
+        }
+        cfgs[sr].shiftPx=shiftPx[sr];
+      }
+
+      // Build continuous shifted piecewise-linear price envelope per route,
+      // forcing env_r(xSel) === selectedFlight_r.price for exact vertical total stacking.
       var routePts=[], hasAnyFlights=false;
       for(var r2=0;r2<N;r2++){
-        var cfg2=cfgs[r2], rawPts=[];
+        var cfg2=cfgs[r2], sh2=shiftPx[r2], rawPts=[];
         for(var c2=0;c2<cols.length;c2++){
           var col=cols[c2];
           if(col.type!=='day')continue;
@@ -3232,7 +3260,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
           hasAnyFlights=true;
           for(var fi=0;fi<bkt.fl.length;fi++){
             var f=bkt.fl[fi], depM=f[0]||0;
-            var x=col.x+(depM/1440)*TL_DAY_W;
+            var x=col.x+(depM/1440)*TL_DAY_W+sh2;
             rawPts.push({x:x,p:f[1]});
           }
         }
@@ -3246,6 +3274,16 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
             mergedPts.push({x:pt.x,p:pt.p});
           }
         }
+        if(cfg2.resolvedFlight){
+          var selP=cfg2.resolvedFlight[1];
+          var filtered=[];
+          for(var mi=0;mi<mergedPts.length;mi++){
+            if(Math.abs(mergedPts[mi].x-xSel)>=2.5)filtered.push(mergedPts[mi]);
+          }
+          filtered.push({x:xSel,p:selP});
+          filtered.sort(function(a,b){return a.x-b.x;});
+          mergedPts=filtered;
+        }
         routePts.push(mergedPts);
       }
 
@@ -3258,8 +3296,8 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
       // Compute layout heights matching mockups:
       // N===1: top pad 14, inner 224, bottom 46 (time + blue date)
       // N===2: top 46 (orange date + time), inner 264, bottom 46 (time + blue date)
-      // N>=3:  top N*20+24 (stacked route date rows + time), inner min(360,224+N*34), bottom 24 (time)
-      var topH=(N===1)?14:(N===2?46:(N*20+24));
+      // N>=3:  top N*20+10 (stacked route date rows), inner min(360,224+N*34), bottom 24 (time)
+      var topH=(N===1)?14:(N===2?46:(N*20+10));
       var innerH=(N===1)?224:(N===2?264:Math.min(360,224+N*34));
       var botH=(N>=3)?24:46;
       var totalH=topH+innerH+botH;
@@ -3268,7 +3306,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
       // Gather stacked prices for Y-axis scaling
       var allStacked=[];
       for(var r3=0;r3<N;r3++){
-        var cfg3=cfgs[r3];
+        var cfg3=cfgs[r3], sh3=shiftPx[r3];
         for(var c3=0;c3<cols.length;c3++){
           var col3=cols[c3];
           if(col3.type!=='day')continue;
@@ -3276,7 +3314,8 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
           if(!bkt3||!bkt3.fl.length)continue;
           for(var fj=0;fj<bkt3.fl.length;fj++){
             var ff=bkt3.fl[fj], dm=ff[0]||0;
-            var fx=col3.x+(dm/1440)*TL_DAY_W;
+            var fx=col3.x+(dm/1440)*TL_DAY_W+sh3;
+            if(fx<xLeft||fx>xRight)continue;
             var bp=basePriceAt(r3,fx);
             allStacked.push(bp+ff[1]);
             if(TL_TREND&&ff.length>8&&ff[8]){
@@ -3285,12 +3324,10 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
           }
         }
       }
-      // Also sample top-most envelope across day boundaries
       if(N>0&&hasAnyFlights){
         for(var sc=0;sc<cols.length;sc++){
           if(cols[sc].type!=='day')continue;
-          var sx=cols[sc].x+TL_DAY_W*0.5;
-          allStacked.push(basePriceAt(N,sx));
+          allStacked.push(basePriceAt(N,cols[sc].x+TL_DAY_W*0.5));
         }
       }
 
@@ -3303,15 +3340,13 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
         var pMaxUsd=sortedP[sortedP.length-1];
         var p97Usd=sortedP[Math.min(sortedP.length-1,Math.floor(sortedP.length*0.97))];
         var capUsd=(sortedP.length>=16&&pMaxUsd>p97Usd*1.55)?(p97Usd*1.18):pMaxUsd;
-        // Ensure every selected flight fits inside the plot
+        // Ensure exact stacked total of selected flights fits cleanly with headroom for the total badge
+        var selStackSum=0;
         for(var rs=0;rs<N;rs++){
-          var sf=cfgs[rs].resolvedFlight;
-          if(sf&&colX[0]!=null){
-            var sfx=colX[0]+((sf[0]||0)/1440)*TL_DAY_W;
-            var sVal=basePriceAt(rs,sfx)+sf[1];
-            if(sVal>capUsd)capUsd=sVal;
-          }
+          if(cfgs[rs].resolvedFlight)selStackSum+=cfgs[rs].resolvedFlight[1];
         }
+        if(selStackSum*1.14>capUsd)capUsd=selStackSum*1.14;
+
         var pMaxCur=Math.max(20,capUsd*fxRate);
         var stepCur=tlNiceStep(pMaxCur*1.1,5);
         var yMinCur=0;
@@ -3360,79 +3395,9 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
         ySvg.push('</svg>');
         yAxisHtml=ySvg.join('');
 
-        // Unified scrollable SVG
-        var svg=['<svg viewBox="0 0 '+totalW+' '+totalH+'" width="'+totalW+'" height="'+totalH+'" role="img" aria-label="Merged stacked flight price timeline">'];
-
-        // 1) Day columns, red-eye bands, and scrollable top/bottom axis headers
-        for(var di=0;di<cols.length;di++){
-          var c=cols[di];
-          if(c.type==='gap'){
-            svg.push('<rect x="'+c.x+'" y="'+plotTop+'" width="'+TL_GAP_W+'" height="'+innerH+'" fill="rgba(241,245,249,.78)"/>');
-            svg.push('<line x1="'+(c.x+TL_GAP_W/2)+'" x2="'+(c.x+TL_GAP_W/2)+'" y1="'+plotTop+'" y2="'+plotBottom+'" stroke="rgba(148,163,184,.55)" stroke-dasharray="3,3" stroke-width="1"/>');
-            svg.push('<text x="'+(c.x+TL_GAP_W/2)+'" y="'+(plotBottom+16)+'" text-anchor="middle" class="tl-gap-lbl">+'+c.diff+'d</text>');
-            continue;
-          }
-          var dx=c.x, kVal=c.k, isSelCol=(kVal===0);
-          var redW=TL_DAY_W/3;
-          svg.push('<rect x="'+dx+'" y="'+plotTop+'" width="'+TL_DAY_W+'" height="'+innerH+'" fill="'+(isSelCol?'rgba(240,249,255,.52)':'rgba(255,255,255,.88)')+'"/>');
-          svg.push('<rect x="'+dx+'" y="'+plotTop+'" width="'+redW.toFixed(1)+'" height="'+innerH+'" fill="rgba(239,68,68,.11)"/>');
-          svg.push('<line x1="'+(dx+redW).toFixed(1)+'" x2="'+(dx+redW).toFixed(1)+'" y1="'+plotTop+'" y2="'+plotBottom+'" stroke="rgba(239,68,68,.20)" stroke-width="1"/>');
-          svg.push('<line x1="'+(dx+redW*2).toFixed(1)+'" x2="'+(dx+redW*2).toFixed(1)+'" y1="'+plotTop+'" y2="'+plotBottom+'" stroke="rgba(148,163,184,.22)" stroke-dasharray="2,3" stroke-width="1"/>');
-          svg.push('<line x1="'+dx+'" x2="'+dx+'" y1="'+plotTop+'" y2="'+plotBottom+'" stroke="rgba(148,163,184,.42)" stroke-width="1"/>');
-          if(isSelCol)svg.push('<rect x="'+dx+'" y="'+plotTop+'" width="'+TL_DAY_W+'" height="3" fill="#0066B3"/>');
-
-          // Top & bottom headers matching Mockups 1 & 2
-          if(N===1){
-            var dIso0=addDays(cfgs[0].anchorDate,kVal);
-            svg.push('<text x="'+(dx+3)+'" y="'+(plotBottom+14)+'" text-anchor="start" class="tl-ax-time">00:00</text>');
-            svg.push('<text x="'+(dx+redW).toFixed(1)+'" y="'+(plotBottom+14)+'" text-anchor="middle" class="tl-ax-time">08:00</text>');
-            svg.push('<text x="'+(dx+redW*2).toFixed(1)+'" y="'+(plotBottom+14)+'" text-anchor="middle" class="tl-ax-time">16:00</text>');
-            svg.push('<text x="'+(dx+TL_DAY_W/2).toFixed(1)+'" y="'+(plotBottom+34)+'" text-anchor="middle" class="tl-ax-date" fill="'+cfgs[0].pal.hex+'" font-weight="'+(isSelCol?'800':'700')+'">'+escH(tlShortDate(dIso0))+' · ['+escH(cfgs[0].shortRoute)+']</text>');
-          }else if(N===2){
-            var dTop=addDays(cfgs[1].anchorDate,kVal);
-            var dBot=addDays(cfgs[0].anchorDate,kVal);
-            // Top = Route 2 (Orange), Bottom = Route 1 (Blue)
-            if(isSelCol)svg.push('<rect x="'+(dx+12)+'" y="2" width="'+(TL_DAY_W-24)+'" height="18" rx="9" fill="'+cfgs[1].pal.softBg+'" stroke="'+cfgs[1].pal.border+'" stroke-width="1"/>');
-            svg.push('<text x="'+(dx+TL_DAY_W/2).toFixed(1)+'" y="15" text-anchor="middle" class="tl-ax-date" fill="'+cfgs[1].pal.hex+'" font-weight="'+(isSelCol?'800':'700')+'">'+escH(tlCompactDate(dTop))+' · ['+escH(cfgs[1].fullRoute)+']</text>');
-            svg.push('<text x="'+(dx+3)+'" y="36" text-anchor="start" class="tl-ax-time" style="fill:'+cfgs[1].pal.dark+'">00:00</text>');
-            svg.push('<text x="'+(dx+redW).toFixed(1)+'" y="36" text-anchor="middle" class="tl-ax-time" style="fill:'+cfgs[1].pal.dark+'">08:00</text>');
-            svg.push('<text x="'+(dx+redW*2).toFixed(1)+'" y="36" text-anchor="middle" class="tl-ax-time" style="fill:'+cfgs[1].pal.dark+'">16:00</text>');
-
-            svg.push('<text x="'+(dx+3)+'" y="'+(plotBottom+14)+'" text-anchor="start" class="tl-ax-time" style="fill:'+cfgs[0].pal.dark+'">00:00</text>');
-            svg.push('<text x="'+(dx+redW).toFixed(1)+'" y="'+(plotBottom+14)+'" text-anchor="middle" class="tl-ax-time" style="fill:'+cfgs[0].pal.dark+'">08:00</text>');
-            svg.push('<text x="'+(dx+redW*2).toFixed(1)+'" y="'+(plotBottom+14)+'" text-anchor="middle" class="tl-ax-time" style="fill:'+cfgs[0].pal.dark+'">16:00</text>');
-            if(isSelCol)svg.push('<rect x="'+(dx+12)+'" y="'+(plotBottom+21)+'" width="'+(TL_DAY_W-24)+'" height="18" rx="9" fill="'+cfgs[0].pal.softBg+'" stroke="'+cfgs[0].pal.border+'" stroke-width="1"/>');
-            svg.push('<text x="'+(dx+TL_DAY_W/2).toFixed(1)+'" y="'+(plotBottom+34)+'" text-anchor="middle" class="tl-ax-date" fill="'+cfgs[0].pal.hex+'" font-weight="'+(isSelCol?'800':'700')+'">'+escH(tlCompactDate(dBot))+' · ['+escH(cfgs[0].fullRoute)+']</text>');
-          }else{
-            // N>=3: stacked colour-coded route date rows along the top, time ticks along top & bottom
-            for(var hr=0;hr<N;hr++){
-              var dHr=addDays(cfgs[hr].anchorDate,kVal);
-              var ry=14+hr*20;
-              if(isSelCol)svg.push('<rect x="'+(dx+10)+'" y="'+(ry-12)+'" width="'+(TL_DAY_W-20)+'" height="16" rx="8" fill="'+cfgs[hr].pal.softBg+'" stroke="'+cfgs[hr].pal.border+'" stroke-width=".9"/>');
-              svg.push('<text x="'+(dx+TL_DAY_W/2).toFixed(1)+'" y="'+ry+'" text-anchor="middle" class="tl-ax-date" fill="'+cfgs[hr].pal.hex+'" font-weight="'+(isSelCol?'800':'700')+'">'+escH(tlCompactDate(dHr))+' · ['+escH(cfgs[hr].fullRoute)+']</text>');
-            }
-            var topTickY=N*20+14;
-            svg.push('<text x="'+(dx+3)+'" y="'+topTickY+'" text-anchor="start" class="tl-ax-time">00:00</text>');
-            svg.push('<text x="'+(dx+redW).toFixed(1)+'" y="'+topTickY+'" text-anchor="middle" class="tl-ax-time">08:00</text>');
-            svg.push('<text x="'+(dx+redW*2).toFixed(1)+'" y="'+topTickY+'" text-anchor="middle" class="tl-ax-time">16:00</text>');
-            svg.push('<text x="'+(dx+3)+'" y="'+(plotBottom+15)+'" text-anchor="start" class="tl-ax-time">00:00</text>');
-            svg.push('<text x="'+(dx+redW).toFixed(1)+'" y="'+(plotBottom+15)+'" text-anchor="middle" class="tl-ax-time">08:00</text>');
-            svg.push('<text x="'+(dx+redW*2).toFixed(1)+'" y="'+(plotBottom+15)+'" text-anchor="middle" class="tl-ax-time">16:00</text>');
-          }
-        }
-        svg.push('<line x1="'+xRight+'" x2="'+xRight+'" y1="'+plotTop+'" y2="'+plotBottom+'" stroke="rgba(148,163,184,.42)" stroke-width="1"/>');
-
-        // 2) Horizontal gridlines
-        for(var gi=0;gi<ticksCur.length;gi++){
-          var gy=tickToY(ticksCur[gi]);
-          svg.push('<line x1="'+xLeft+'" x2="'+xRight+'" y1="'+gy.toFixed(1)+'" y2="'+gy.toFixed(1)+'" stroke="rgba(15,23,42,.075)" stroke-width="1"/>');
-        }
-
-        // 3) Stacked translucent area bands (bottom r=0 to top r=N-1)
-        var unionXs=[xLeft,xRight];
-        for(var uc=0;uc<cols.length;uc++){
-          unionXs.push(cols[uc].x);
-        }
+        // Pre-compute stacked area polygon paths & clipPaths
+        var unionXs=[xLeft,xRight,xSel];
+        for(var uc=0;uc<cols.length;uc++)unionXs.push(cols[uc].x);
         for(var ur=0;ur<N;ur++){
           var rpts=routePts[ur];
           for(var up=0;up<rpts.length;up++)unionXs.push(rpts[up].x);
@@ -3442,12 +3407,16 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
         for(var sxIdx=0;sxIdx<unionXs.length;sxIdx++){
           var xv=unionXs[sxIdx];
           if(xv<xLeft||xv>xRight)continue;
-          if(!sampleXs.length||xv-sampleXs[sampleXs.length-1]>0.8)sampleXs.push(xv);
+          if(!sampleXs.length||xv-sampleXs[sampleXs.length-1]>0.6)sampleXs.push(xv);
         }
 
-        var bandSvg=[];
+        var defs=['<defs>'];
+        defs.push('<clipPath id="tl-plot-clip"><rect x="'+xLeft+'" y="'+plotTop+'" width="'+(xRight-xLeft)+'" height="'+innerH+'"/></clipPath>');
+        defs.push('<clipPath id="tl-hdr-clip"><rect x="'+xLeft+'" y="0" width="'+(xRight-xLeft)+'" height="'+totalH+'"/></clipPath>');
+
+        var bandPaths=[];
         for(var br=0;br<N;br++){
-          if(!routePts[br].length)continue;
+          if(!routePts[br].length){bandPaths.push(null);continue;}
           var topCoords=[], botCoords=[];
           for(var si=0;si<sampleXs.length;si++){
             var sx2=sampleXs[si];
@@ -3458,15 +3427,123 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
           }
           var areaD='M'+topCoords.join(' L')+' L'+botCoords.slice().reverse().join(' L')+' Z';
           var lineD='M'+topCoords.join(' L');
-          bandSvg.push('<path class="tl-band" d="'+areaD+'" fill="'+cfgs[br].pal.fill+'"/>');
-          bandSvg.push('<path class="tl-band-edge" d="'+lineD+'" fill="none" stroke="'+cfgs[br].pal.stroke+'" stroke-width="1.2"/>');
+          bandPaths.push({areaD:areaD,lineD:lineD});
+          defs.push('<clipPath id="tl-band-clip-'+br+'"><path d="'+areaD+'"/></clipPath>');
         }
-        svg.push('<g class="tl-bands">'+bandSvg.join('')+'</g>');
+        defs.push('</defs>');
 
-        // 4) Per-route 30-day trend tails & flight markers (with independent per-route muting)
+        // Unified scrollable SVG
+        var svg=['<svg viewBox="0 0 '+totalW+' '+totalH+'" width="'+totalW+'" height="'+totalH+'" role="img" aria-label="Merged stacked flight price timeline">'];
+        svg.push(defs.join(''));
+
+        // 1) Clean white plot background, gap dividers, subtle day lines & horizontal gridlines
+        svg.push('<rect x="'+xLeft+'" y="'+plotTop+'" width="'+(xRight-xLeft)+'" height="'+innerH+'" fill="rgba(255,255,255,.92)"/>');
+        for(var di=0;di<cols.length;di++){
+          var c=cols[di];
+          if(c.type==='gap'){
+            svg.push('<rect x="'+c.x+'" y="'+plotTop+'" width="'+TL_GAP_W+'" height="'+innerH+'" fill="rgba(241,245,249,.78)"/>');
+            svg.push('<line x1="'+(c.x+TL_GAP_W/2)+'" x2="'+(c.x+TL_GAP_W/2)+'" y1="'+plotTop+'" y2="'+plotBottom+'" stroke="rgba(148,163,184,.55)" stroke-dasharray="3,3" stroke-width="1"/>');
+            svg.push('<text x="'+(c.x+TL_GAP_W/2)+'" y="'+(plotBottom+16)+'" text-anchor="middle" class="tl-gap-lbl">+'+c.diff+'d</text>');
+            continue;
+          }
+          svg.push('<line x1="'+c.x+'" x2="'+c.x+'" y1="'+plotTop+'" y2="'+plotBottom+'" stroke="rgba(148,163,184,.24)" stroke-width="1"/>');
+        }
+        for(var gi=0;gi<ticksCur.length;gi++){
+          var gy=tickToY(ticksCur[gi]);
+          svg.push('<line x1="'+xLeft+'" x2="'+xRight+'" y1="'+gy.toFixed(1)+'" y2="'+gy.toFixed(1)+'" stroke="rgba(15,23,42,.07)" stroke-width="1"/>');
+        }
+
+        // 2) Scrollable colour-coded date headers (each route shifted by its own shiftPx[r]) + time ticks
+        var hdrSvg=['<g clip-path="url(#tl-hdr-clip)">'];
+        var dayCols=cols.filter(function(cc){return cc.type==='day';});
+        var minDayCol=dayCols[0], maxDayCol=dayCols[dayCols.length-1];
+        var extDays=dayCols.slice();
+        if(minDayCol)extDays.unshift({type:'day',k:minDayCol.k-1,x:minDayCol.x-TL_DAY_W});
+        if(maxDayCol)extDays.push({type:'day',k:maxDayCol.k+1,x:maxDayCol.x+TL_DAY_W});
+        var redW=TL_DAY_W/3;
+
+        if(N===1){
+          for(var h0=0;h0<dayCols.length;h0++){
+            var dc0=dayCols[h0], dx0=dc0.x, isS0=(dc0.k===0);
+            var dIso0=addDays(cfgs[0].anchorDate,dc0.k);
+            hdrSvg.push('<text x="'+(dx0+3)+'" y="'+(plotBottom+14)+'" text-anchor="start" class="tl-ax-time">00:00</text>');
+            hdrSvg.push('<text x="'+(dx0+redW).toFixed(1)+'" y="'+(plotBottom+14)+'" text-anchor="middle" class="tl-ax-time">08:00</text>');
+            hdrSvg.push('<text x="'+(dx0+redW*2).toFixed(1)+'" y="'+(plotBottom+14)+'" text-anchor="middle" class="tl-ax-time">16:00</text>');
+            hdrSvg.push('<text x="'+(dx0+TL_DAY_W/2).toFixed(1)+'" y="'+(plotBottom+34)+'" text-anchor="middle" class="tl-ax-date" fill="'+cfgs[0].pal.hex+'" font-weight="'+(isS0?'800':'700')+'">'+escH(tlShortDate(dIso0))+' · ['+escH(cfgs[0].shortRoute)+']</text>');
+          }
+        }else if(N===2){
+          // Top = Route 2 (Orange, shifted by shiftPx[1])
+          for(var h1=0;h1<extDays.length;h1++){
+            var dc1=extDays[h1], dx1=dc1.x+shiftPx[1], isS1=(dc1.k===0);
+            if(dx1+TL_DAY_W<xLeft||dx1>xRight)continue;
+            var dTop=addDays(cfgs[1].anchorDate,dc1.k);
+            if(isS1)hdrSvg.push('<rect x="'+(dx1+12).toFixed(1)+'" y="2" width="'+(TL_DAY_W-24)+'" height="18" rx="9" fill="'+cfgs[1].pal.softBg+'" stroke="'+cfgs[1].pal.border+'" stroke-width="1"/>');
+            hdrSvg.push('<text x="'+(dx1+TL_DAY_W/2).toFixed(1)+'" y="15" text-anchor="middle" class="tl-ax-date" fill="'+cfgs[1].pal.hex+'" font-weight="'+(isS1?'800':'700')+'">'+escH(tlCompactDate(dTop))+' · ['+escH(cfgs[1].fullRoute)+']</text>');
+            hdrSvg.push('<text x="'+(dx1+3).toFixed(1)+'" y="36" text-anchor="start" class="tl-ax-time" style="fill:'+cfgs[1].pal.dark+'">00:00</text>');
+            hdrSvg.push('<text x="'+(dx1+redW).toFixed(1)+'" y="36" text-anchor="middle" class="tl-ax-time" style="fill:'+cfgs[1].pal.dark+'">08:00</text>');
+            hdrSvg.push('<text x="'+(dx1+redW*2).toFixed(1)+'" y="36" text-anchor="middle" class="tl-ax-time" style="fill:'+cfgs[1].pal.dark+'">16:00</text>');
+          }
+          // Bottom = Route 1 (Blue, shiftPx[0] === 0)
+          for(var h2=0;h2<dayCols.length;h2++){
+            var dc2=dayCols[h2], dx2=dc2.x, isS2=(dc2.k===0);
+            var dBot=addDays(cfgs[0].anchorDate,dc2.k);
+            hdrSvg.push('<text x="'+(dx2+3)+'" y="'+(plotBottom+14)+'" text-anchor="start" class="tl-ax-time" style="fill:'+cfgs[0].pal.dark+'">00:00</text>');
+            hdrSvg.push('<text x="'+(dx2+redW).toFixed(1)+'" y="'+(plotBottom+14)+'" text-anchor="middle" class="tl-ax-time" style="fill:'+cfgs[0].pal.dark+'">08:00</text>');
+            hdrSvg.push('<text x="'+(dx2+redW*2).toFixed(1)+'" y="'+(plotBottom+14)+'" text-anchor="middle" class="tl-ax-time" style="fill:'+cfgs[0].pal.dark+'">16:00</text>');
+            if(isS2)hdrSvg.push('<rect x="'+(dx2+12)+'" y="'+(plotBottom+21)+'" width="'+(TL_DAY_W-24)+'" height="18" rx="9" fill="'+cfgs[0].pal.softBg+'" stroke="'+cfgs[0].pal.border+'" stroke-width="1"/>');
+            hdrSvg.push('<text x="'+(dx2+TL_DAY_W/2).toFixed(1)+'" y="'+(plotBottom+34)+'" text-anchor="middle" class="tl-ax-date" fill="'+cfgs[0].pal.hex+'" font-weight="'+(isS2?'800':'700')+'">'+escH(tlCompactDate(dBot))+' · ['+escH(cfgs[0].fullRoute)+']</text>');
+          }
+        }else{
+          // N>=3: stacked colour-coded route date rows at top (each shifted by its own shiftPx[hr]),
+          // plus Route 0 reference time ticks along the bottom (matching mockup!)
+          for(var hr=0;hr<N;hr++){
+            var ry=14+hr*20, shH=shiftPx[hr];
+            for(var hd=0;hd<extDays.length;hd++){
+              var dch=extDays[hd], dxh=dch.x+shH, isSh=(dch.k===0);
+              if(dxh+TL_DAY_W<xLeft||dxh>xRight)continue;
+              var dHr=addDays(cfgs[hr].anchorDate,dch.k);
+              if(isSh)hdrSvg.push('<rect x="'+(dxh+10).toFixed(1)+'" y="'+(ry-12)+'" width="'+(TL_DAY_W-20)+'" height="16" rx="8" fill="'+cfgs[hr].pal.softBg+'" stroke="'+cfgs[hr].pal.border+'" stroke-width=".9"/>');
+              hdrSvg.push('<text x="'+(dxh+TL_DAY_W/2).toFixed(1)+'" y="'+ry+'" text-anchor="middle" class="tl-ax-date" fill="'+cfgs[hr].pal.hex+'" font-weight="'+(isSh?'800':'700')+'">'+escH(tlCompactDate(dHr))+' · ['+escH(cfgs[hr].fullRoute)+']</text>');
+            }
+          }
+          for(var hb=0;hb<dayCols.length;hb++){
+            var dcb=dayCols[hb], dxb=dcb.x;
+            hdrSvg.push('<text x="'+(dxb+3)+'" y="'+(plotBottom+15)+'" text-anchor="start" class="tl-ax-time" style="fill:'+cfgs[0].pal.dark+'">00:00</text>');
+            hdrSvg.push('<text x="'+(dxb+redW).toFixed(1)+'" y="'+(plotBottom+15)+'" text-anchor="middle" class="tl-ax-time" style="fill:'+cfgs[0].pal.dark+'">08:00</text>');
+            hdrSvg.push('<text x="'+(dxb+redW*2).toFixed(1)+'" y="'+(plotBottom+15)+'" text-anchor="middle" class="tl-ax-time" style="fill:'+cfgs[0].pal.dark+'">16:00</text>');
+          }
+        }
+        hdrSvg.push('</g>');
+        svg.push(hdrSvg.join(''));
+
+        // 3) Stacked translucent area bands + per-band clipped 00:00-08:00 red-eye shading
+        var bandSvg=['<g class="tl-bands" clip-path="url(#tl-plot-clip)">'];
+        for(var br2=0;br2<N;br2++){
+          var bpObj=bandPaths[br2];
+          if(!bpObj)continue;
+          bandSvg.push('<path class="tl-band" d="'+bpObj.areaD+'" fill="'+cfgs[br2].pal.fill+'"/>');
+          var reRects=[];
+          var shB=shiftPx[br2];
+          for(var rd=0;rd<extDays.length;rd++){
+            var rx=extDays[rd].x+shB;
+            if(rx+redW<xLeft||rx>xRight)continue;
+            reRects.push('<rect x="'+rx.toFixed(1)+'" y="'+plotTop+'" width="'+redW.toFixed(1)+'" height="'+innerH+'" fill="rgba(220,38,38,0.19)"/>');
+            reRects.push('<line x1="'+rx.toFixed(1)+'" x2="'+rx.toFixed(1)+'" y1="'+plotTop+'" y2="'+plotBottom+'" stroke="rgba(15,23,42,0.26)" stroke-width="0.9"/>');
+            reRects.push('<line x1="'+(rx+redW).toFixed(1)+'" x2="'+(rx+redW).toFixed(1)+'" y1="'+plotTop+'" y2="'+plotBottom+'" stroke="rgba(15,23,42,0.26)" stroke-width="0.9"/>');
+          }
+          if(reRects.length){
+            bandSvg.push('<g class="tl-band-redeye" data-route-idx="'+br2+'" clip-path="url(#tl-band-clip-'+br2+')">'+reRects.join('')+'</g>');
+          }
+          bandSvg.push('<path class="tl-band-edge" d="'+bpObj.lineD+'" fill="none" stroke="'+cfgs[br2].pal.stroke+'" stroke-width="1.25"/>');
+        }
+        bandSvg.push('</g>');
+        svg.push(bandSvg.join(''));
+
+        // 4) Per-route 30-day trend tails & shifted flight markers (with independent per-route muting)
         var allTrendGroups=[], allFlightGroups=[];
+        var topSelCy=plotBottom, selCount=0;
         for(var fr=0;fr<N;fr++){
-          var fcfg=cfgs[fr], pal=fcfg.pal;
+          var fcfg=cfgs[fr], pal=fcfg.pal, shF=shiftPx[fr];
           var trendTails=[], normalCaps=[], selCaps=[];
           for(var fc=0;fc<cols.length;fc++){
             var fcol=cols[fc];
@@ -3481,13 +3558,15 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
               var stops=f[3]||0, via=f[4]||'', dur=f[5]>0?f[5]:120, lmin=f[6]||0;
               var hist=(f.length>8&&f[8]&&f[8].length>=2)?f[8]:null;
               var isSel=(fli===fcfg.selLi&&ffj===fcfg.resolvedSelFi&&!isDim);
-              var xStart=baseX+(depM/1440)*TL_DAY_W;
+              var xStart=isSel?xSel:(baseX+(depM/1440)*TL_DAY_W+shF);
+              if(xStart<xLeft-2||xStart>xRight+2)continue;
               var capW=(dur/1440)*TL_DAY_W;
               capW=stops>0?Math.max(20,capW):Math.max(12,capW);
-              if(xStart+capW>totalW-6)capW=Math.max(16,totalW-6-xStart);
+              if(xStart+capW>xRight-2)capW=Math.max(12,xRight-2-xStart);
               var bAtX=basePriceAt(fr,xStart);
               var stackedUsd=bAtX+price;
               var cy=priceToY(stackedUsd);
+              if(isSel){selCount++;if(cy<topSelCy)topSelCy=cy;}
               var arrTxt=fmtArr(f).replace(/<[^>]+>/g,'');
               var stopTxt=stops>0?('1 stop'+(via?' via '+via:'')+(lmin?' · '+fmtDur(lmin)+' layover':'')):'Direct';
               var trendTip='';
@@ -3530,7 +3609,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
               var xEnd=xStart+capW;
               var dotR=isSel?4.2:3.6;
               var dot2R=isSel?3.3:2.9;
-              var g='<g class="'+gCls+'" data-tl-key="'+fcfg.key+'" data-li="'+fli+'" data-fi="'+ffj+'" data-tip="'+escH(tipHtml)+'">';
+              var g='<g class="'+gCls+'" data-tl-key="'+fcfg.key+'" data-li="'+fli+'" data-fi="'+ffj+'" data-stacked-usd="'+stackedUsd.toFixed(2)+'" data-tip="'+escH(tipHtml)+'">';
               g+='<line class="tl-hit" x1="'+(xStart-6).toFixed(1)+'" y1="'+cy.toFixed(1)+'" x2="'+(xEnd+4).toFixed(1)+'" y2="'+cy.toFixed(1)+'"/>';
               g+='<line class="tl-ln" x1="'+xStart.toFixed(1)+'" y1="'+cy.toFixed(1)+'" x2="'+xEnd.toFixed(1)+'" y2="'+cy.toFixed(1)+'"/>';
               g+='<line class="tl-ln" x1="'+xEnd.toFixed(1)+'" y1="'+(cy-4).toFixed(1)+'" x2="'+xEnd.toFixed(1)+'" y2="'+(cy+4).toFixed(1)+'"/>';
@@ -3551,15 +3630,31 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
           allFlightGroups.push('<g class="tl-route-flights'+hasSelCls+'" data-route-idx="'+fr+'">'+normalCaps.join('')+selCaps.join('')+'</g>');
         }
 
+        // 5) Vertical alignment guide line & combined stacked total badge at x = xSel
+        if(selCount>0&&xSel>=xLeft&&xSel<=xRight){
+          svg.push('<line class="tl-sel-guide" x1="'+xSel.toFixed(1)+'" x2="'+xSel.toFixed(1)+'" y1="'+topSelCy.toFixed(1)+'" y2="'+plotBottom+'" stroke="rgba(15,23,42,0.42)" stroke-width="1.25" stroke-dasharray="3,3"/>');
+          if(N>=2&&selStackSum>0){
+            var totLbl=fmtMoney(selStackSum,0);
+            var bw=Math.max(40,totLbl.length*7.2+14);
+            var by=Math.max(plotTop+4,topSelCy-24);
+            var bx=Math.max(xLeft+2,Math.min(xRight-bw-2,xSel-bw/2));
+            svg.push('<g class="tl-sel-total-badge" pointer-events="none">'
+              +'<rect x="'+bx.toFixed(1)+'" y="'+by.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="17" rx="8.5" fill="rgba(255,255,255,0.95)" stroke="rgba(15,23,42,0.32)" stroke-width="1"/>'
+              +'<text x="'+(bx+bw/2).toFixed(1)+'" y="'+(by+12).toFixed(1)+'" text-anchor="middle" style="font-size:10.5px;font-weight:800;fill:#0f172a;font-variant-numeric:tabular-nums">'+escH(totLbl)+'</text>'
+              +'</g>');
+          }
+        }
+
         if(allTrendGroups.length)svg.push(allTrendGroups.join(''));
         svg.push(allFlightGroups.join(''));
 
-        // 5) Crisp plot frame
-        svg.push('<rect x="'+xLeft+'" y="'+plotTop+'" width="'+(xRight-xLeft)+'" height="'+innerH+'" fill="none" stroke="rgba(100,116,139,.42)" stroke-width="1"/>');
+        // 6) Crisp plot frame
+        svg.push('<rect x="'+xLeft+'" y="'+plotTop+'" width="'+(xRight-xLeft)+'" height="'+innerH+'" fill="none" stroke="rgba(100,116,139,.45)" stroke-width="1"/>');
         svg.push('</svg>');
         canvasHtml=svg.join('');
       }
       TL_COLX.merged=colX;
+      TL_CENTER_X.merged=xSel;
 
       // Build per-route date-shift pill bar
       var pills=[], combinedUsd=0, allSelFound=true;
@@ -3613,7 +3708,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
         +'<div class="tl-ctrl">'+legHtml+trendBtnHtml
         +'<div class="tl-nav">'
         +'<button type="button" class="tl-btn" data-tl-step="merged:-1" title="Scroll all routes earlier" aria-label="Scroll timeline earlier">◀</button>'
-        +'<button type="button" class="tl-btn tl-center" data-tl-center="merged" data-tl-selli="0" title="Center on selected dates">'+TL_CENTER_SVG+'</button>'
+        +'<button type="button" class="tl-btn tl-center" data-tl-center="merged" data-tl-selli="0" title="Center on stacked selected flights">'+TL_CENTER_SVG+'</button>'
         +'<button type="button" class="tl-btn" data-tl-step="merged:1" title="Scroll all routes later" aria-label="Scroll timeline later">▶</button>'
         +'</div></div></div>'
         +'<div class="tl-routes-bar" aria-label="Per-route date interval controls">'+pills.join('')+'</div>'
