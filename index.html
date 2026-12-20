@@ -665,6 +665,8 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
 .tl-trend-btn{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:11.5px;font-weight:700;color:#1e293b;background:rgba(255,255,255,.94);border:1px solid rgba(148,163,184,.55);border-radius:9999px;padding:4px 11px;cursor:pointer;line-height:1.3;white-space:nowrap;transition:background .12s,border-color .12s,color .12s}
 .tl-trend-btn:hover{border-color:#1d4ed8;color:#1d4ed8;background:#eff6ff}
 .tl-trend-btn.on{background:#1d4ed8;border-color:#1d4ed8;color:#ffffff;box-shadow:0 1px 4px rgba(29,78,216,.28)}
+.tl-split-rows{display:flex;flex-direction:column}
+.tl-split-row+.tl-split-row{border-top:1px solid rgba(148,184,218,.55)}
 .tl-axmode{display:inline-flex;align-items:center;background:rgba(226,232,240,.65);border:1px solid rgba(148,163,184,.45);border-radius:9999px;padding:2px;gap:2px}
 .tl-axmode button{font:inherit;font-size:11.5px;font-weight:700;color:#475569;background:transparent;border:0;border-radius:9999px;padding:3px 10px;cursor:pointer;line-height:1.3;white-space:nowrap;transition:background .12s,color .12s,box-shadow .12s}
 .tl-axmode button:hover{color:#0f172a}
@@ -3234,6 +3236,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
       var xLeft=10, xRight=xCur, totalW=xCur+18;
 
       var isSplit=(N>=2&&TL_AXIS_MODE==='split');
+      var splitBodyHtml=null;
       var yAxisHtml='', canvasHtml='', xSel=null;
       if(isSplit){
         // ---- SPLIT MODE: N flat-baseline strips stacked vertically inside one unified locked-scroll SVG ----
@@ -3266,50 +3269,36 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
           canvasHtml='<div class="tl-empty">No flights match the current Stops / Departure time filters for the selected routes.</div>';
         }else{
           var fxRateS=(FXD.rates&&FXD.rates[CUR])||1;
-          var sTopH=N*20+12, sStripH=(N===2?142:(N===3?126:112)), sGap=10, sBotH=24;
-          var sTotalH=sTopH+N*sStripH+(N-1)*sGap+sBotH;
-          var sStripsBot=sTopH+N*sStripH+(N-1)*sGap;
+          var sTopH=22, sStripH=(N===2?142:(N===3?126:112)), sGap=0, sBotH=22;
+          var sTotalH=sTopH+sStripH+sBotH;
+          var sStripsBot=sTopH+sStripH; var splitRows=[];
           var ywS=68, redWS=TL_DAY_W/3;
           var dayColsS=cols.filter(function(cc){return cc.type==='day';});
-
-          var ySvgS=['<svg viewBox="0 0 '+ywS+' '+sTotalH+'" width="'+ywS+'" height="'+sTotalH+'">'];
-          for(var yrS=0;yrS<N;yrS++){
-            ySvgS.push('<text x="'+(ywS-6)+'" y="'+(14+yrS*20)+'" text-anchor="end" class="tl-ax-rtag" fill="'+cfgs[yrS].pal.hex+'">'+escH(cfgs[yrS].shortRoute)+'</text>');
-          }
-
-          var svgS=['<svg viewBox="0 0 '+totalW+' '+sTotalH+'" width="'+totalW+'" height="'+sTotalH+'" role="img" aria-label="Split flight price timelines">'];
-
-          // Top aligned colour-coded date headers (one row per route) + bottom time ticks
-          for(var hdS=0;hdS<dayColsS.length;hdS++){
-            var dcS=dayColsS[hdS], dxS=dcS.x, isSelDS=(dcS.k===0);
-            for(var hrS=0;hrS<N;hrS++){
-              var ryS=14+hrS*20;
-              var dHrS=addDays(cfgs[hrS].anchorDate,dcS.k);
-              if(isSelDS)svgS.push('<rect x="'+(dxS+10)+'" y="'+(ryS-12)+'" width="'+(TL_DAY_W-20)+'" height="16" rx="8" fill="'+cfgs[hrS].pal.softBg+'" stroke="'+cfgs[hrS].pal.border+'" stroke-width=".9"/>');
-              svgS.push('<text x="'+(dxS+TL_DAY_W/2).toFixed(1)+'" y="'+ryS+'" text-anchor="middle" class="tl-ax-date" fill="'+cfgs[hrS].pal.hex+'" font-weight="'+(isSelDS?'800':'700')+'">'+escH(tlCompactDate(dHrS))+' · ['+escH(cfgs[hrS].fullRoute)+']</text>');
-            }
-            svgS.push('<text x="'+(dxS+3)+'" y="'+(sStripsBot+15)+'" text-anchor="start" class="tl-ax-time" style="fill:'+cfgs[0].pal.dark+'">00:00</text>');
-            svgS.push('<text x="'+(dxS+redWS).toFixed(1)+'" y="'+(sStripsBot+15)+'" text-anchor="middle" class="tl-ax-time" style="fill:'+cfgs[0].pal.dark+'">08:00</text>');
-            svgS.push('<text x="'+(dxS+redWS*2).toFixed(1)+'" y="'+(sStripsBot+15)+'" text-anchor="middle" class="tl-ax-time" style="fill:'+cfgs[0].pal.dark+'">16:00</text>');
-          }
-
-          // Continuous full-height pale-red 00:00-08:00 red-eye columns across all strips (matching mockup!)
-          for(var rdS=0;rdS<cols.length;rdS++){
-            var colRS=cols[rdS];
-            if(colRS.type==='gap'){
-              svgS.push('<rect x="'+colRS.x+'" y="'+sTopH+'" width="'+TL_GAP_W+'" height="'+(sStripsBot-sTopH)+'" fill="rgba(241,245,249,.78)"/>');
-              svgS.push('<line x1="'+(colRS.x+TL_GAP_W/2)+'" x2="'+(colRS.x+TL_GAP_W/2)+'" y1="'+sTopH+'" y2="'+sStripsBot+'" stroke="rgba(148,163,184,.55)" stroke-dasharray="3,3" stroke-width="1"/>');
-              svgS.push('<text x="'+(colRS.x+TL_GAP_W/2)+'" y="'+(sStripsBot+16)+'" text-anchor="middle" class="tl-gap-lbl">+'+colRS.diff+'d</text>');
-              continue;
-            }
-            svgS.push('<rect x="'+colRS.x+'" y="'+sTopH+'" width="'+redWS.toFixed(1)+'" height="'+(sStripsBot-sTopH)+'" fill="rgba(239,68,68,.11)"/>');
-          }
 
           // Render N flat-baseline strips: top = Route N-1 (Purple), ..., bottom = Route 0 (Blue)
           for(var viS=0;viS<N;viS++){
             var rS=(N-1)-viS;
             var cfgS=cfgs[rS], palS=cfgS.pal, ptsS=splitPts[rS];
-            var stTop=sTopH+viS*(sStripH+sGap), stBot=stTop+sStripH;
+            var stTop=sTopH, stBot=stTop+sStripH;
+            var ySvgS=['<svg viewBox="0 0 '+ywS+' '+sTotalH+'" width="'+ywS+'" height="'+sTotalH+'">'];
+            ySvgS.push('<text x="'+(ywS-6)+'" y="15" text-anchor="end" class="tl-ax-rtag" fill="'+palS.hex+'">'+escH(cfgS.shortRoute)+'</text>');
+            var svgS=['<svg viewBox="0 0 '+totalW+' '+sTotalH+'" width="'+totalW+'" height="'+sTotalH+'" role="img" aria-label="'+escH(cfgS.shortRoute)+' price timeline">'];
+            for(var rdS=0;rdS<cols.length;rdS++){
+              var colRS=cols[rdS];
+              if(colRS.type==='gap'){
+                svgS.push('<rect x="'+colRS.x+'" y="'+stTop+'" width="'+TL_GAP_W+'" height="'+sStripH+'" fill="rgba(241,245,249,.78)"/>');
+                svgS.push('<text x="'+(colRS.x+TL_GAP_W/2)+'" y="'+(stBot+15)+'" text-anchor="middle" class="tl-gap-lbl">+'+colRS.diff+'d</text>');
+                continue;
+              }
+              svgS.push('<rect x="'+colRS.x+'" y="'+stTop+'" width="'+redWS.toFixed(1)+'" height="'+sStripH+'" fill="rgba(239,68,68,.11)"/>');
+              var isSelDS=(colRS.k===0), dHrS=addDays(cfgS.anchorDate,colRS.k);
+              if(isSelDS)svgS.push('<rect x="'+(colRS.x+10)+'" y="3" width="'+(TL_DAY_W-20)+'" height="16" rx="8" fill="'+palS.softBg+'" stroke="'+palS.border+'" stroke-width=".9"/>');
+              svgS.push('<text x="'+(colRS.x+TL_DAY_W/2).toFixed(1)+'" y="15" text-anchor="middle" class="tl-ax-date" fill="'+palS.hex+'" font-weight="'+(isSelDS?'800':'700')+'">'+escH(tlCompactDate(dHrS))+' · ['+escH(cfgS.fullRoute)+']</text>');
+              svgS.push('<text x="'+(colRS.x+3)+'" y="'+(stBot+15)+'" text-anchor="start" class="tl-ax-time" style="fill:'+palS.dark+'">00:00</text>');
+              svgS.push('<text x="'+(colRS.x+redWS).toFixed(1)+'" y="'+(stBot+15)+'" text-anchor="middle" class="tl-ax-time" style="fill:'+palS.dark+'">08:00</text>');
+              svgS.push('<text x="'+(colRS.x+redWS*2).toFixed(1)+'" y="'+(stBot+15)+'" text-anchor="middle" class="tl-ax-time" style="fill:'+palS.dark+'">16:00</text>');
+            }
+            var selXS=null;
 
             // Gather prices for this route's independent Y-axis
             var rPrices=[];
@@ -3458,7 +3447,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
                   gS+='<circle class="tl-dot s2" cx="'+d2XS.toFixed(1)+'" cy="'+cyS.toFixed(1)+'" r="'+d2RS+'" fill="'+palS.hex+'"/>';
                 }
                 gS+='<circle class="tl-dot" cx="'+xStS.toFixed(1)+'" cy="'+cyS.toFixed(1)+'" r="'+dRS+'" fill="'+palS.hex+'"/></g>';
-                if(isSelS)sSel.push(gS); else sNorm.push(gS);
+                if(isSelS){sSel.push(gS);selXS=xStS;} else sNorm.push(gS);
               }
             }
             var hsS=sSel.length?' has-sel':'';
@@ -3466,12 +3455,16 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
             svgS.push('<g class="tl-route-flights'+hsS+'" data-route-idx="'+rS+'">'+sNorm.join('')+sSel.join('')+'</g>');
             svgS.push('<rect x="'+xLeft+'" y="'+stTop+'" width="'+(xRight-xLeft)+'" height="'+sStripH+'" fill="none" stroke="rgba(100,116,139,.48)" stroke-width="1"/>');
             svgS.push('</g>');
+            ySvgS.push('</svg>'); svgS.push('</svg>');
+            var skey='split'+rS;
+            TL_CENTER_X[skey]=(selXS!=null?selXS:((colX[0]!=null?colX[0]:xLeft)+TL_DAY_W/2));
+            splitRows.push('<div class="tl-body tl-split-row" data-route-idx="'+rS+'">'
+              +'<div class="tl-yaxis" aria-hidden="true">'+ySvgS.join('')+'</div>'
+              +'<div class="tl-scroll" data-tl-key="'+skey+'" tabindex="0" aria-label="Scrollable '+escH(cfgS.shortRoute)+' price timeline">'
+              +'<div class="tl-canvas">'+svgS.join('')+'</div></div></div>');
           }
 
-          ySvgS.push('</svg>');
-          svgS.push('</svg>');
-          yAxisHtml=ySvgS.join('');
-          canvasHtml=svgS.join('');
+          splitBodyHtml='<div class="tl-split-rows">'+splitRows.join('')+'</div>';
         }
         xSel=(colX[0]!=null?colX[0]:xLeft)+TL_DAY_W/2;
       }else{
@@ -3968,19 +3961,18 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
         +'<button type="button" class="tl-btn" data-tl-step="merged:1" title="Scroll all routes later" aria-label="Scroll timeline later">▶</button>'
         +'</div></div></div>'
         +'<div class="tl-routes-bar" aria-label="Per-route date interval controls">'+pills.join('')+'</div>'
-        +'<div class="tl-body">'
+        +(splitBodyHtml!=null?splitBodyHtml:('<div class="tl-body">'
         +'<div class="tl-yaxis" aria-hidden="true">'+yAxisHtml+'</div>'
         +'<div class="tl-scroll" data-tl-key="merged" tabindex="0" aria-label="Scrollable merged flight price timeline">'
         +'<div class="tl-canvas">'+canvasHtml+'</div>'
-        +'</div></div></div>';
+        +'</div></div>'))+'</div>';
     }
 
     function renderTimelines(){
       var stack=document.getElementById('timeline-stack');
       if(!stack)return;
 
-      var prevScrollEl=stack.querySelector('.tl-scroll[data-tl-key="merged"]');
-      if(prevScrollEl)TL_SCROLL_MEM.merged=prevScrollEl.scrollLeft;
+      stack.querySelectorAll('.tl-scroll[data-tl-key]').forEach(function(el){TL_SCROLL_MEM[el.dataset.tlKey]=el.scrollLeft;});
 
       var cfgs=[];
       if(TRIP==='multi'){
@@ -4056,19 +4048,20 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
 
       stack.innerHTML=htmlParts.join('');
 
-      var sig=TRIP+'|'+cfgs.map(function(c){return c.ri+':'+c.selLi;}).join(',');
+      var sig=TRIP+'|'+TL_AXIS_MODE+'|'+cfgs.map(function(c){return c.ri+':'+c.selLi;}).join(',');
       var prevSig=TL_LAST_KEYS.merged;
       var skipCtr=!!TL_SKIP_CENTER.merged;
       TL_SKIP_CENTER.merged=false;
       TL_LAST_KEYS.merged=sig;
-      var el=stack.querySelector('.tl-scroll[data-tl-key="merged"]');
-      if(el){
-        if(!prevSig||(prevSig!==sig&&!skipCtr)){
-          requestAnimationFrame(function(){centerTimeline('merged',0,false);});
-        }else if(TL_SCROLL_MEM.merged!=null){
-          el.scrollLeft=TL_SCROLL_MEM.merged;
+      var recenter=(!prevSig||(prevSig!==sig&&!skipCtr));
+      stack.querySelectorAll('.tl-scroll[data-tl-key]').forEach(function(el){
+        var k=el.dataset.tlKey;
+        if(recenter||TL_SCROLL_MEM[k]==null){
+          requestAnimationFrame(function(){centerTimeline(k,0,false);});
+        }else{
+          el.scrollLeft=TL_SCROLL_MEM[k];
         }
-      }
+      });
     }
 
     (function bindTimelines(){
@@ -4101,16 +4094,17 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
         }
         var ctr=e.target.closest('[data-tl-center]');
         if(ctr){
-          centerTimeline(ctr.dataset.tlCenter,0,true);
+          stack.querySelectorAll('.tl-scroll[data-tl-key]').forEach(function(el){centerTimeline(el.dataset.tlKey,0,true);});
           return;
         }
         var stp=e.target.closest('[data-tl-step]');
         if(stp){
           var parts=stp.dataset.tlStep.split(':');
           var key=parts[0], dir=parseInt(parts[1],10)||1;
-          var se=stack.querySelector('.tl-scroll[data-tl-key="'+key+'"]');
-          if(se&&se.scrollBy)se.scrollBy({left:dir*TL_DAY_W*2,behavior:'smooth'});
-          else if(se)se.scrollLeft+=dir*TL_DAY_W*2;
+          stack.querySelectorAll('.tl-scroll[data-tl-key]').forEach(function(se){
+            if(se.scrollBy)se.scrollBy({left:dir*TL_DAY_W*2,behavior:'smooth'});
+            else se.scrollLeft+=dir*TL_DAY_W*2;
+          });
           return;
         }
         var sh=e.target.closest('[data-tl-shift]');
