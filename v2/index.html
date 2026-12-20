@@ -632,7 +632,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
 .tl-rpill-shift{font:inherit;width:21px;height:21px;border-radius:6px;border:1px solid var(--rc-bd,rgba(37,99,235,.28));background:rgba(255,255,255,.94);color:var(--rc-dark,#1d4ed8);font-size:10px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;transition:background .12s,color .12s,border-color .12s}
 .tl-rpill-shift:hover:not(:disabled){background:var(--rc,#2563eb);color:#ffffff;border-color:var(--rc,#2563eb)}
 .tl-rpill-shift:disabled{opacity:.32;cursor:not-allowed}
-.tl-rpill-date{font-weight:700;font-variant-numeric:tabular-nums;min-width:52px;text-align:center;white-space:nowrap;color:#0f172a}
+.tl-rpill-date{font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;min-width:52px;text-align:center;white-space:nowrap;color:#0f172a}
 .tl-rpill-price{font-size:11.5px;color:#475569;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tl-rpill-price b{color:#0f172a;font-weight:700}
 .tl-body{display:flex;align-items:stretch;position:relative;background:rgba(255,255,255,.55)}
@@ -659,7 +659,9 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
 .tl-flight.is-dim{opacity:.35;cursor:not-allowed}
 .tl-ax-price{font-size:10.5px;font-weight:600;fill:#475569;font-variant-numeric:tabular-nums}
 .tl-ax-time{font-size:9.5px;font-weight:600;fill:#64748b;font-variant-numeric:tabular-nums}
-.tl-ax-date{font-size:11px;font-weight:700}
+.tl-ax-date{font-size:13px;font-weight:800}
+.tl-total-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:9999px;background:#0066B3;color:#fff;font-size:13px;font-weight:700;letter-spacing:.01em;font-variant-numeric:tabular-nums;box-shadow:0 2px 8px rgba(0,102,179,.28);white-space:nowrap}
+.tl-total-pill b{font-size:16px;font-weight:800}
 .tl-ax-rtag{font-size:9.5px;font-weight:800;letter-spacing:.02em}
 .tl-gap-lbl{font-size:9.5px;font-weight:700;fill:#64748b}
 .tl-trend-btn{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:11.5px;font-weight:700;color:#1e293b;background:rgba(255,255,255,.94);border:1px solid rgba(148,163,184,.55);border-radius:9999px;padding:4px 11px;cursor:pointer;line-height:1.3;white-space:nowrap;transition:background .12s,border-color .12s,color .12s}
@@ -2953,7 +2955,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
     var TL_COLX={};
     var TL_LAST_KEYS={};
     var TL_SKIP_CENTER={};
-    var TL_SCROLL_MEM={};
+    var TL_SCROLL_MEM={};var TL_PIN=null;
     var TL_TREND=false;
     try{TL_TREND=(localStorage.getItem('tlTrend')==='1');}catch(e){}
     var TL_AXIS_MODE='stacked';
@@ -3275,9 +3277,9 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
           var ywS=68, redWS=TL_DAY_W/3;
           var dayColsS=cols.filter(function(cc){return cc.type==='day';});
 
-          // Render N flat-baseline strips: top = Route N-1 (Purple), ..., bottom = Route 0 (Blue)
+          // Render N flat-baseline strips in trip order: top = Leg 1, then Leg 2, ...
           for(var viS=0;viS<N;viS++){
-            var rS=(N-1)-viS;
+            var rS=viS;
             var cfgS=cfgs[rS], palS=cfgS.pal, ptsS=splitPts[rS];
             var stTop=sTopH, stBot=stTop+sStripH;
             var ySvgS=['<svg viewBox="0 0 '+ywS+' '+sTotalH+'" width="'+ywS+'" height="'+sTotalH+'">'];
@@ -3877,12 +3879,12 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
           svg.push('<line class="tl-sel-guide" x1="'+xSel.toFixed(1)+'" x2="'+xSel.toFixed(1)+'" y1="'+topSelCy.toFixed(1)+'" y2="'+plotBottom+'" stroke="rgba(15,23,42,0.42)" stroke-width="1.25" stroke-dasharray="3,3"/>');
           if(N>=2&&selStackSum>0){
             var totLbl=fmtMoney(selStackSum,0);
-            var bw=Math.max(40,totLbl.length*7.2+14);
-            var by=Math.max(plotTop+4,topSelCy-24);
+            var bw=Math.max(56,totLbl.length*9.6+22);
+            var by=Math.max(plotTop+2,topSelCy-30);
             var bx=Math.max(xLeft+2,Math.min(xRight-bw-2,xSel-bw/2));
             svg.push('<g class="tl-sel-total-badge" pointer-events="none">'
-              +'<rect x="'+bx.toFixed(1)+'" y="'+by.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="17" rx="8.5" fill="rgba(255,255,255,0.95)" stroke="rgba(15,23,42,0.32)" stroke-width="1"/>'
-              +'<text x="'+(bx+bw/2).toFixed(1)+'" y="'+(by+12).toFixed(1)+'" text-anchor="middle" style="font-size:10.5px;font-weight:800;fill:#0f172a;font-variant-numeric:tabular-nums">'+escH(totLbl)+'</text>'
+              +'<rect x="'+bx.toFixed(1)+'" y="'+by.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="22" rx="11" fill="#0f172a" stroke="#ffffff" stroke-width="1.5"/>'
+              +'<text x="'+(bx+bw/2).toFixed(1)+'" y="'+(by+15.5).toFixed(1)+'" text-anchor="middle" style="font-size:14px;font-weight:800;fill:#ffffff;font-variant-numeric:tabular-nums">'+escH(totLbl)+'</text>'
               +'</g>');
           }
         }
@@ -3953,6 +3955,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
         +'<span class="tl-badge merged">'+escH(badgeTxt)+'</span>'
         +'<span class="tl-route">'+escH(titleTxt)+'</span>'
         +'<span class="tl-sel-info">'+selSummaryHtml+'</span>'
+        +(function(){var hs=0,hc=0;for(var q=0;q<cfgs.length;q++){if(cfgs[q].resolvedFlight){hs+=cfgs[q].resolvedFlight[1];hc++;}}return hc?'<span class="tl-total-pill" id="tl-total-pill">Total <b>'+escH(fmtMoney(hs,0))+'</b></span>':'';})()
         +'</div>'
         +'<div class="tl-ctrl">'+legHtml+axisToggleHtml+trendBtnHtml
         +'<div class="tl-nav">'
@@ -4062,6 +4065,11 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
           el.scrollLeft=TL_SCROLL_MEM[k];
         }
       });
+      if(TL_PIN&&TL_PIN.sk){
+        var psc2=stack.querySelector('.tl-scroll[data-tl-key="'+TL_PIN.sk+'"]');
+        var pfl=psc2&&psc2.querySelector('.tl-flight[data-tl-key="'+TL_PIN.fk+'"][data-li="'+TL_PIN.li+'"][data-fi="'+TL_PIN.fi+'"]');
+        if(pfl){var pd=pfl.querySelector('.tl-dot')||pfl;psc2.scrollLeft+=pd.getBoundingClientRect().left-TL_PIN.left;TL_SCROLL_MEM[TL_PIN.sk]=psc2.scrollLeft;}
+      }
     }
 
     (function bindTimelines(){
@@ -4150,6 +4158,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
         var fl=e.target.closest('.tl-flight, .tl-trend-g');
         if(fl&&!fl.classList.contains('is-dim')){
           var fkey=fl.dataset.tlKey;
+          try{var pdot=fl.querySelector('.tl-dot')||fl;var psc=fl.closest('.tl-scroll');TL_PIN={sk:psc?psc.dataset.tlKey:null,fk:fkey,li:fl.dataset.li,fi:fl.dataset.fi,left:pdot.getBoundingClientRect().left};setTimeout(function(){TL_PIN=null;},0);}catch(err){TL_PIN=null;}
           var li=parseInt(fl.dataset.li,10);
           var fi=parseInt(fl.dataset.fi,10);
           hideTip();
