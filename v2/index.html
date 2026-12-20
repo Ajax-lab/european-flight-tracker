@@ -92,7 +92,7 @@ h3{font-weight:700;font-size:16px;line-height:1.3;margin:0 0 8px}
 .todbar{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
 .todbar .tod-btn{font:inherit;font-size:12.5px;font-weight:600;padding:5px 12px;border:1px solid var(--line);border-radius:9999px;background:#ffffff;color:var(--muted2);cursor:pointer;white-space:nowrap;transition:background .12s,color .12s,border-color .12s}
 .todbar .tod-btn:hover{border-color:#94a3b8;color:var(--ink);background:var(--elev)}
-.todbar .tod-btn.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.todbar .tod-btn.on{background:#fee2e2;border-color:#dc2626;color:#b91c1c;font-weight:700;text-decoration:line-through}
 .todbar .tod-btn.all-btn.on{background:var(--accent);border-color:var(--accent);color:#ffffff;font-weight:700}
 
 /* Date inputs (dark native) */
@@ -780,8 +780,8 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
 <div class="fctrl"><div class="seg" id="stops-seg" role="group" aria-label="Stops filter"><button type="button" data-stops="0" aria-pressed="false">Direct only</button><button type="button" class="on" data-stops="1" aria-pressed="true">Up to 1 stop</button></div></div>
 </div>
 <div class="frow-item">
-<span class="flabel">Departs</span>
-<div class="fctrl"><div class="todbar" role="group" aria-label="Departure time filter (multi-select)"><button type="button" class="tod-btn all-btn on" data-tod="all" aria-pressed="true">All</button><button type="button" class="tod-btn" data-tod="early" aria-pressed="false">Early &lt;08</button><button type="button" class="tod-btn" data-tod="morning" aria-pressed="false">Morning 08–12</button><button type="button" class="tod-btn" data-tod="afternoon" aria-pressed="false">Afternoon 12–17</button><button type="button" class="tod-btn" data-tod="evening" aria-pressed="false">Evening 17–21</button><button type="button" class="tod-btn" data-tod="late" aria-pressed="false">Late 21+</button></div></div>
+<span class="flabel">Exclude</span>
+<div class="fctrl"><div class="todbar" role="group" aria-label="Exclude flights (multi-select)"><button type="button" class="tod-btn ex-btn" data-tod="early" aria-pressed="false" title="Hide flights departing before 08:00 (same 00:00–08:00 window as the red-eye bands)">Early mornings</button><button type="button" class="tod-btn ex-btn" data-tod="late" aria-pressed="false" title="Hide flights departing at 21:00 or later">Late nights</button><button type="button" class="tod-btn ex-btn" data-tod="longlay" aria-pressed="false" title="Hide 1-stop flights with a layover longer than 3h (layover_min from the scan)">Long layovers</button></div></div>
 </div>
 </div>
 <div class="filters-globe" aria-label="Interactive European route globe">
@@ -951,8 +951,9 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
   var MAX_STOPS=1;      // 0 = direct only, 1 = up to 1 stop
   var TODS=[];          // [] = all, else subset of ['early','morning','afternoon','evening','late']
 
-  var TOD_ORDER=['early','morning','afternoon','evening','late'];
-  var TOD_SHORT={early:'Early (<08)',morning:'Morning (08–12)',afternoon:'Afternoon (12–17)',evening:'Evening (17–21)',late:'Late (21+)'};
+  var TOD_ORDER=['early','late','longlay'];
+  var TOD_SHORT={early:'No early mornings (<08)',late:'No late nights (21+)',longlay:'No long layovers (>3h)'};
+  var LONG_LAYOVER_MIN=180;
   var RET_LEAD_IDX={};
   D.retLeads.forEach(function(l,i){RET_LEAD_IDX[l]=i;});
   var OW_FAIL={};
@@ -998,14 +999,14 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
   function convTip(t){return String(t).replace(/\u27e6(-?[\d.]+)\|(\d+)\u27e7/g,function(_,u,dp){return fmtMoney(parseFloat(u),parseInt(dp,10));});}
   function hhmm(min){var h=Math.floor(min/60),mm=min%60;return (h<10?'0':'')+h+':'+(mm<10?'0':'')+mm;}
   function todOf(min){var h=min/60;if(h<8)return 'early';if(h<12)return 'morning';if(h<17)return 'afternoon';if(h<21)return 'evening';return 'late';}
-  function matchesTod(min){return TODS.length===0||TODS.indexOf(todOf(min))>=0;}
-  function matchesFlight(f){return ((f[3]||0)<=MAX_STOPS)&&matchesTod(f[0]);}
+  function matchesTod(min){if(TODS.length===0)return true;var h=min/60;if(h<8&&TODS.indexOf('early')>=0)return false;if(h>=21&&TODS.indexOf('late')>=0)return false;return true;}
+  function matchesFlight(f){if((f[3]||0)>MAX_STOPS)return false;if(!matchesTod(f[0]))return false;if(TODS.indexOf('longlay')>=0&&(f[3]||0)>0&&(f[6]||0)>LONG_LAYOVER_MIN)return false;return true;}
   function stopsLabel(){return MAX_STOPS===0?'Direct only':'Up to 1 stop';}
   function fmtDur(m){if(!m)return '';var h=Math.floor(m/60),mm=m%60;return h+'h '+(mm<10?'0':'')+mm+'m';}
   function stopBadge(s){return (s&&s.stops>0)?'<span class="s1" title="1 stop'+(s.via?' via '+escH(s.via):'')+'">1s</span>':'';}
   function stopDesc(s){if(!s||!s.stops)return 'Direct';var t='1 stop'+(s.via?' via '+s.via:'');if(s.dur)t+=' \u00b7 '+fmtDur(s.dur);return t;}
   function todSummary(){
-    if(TODS.length===0)return 'All departure times';
+    if(TODS.length===0)return 'No exclusions';
     return TODS.map(function(b){return TOD_SHORT[b];}).join(' + ');
   }
   function shade(v,mn,mx){
@@ -1151,7 +1152,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
         {k:'Total fares in latest scan',v:(D.nFaresLatest+(st?st.n_fares:0)).toLocaleString('en-US'),s:D.nFaresLatest.toLocaleString('en-US')+' one-way + '+(st?st.n_fares:0).toLocaleString('en-US')+' return ('+STAY+'n)'},
         {k:'Return vs one-way (+30d)',v:ratioTxt,s:ratioSub},
         {k:'RT cheaper than 2\u00d7 OW',v:cheapPct,s:nCheap.toLocaleString('en-US')+' of '+nBoth.toLocaleString('en-US')+' '+STAY+'-night cells beat 2\u00d7 one-way'},
-        {k:'Active departure filter',v:TODS.length===0?'All':TODS.length+' / 5',s:todSummary()},
+        {k:'Active exclusions',v:TODS.length===0?'None':TODS.length+' / 3',s:todSummary()},
       ];
     }
     el.innerHTML=cards.map(function(c){
@@ -1458,7 +1459,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
     document.querySelectorAll('.todbar').forEach(function(bar){
       bar.querySelectorAll('.tod-btn').forEach(function(b){
         var k=b.dataset.tod;
-        var on=(k==='all')?(TODS.length===0):(TODS.indexOf(k)>=0);
+        var on=TODS.indexOf(k)>=0;
         b.classList.toggle('on',on);
         b.setAttribute('aria-pressed',on);
       });
@@ -1520,10 +1521,9 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
         var idx=TODS.indexOf(k);
         if(idx>=0)TODS.splice(idx,1);
         else TODS.push(k);
-        if(TODS.length===TOD_ORDER.length)TODS=[];
         TODS.sort(function(a,b){return TOD_ORDER.indexOf(a)-TOD_ORDER.indexOf(b);});
       }
-      try{localStorage.setItem('todmulti',JSON.stringify(TODS));}catch(e){}
+      try{localStorage.setItem('depexcl',JSON.stringify(TODS));}catch(e){}
       renderAll();
     });
   });
@@ -1653,7 +1653,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
     if(ORIG)parts.push('From '+ORIG);
     if(DEST)parts.push('To '+DEST);
     if(Q)parts.push('Search “'+Q+'”');
-    parts.push(todSummary().replace(/^All departure times$/,'All departure times'));
+    parts.push(todSummary());
     if(TODS.length){parts[parts.length-1]=TODS.map(function(b){return TOD_SHORT[b].replace(/ \(.*\)/,'');}).join(' + ');}
     if(TRIP==='oneway')parts.push('One-way');
     else parts.push('Return ('+STAY+'n · 2× one-way)');
@@ -2247,7 +2247,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
     var sn=parseInt(localStorage.getItem('staynights')||'3',10);if(sn===3||sn===7)STAY=sn;
     var mst=localStorage.getItem('maxstops');if(mst==='0'||mst==='1')MAX_STOPS=parseInt(mst,10);
     var sv=localStorage.getItem('hzview');if(sv==='key'||sv==='daily'||sv==='all')VIEW=sv;
-    var sm=JSON.parse(localStorage.getItem('todmulti')||'[]');
+    var sm=JSON.parse(localStorage.getItem('depexcl')||'[]');
     if(Array.isArray(sm))TODS=sm.filter(function(x){return TOD_ORDER.indexOf(x)>=0;});
   }catch(e){}
 
@@ -2743,7 +2743,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
         outHtml+='<div class="sp-leg-main"><span class="sp-leg-time">'+hhmm(of[0])+(oArr?' \u2192 '+oArr:'')+'</span><span class="sp-leg-price">'+escH(fmtMoney(of[1],0))+'</span></div>';
         outHtml+='<div class="sp-leg-sub">'+escH(D.airNames[of[2]]||'')+(of[5]?' \u00b7 '+fmtDur(of[5]):'')+(of[3]?' \u00b7 1 stop'+(of[4]?' ('+escH(of[4])+')':''):' \u00b7 Direct')+'</div>';
       }else{
-        outHtml+='<div class="sp-leg-main"><span class="sp-leg-time muted">No matching flight</span><span class="sp-leg-price">\u2013</span></div><div class="sp-leg-sub">Adjust Stops or Departs filters</div>';
+        outHtml+='<div class="sp-leg-main"><span class="sp-leg-time muted">No matching flight</span><span class="sp-leg-price">\u2013</span></div><div class="sp-leg-sub">Adjust Stops or Exclude filters</div>';
       }
       outHtml+='</div>';
 
