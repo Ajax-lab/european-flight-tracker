@@ -313,8 +313,6 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 .sp-flight.on.ret,.sp-flight.on.leg2{background:rgba(217,119,6,.12);box-shadow:inset 3px 0 0 var(--accent2)}
 .sp-flight.on.leg3{background:rgba(13,148,136,.11);box-shadow:inset 3px 0 0 #0d9488}
 .sp-fmain,.sp-fprice,.sp-fgf{position:relative;z-index:1}
-.sp-row-spark{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
-.sp-spark-dot{position:absolute;z-index:0;pointer-events:none;width:7px;height:7px;border-radius:50%;transform:translate(-50%,-50%)}
 .sp-pane.leg3 .sp-phead{border-top:2px solid #0d9488;background:#f0fdfa}
 .sp-leg.leg3{border-left:3px solid #0d9488;background:#f0fdfa}
 .sp-leg.leg3 .sp-leg-k b{color:#0f766e}
@@ -351,7 +349,6 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 .split-sec.is-3leg .sp-lay{font-size:9.5px}
 .split-sec.is-3leg .sp-fprice{font-size:12.5px}
 .split-sec.is-3leg .sp-fgf{display:none}
-.split-sec.is-3leg .sp-spark-dot{width:5.5px;height:5.5px}
 @media(max-width:980px){.split-sec.is-3leg .sp-grid{grid-template-columns:1fr}.split-sec.is-3leg .sp-summary{grid-template-columns:1fr}.split-sec.is-3leg .sp-tabs{display:flex}}
 .search-val-msg{font-size:12px;font-weight:600;color:#b91c1c;margin-left:10px;display:inline-flex;align-items:center}
 .search-val-msg:empty{display:none}
@@ -3161,51 +3158,6 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
       _sparkDayMinCache[k]=mn;
       return mn;
     }
-    function buildRowSparkHtml(side,ri,li,flightPrice){
-      if(ri<0||ri>=D.routes.length||!(flightPrice>0))return '';
-      var baseLead=D.leads[li];
-      var samples=[];
-      var minP=flightPrice, maxP=flightPrice;
-      for(var off=-6;off<=6;off++){
-        var idx=LEAD_TO_IDX[baseLead+off];
-        if(idx!=null){
-          var p=getRouteDayMin(ri,idx);
-          if(p!=null&&p>0){
-            samples.push([off,p]);
-            if(p<minP)minP=p;
-            if(p>maxP)maxP=p;
-          }
-        }
-      }
-      var W=240, H=48, yTop=7, yBot=41;
-      var span=maxP-minP;
-      function yOf(p){
-        if(span<0.5)return H/2;
-        return yBot-((p-minP)/span)*(yBot-yTop);
-      }
-      var pts=[];
-      for(var j=0;j<samples.length;j++){
-        var sx=((samples[j][0]+6)/12)*W;
-        pts.push([sx,yOf(samples[j][1])]);
-      }
-      var lineCol='rgba(37,99,235,0.19)', fillCol='rgba(37,99,235,0.045)', dotCol='rgba(37,99,235,0.30)';
-      if(side==='ret'||side==='leg2'){
-        lineCol='rgba(234,88,12,0.19)';fillCol='rgba(234,88,12,0.045)';dotCol='rgba(234,88,12,0.30)';
-      }else if(side==='leg3'){
-        lineCol='rgba(13,148,136,0.19)';fillCol='rgba(13,148,136,0.045)';dotCol='rgba(13,148,136,0.30)';
-      }
-      var svgPath='';
-      if(pts.length>=2){
-        var dStr=tlSmoothPath(pts);
-        var areaD=dStr+' L'+pts[pts.length-1][0].toFixed(1)+','+H+' L'+pts[0][0].toFixed(1)+','+H+' Z';
-        svgPath='<path d="'+areaD+'" fill="'+fillCol+'" stroke="none"></path>'
-          +'<path d="'+dStr+'" fill="none" stroke="'+lineCol+'" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>';
-      }
-      var dotY=yOf(flightPrice);
-      var dotPct=(dotY/H*100).toFixed(2);
-      return '<svg class="sp-row-spark" viewBox="0 0 240 48" preserveAspectRatio="none" aria-hidden="true">'+svgPath+'</svg>'
-        +'<span class="sp-spark-dot" style="left:50%;top:'+dotPct+'%;background:'+dotCol+'" aria-hidden="true"></span>';
-    }
 
     var DEF_OUT_LI=(function(){var i=D.leads.indexOf(5);if(i<0){var b=0,bd=1e9;for(var k=0;k<D.leads.length;k++){var d=Math.abs(D.leads[k]-5);if(d<bd){bd=d;b=k;}}i=b;}return i;})();
     var DEF_RET_LI=(function(){var i=D.leads.indexOf(D.leads[DEF_OUT_LI]+7);if(i<0){var b=DEF_OUT_LI,bd=1e9;for(var k=DEF_OUT_LI;k<D.leads.length;k++){var d=Math.abs(D.leads[k]-D.leads[DEF_OUT_LI]-7);if(d<bd){bd=d;b=k;}}i=b;}return i;})();
@@ -3501,7 +3453,6 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
             ?('<span class="sp-pill s1p" title="1 stop'+(via?' via '+escH(via):'')+(lmin?' \u00b7 '+fmtDur(lmin)+' layover':'')+'">1 stop'+(via?' \u00b7 '+escH(via):'')+'</span>'+(lmin?'<span class="sp-lay">'+escH(fmtDur(lmin))+' stop</span>':''))
             :'<span class="sp-pill dir">Direct</span>';
           h+='<div class="sp-flight'+onCls+'" data-side="'+side+'" data-li="'+li+'" data-fi="'+fi+'">';
-          h+=buildRowSparkHtml(side,ri,li,f[1]);
           h+='<div class="sp-fmain"><div class="sp-ftimes"><span'+(function(){var dm=f[0]||0,du=f[5]>0?f[5]:0;return (dm<480||(du&&((dm+du)%1440)<480)||((f[3]||0)>0&&du&&dm+du>=1440))?' class="sp-red" style="color:#9e3a3a"':'';})()+'>'+hhmm(f[0])+(arrTxt?' \u2192 '+arrTxt:'')+'</span>'+(dur?(function(c){return '<span class="sp-fdur'+(c?' q" style="color:'+c:'')+'">'+escH(fmtDur(dur))+'</span>';})(qCol(dur,dRg)):'')+'</div>';
           h+='<div class="sp-fmeta"><span class="sp-fair">'+escH(airName)+'</span>'+pill+'</div></div>';
           var pc=qCol(f[1],pRg);h+='<div class="sp-fprice'+(pc?' q" style="color:'+pc:'')+'">'+escH(fmtMoney(f[1],0))+'</div>';
