@@ -756,6 +756,21 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 .search-cta-row .ai-btn-opt{min-width:180px;justify-content:center}
 .search-cta-row .explore-btn{background:transparent;font-size:12px}
 @media (max-width:720px){.search-cta-row .ai-action-bar{flex-direction:column;width:100%}.search-cta-row .ai-btn-opt,.search-cta-row .explore-btn{width:100%}}
+.lead-spark{margin:10px 0 4px;padding:8px 10px;border-radius:12px;background:rgba(0,102,179,.05);border:1px solid rgba(0,102,179,.14)}
+.lead-spark.compact{margin:6px 0 8px;padding:6px 8px}
+.ls-lbl{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:12px;color:#475569}
+.ls-lbl b{color:#047857;font-weight:600}
+.ls-cur{color:#0066B3}
+.ls-svg{display:block;width:100%;height:56px;margin-top:4px;overflow:visible}
+.lead-spark.compact .ls-svg{height:44px}
+.lead-spark.compact .ls-lbl{font-size:11px}
+.ls-line{fill:none;stroke:#0066B3;stroke-width:1.8}
+.ls-area{fill:rgba(0,102,179,.10);stroke:none}
+.ls-best{fill:#059669}
+.ls-sel{fill:#fff;stroke:#0066B3;stroke-width:2}
+.ls-hit{fill:transparent;cursor:pointer}
+.ls-hit:hover{fill:rgba(0,102,179,.25)}
+.ls-ax{font-size:9px;fill:#94a3b8}
 /* Optional TO & Explore trips button */
 .route-pickers{max-width:780px !important}
 .cb-opt-tag{font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.03em;text-transform:lowercase;color:#0066B3;background:rgba(0,102,179,.10);border-radius:9999px;padding:1px 5px;margin-left:3px;vertical-align:1px}
@@ -1534,6 +1549,46 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
     catch(e){return iso;}
   }
   function escH(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function wkRouteIdx(a,b){
+    if(!D||!D.routes)return -1;
+    var cc=(typeof CITY_CODES!=='undefined')?CITY_CODES:{};
+    for(var i=0;i<D.routes.length;i++){var r=D.routes[i];
+      if((r[0]===a||r[0]===cc[a]||cc[r[0]]===a)&&(r[1]===b||r[1]===cc[b]||cc[r[1]]===b))return i;}
+    return -1;
+  }
+  function wkLeadSpark(ri,selLi,opts){
+    opts=opts||{};
+    if(ri<0||!D.ow||!D.ow[ri])return '';
+    var pax=(window.__wkPayingCount?window.__wkPayingCount():1);
+    var pts=[];
+    for(var li=0;li<D.leads.length;li++){
+      var fl=D.ow[ri][li]||[],m=null;
+      for(var k=0;k<fl.length;k++){var pp=fl[k][1];if(pp!=null&&isFinite(pp)&&(m===null||pp<m))m=pp;}
+      if(m!==null)pts.push({li:li,lead:D.leads[li],p:m*pax});
+    }
+    if(pts.length<2)return '';
+    var W=opts.w||300,H=opts.h||56,pad=6;
+    var maxL=Math.log(pts[pts.length-1].lead+1),minL=Math.log(pts[0].lead+1);
+    var mn=1e18,mx=-1e18,best=pts[0];
+    pts.forEach(function(q){if(q.p<mn)mn=q.p;if(q.p>mx)mx=q.p;if(q.p<best.p)best=q;});
+    var rng=(mx-mn)||1;
+    function X(q){return pad+(Math.log(q.lead+1)-minL)/((maxL-minL)||1)*(W-2*pad);}
+    function Y(q){return pad+(1-(q.p-mn)/rng)*(H-2*pad-10);}
+    var d=pts.map(function(q,i){return (i?'L':'M')+X(q).toFixed(1)+' '+Y(q).toFixed(1);}).join(' ');
+    var area=d+' L'+X(pts[pts.length-1]).toFixed(1)+' '+(H-10)+' L'+X(pts[0]).toFixed(1)+' '+(H-10)+' Z';
+    var sel=null;pts.forEach(function(q){if(q.li===selLi)sel=q;});
+    var dots=opts.clickable?pts.map(function(q){return '<circle class="ls-hit" data-ls-li="'+q.li+'" cx="'+X(q).toFixed(1)+'" cy="'+Y(q).toFixed(1)+'" r="6"><title>+'+q.lead+'d \u00b7 '+fmtMoney(q.p,0)+'</title></circle>';}).join(''):'';
+    var svg='<svg class="ls-svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Fare by days booked ahead">'
+      +'<path class="ls-area" d="'+area+'"/><path class="ls-line" d="'+d+'" vector-effect="non-scaling-stroke"/>'
+      +'<circle class="ls-best" cx="'+X(best).toFixed(1)+'" cy="'+Y(best).toFixed(1)+'" r="3.2"/>'
+      +(sel?'<circle class="ls-sel" cx="'+X(sel).toFixed(1)+'" cy="'+Y(sel).toFixed(1)+'" r="4"/>':'')
+      +dots
+      +'<text class="ls-ax" x="'+pad+'" y="'+(H-1)+'">+'+pts[0].lead+'d</text><text class="ls-ax" x="'+(W-pad)+'" y="'+(H-1)+'" text-anchor="end">+'+pts[pts.length-1].lead+'d ahead</text>'
+      +'</svg>';
+    var lbl='<div class="ls-lbl"><span>'+(opts.title||'Fare by days booked ahead')+'</span><b>Lowest ~'+best.lead+'d ahead \u00b7 '+fmtMoney(best.p,0)+'</b>'+(sel?'<span class="ls-cur">Selected +'+sel.lead+'d \u00b7 '+fmtMoney(sel.p,0)+'</span>':'')+'</div>';
+    return '<div class="lead-spark'+(opts.compact?' compact':'')+'">'+lbl+svg+'</div>';
+  }
+  window.wkLeadSpark=wkLeadSpark;window.wkRouteIdx=wkRouteIdx;
   function fmtMoney(u,dp){
     if(u==null||!isFinite(u))return '–';
     var r=FXD.rates[CUR];if(r==null)r=1;var v=u*r;
@@ -3515,7 +3570,16 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
       return {hotelSlot:hSlot,carSlot:cSlot,hz:hz,exactHz:(hz===outLead),stayBucket:stayBucket};
     }
 
+    function renderLeadSpark(){
+      var host=document.getElementById('lead-spark-host');
+      if(!host&&spSummary&&spSummary.parentNode){host=document.createElement('div');host.id='lead-spark-host';spSummary.parentNode.insertBefore(host,spSummary.nextSibling);
+        host.addEventListener('click',function(e){var c=e.target.closest('[data-ls-li]');if(!c||!fOutDate)return;var li=parseInt(c.getAttribute('data-ls-li'),10);if(!(li>=0))return;fOutDate.value=D.depDates[li];fOutDate.dispatchEvent(new Event('change',{bubbles:true}));});}
+      if(!host)return;
+      var h=(SP.ri!=null&&SP.ri>=0)?wkLeadSpark(SP.ri,SP.outLi,{clickable:true,title:'Outbound fare by days booked ahead'+((window.__wkPayingCount&&window.__wkPayingCount()>1)?' ('+window.__wkPayingCount()+' pax)':'')+' · tap a point to pick that date'}):'';
+      if(host.innerHTML!==h)host.innerHTML=h;
+    }
     function renderSplitSummary(){
+      try{renderLeadSpark();}catch(e){}
       var r=D.routes[SP.ri];
       if(!r){spSummary.innerHTML='';return;}
       var revRi=revRouteIdx(SP.ri);
@@ -6796,6 +6860,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
             +'<div class="exp-trip-title">'+escH(idea.title)+'</div>'
             +'<p class="exp-summary">'+escH(idea.summary)+'</p>'
             +'<ul class="exp-todo">'+todoHtml+'</ul>'
+            +(function(){try{var eri=wkRouteIdx(orig,idea.city);return eri>=0?wkLeadSpark(eri,D.depDates.indexOf(depIso),{compact:true,w:260,h:44,title:'Fare vs. days ahead'}):'';}catch(e){return '';}})()
             +'<div class="exp-foot">'
               +'<div class="exp-cost-meta"><span class="exp-cost-main">From '+escH(fmtMoney(pr.price,0))+' '+escH(pr.isRet?'return':'one-way')+'</span><span class="exp-cost-sub">'+escH(hotelTxt)+'</span></div>'
               +'<span class="exp-more-cue">'+(altCount>1?(altCount+' options ▾'):'Flight details ▾')+'</span>'
