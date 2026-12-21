@@ -2996,7 +2996,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
   try{
     var sc=localStorage.getItem('fxcur');if(sc&&FXD.rates[sc]!=null)CUR=sc;
     var st=localStorage.getItem('tripmode');if(st==='both')st='return';if(st==='oneway'||st==='return'||st==='multi')TRIP=st;
-    var sn=parseInt(localStorage.getItem('staynights')||'3',10);if(sn===3||sn===7)STAY=sn;
+    var sn=parseInt(localStorage.getItem('staynights')||'7',10);if(sn===3||sn===7){STAY=sn;STAY_DAYS=sn;}
     var mst=localStorage.getItem('maxstops');if(mst==='0'||mst==='1')MAX_STOPS=parseInt(mst,10);
     var sv=localStorage.getItem('hzview');if(sv==='key'||sv==='daily'||sv==='all')VIEW=sv;
     var sm=JSON.parse(localStorage.getItem('depexcl')||'[]');
