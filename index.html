@@ -1199,6 +1199,12 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
   .trav-pop{width:min(286px,calc(100vw - 24px))}
 }
 
+html,body{height:100%;overflow:hidden}
+.wrap{max-width:none !important;margin:0 !important;padding:0 !important;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.wrap>.topbar2{flex:0 0 auto;position:relative !important;width:100%;max-width:1360px;margin:0 auto 0 !important;padding:0 18px !important;box-sizing:border-box;background:transparent !important}
+.page-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;background:transparent;-webkit-mask-image:linear-gradient(to bottom,transparent 0px,#000 18px,#000 100%);mask-image:linear-gradient(to bottom,transparent 0px,#000 18px,#000 100%)}
+.page-inner{max-width:1360px;margin:0 auto;padding:10px 18px 56px;min-width:0}
+@media(max-width:640px){.wrap>.topbar2{padding:0 10px !important}.page-inner{padding:8px 10px 40px}}
 </style></head><body><div class="wrap">
 <div class="topbar2"><div class="in">
 <div class="brand"><div class="av-brand"><svg class="av-globe" viewBox="-8 0 112 46" width="88" height="36" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g fill="#ffffff" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M68 22 C74 12 84 6 102 9 C100 13 96 15 92 16 Q93 18 89 19 Q90 21.5 86 22 Q87 25 82 25 Q83 28 78 28 Q78.5 31 73 31 Q71 33 67 31 Z"/><path d="M71 21 C77 14 85 11 95 12" fill="none"/><path d="M90 16.5 L80 19.2 M86 21.8 L76.5 23.4 M81.5 25 L73 26.6" fill="none" stroke-width="1.1"/><g transform="matrix(-1 0 0 1 96 0)"><path d="M68 22 C74 12 84 6 102 9 C100 13 96 15 92 16 Q93 18 89 19 Q90 21.5 86 22 Q87 25 82 25 Q83 28 78 28 Q78.5 31 73 31 Q71 33 67 31 Z"/><path d="M71 21 C77 14 85 11 95 12" fill="none"/><path d="M90 16.5 L80 19.2 M86 21.8 L76.5 23.4 M81.5 25 L73 26.6" fill="none" stroke-width="1.1"/></g></g><defs><clipPath id="av-gclip"><circle cx="48" cy="24" r="21.5"/></clipPath></defs><circle cx="48" cy="24" r="22.5" fill="#0066B3"/><g clip-path="url(#av-gclip)" fill="none" stroke="#ffffff" stroke-linecap="round"><line x1="26" y1="24" x2="70" y2="24" stroke-width="1.85"/><path d="M 27 16.5 Q 48 20.5 69 16.5" stroke-width="1.65"/><path d="M 31 9.5 Q 48 14 65 9.5" stroke-width="1.5"/><path d="M 27 31.5 Q 48 27.5 69 31.5" stroke-width="1.65"/><path d="M 31 38.5 Q 48 34 65 38.5" stroke-width="1.5"/><line x1="48" y1="2" x2="48" y2="46" stroke-width="1.85"/><ellipse cx="48" cy="24" rx="9.5" ry="22" stroke-width="1.65"/><ellipse cx="48" cy="24" rx="17" ry="22" stroke-width="1.5"/></g><circle cx="48" cy="24" r="21.8" fill="none" stroke="#0066B3" stroke-width="1.5"/></svg><div class="av-wordmark"><h1 class="av-title">Wingskip</h1><span class="av-sub">Travelling should be a pleasure</span></div></div></div>
@@ -1207,6 +1213,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 <button type="button" class="hbtn wk-auth-btn" id="btn-auth"><span class="wk-auth-av" id="btn-auth-av" hidden></span><span class="lbl-full" id="btn-auth-lbl">Log in</span><span class="lbl-short" id="btn-auth-short">Log in</span></button></div>
 </div><div class="sky-tagline top-tagline">We find the best flight, buy it for you, and check you in using AI — for a flat $3.00 + 3% booking fee. No ads, no clicks, no strings attached.</div></div>
 
+<div id="page-scroll" class="page-scroll"><div class="page-inner">
 <div id="consumer-view">
 
 <div class="sky-hero"><div class="sky-hero-inner">
@@ -1429,6 +1436,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 </div>
 
 <footer><b>Wingskip</b> · Sources: Google Flights, Booking.com, Yahoo Finance, and Pexels. Base prices in USD, converted live to the selected display currency. Updated daily.</footer>
+</div></div>
 </div>
 
 <div class="modal-bg" id="agent-modal" role="dialog" aria-modal="true" aria-labelledby="agent-title"><div class="modal">
@@ -1659,7 +1667,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
     var el=e.target&&e.target.closest?e.target.closest('[data-tip]'):null;
     if(el&&el===activeTipEl&&(!e.relatedTarget||!el.contains(e.relatedTarget))){activeTipEl=null;hideTip();}
   });
-  window.addEventListener('scroll',hideTip,{passive:true});
+  window.addEventListener('scroll',hideTip,{passive:true});var _psc=document.getElementById('page-scroll');if(_psc)_psc.addEventListener('scroll',hideTip,{passive:true});
 
   // ---- Compute filtered curve points
   function computeOwCurve(){
@@ -3114,7 +3122,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
     document.querySelectorAll('[data-view-tab]').forEach(function(b){
       b.addEventListener('click',function(){
         setViewTab(b.getAttribute('data-view-tab'));
-        window.scrollTo({top:0,behavior:'smooth'});
+        (document.getElementById('page-scroll')||window).scrollTo({top:0,behavior:'smooth'});
       });
     });
     window.__setViewTab=setViewTab;
