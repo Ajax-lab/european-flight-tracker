@@ -1075,6 +1075,9 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 .wk-field input:focus{border-color:#0066B3;box-shadow:0 0 0 3px rgba(0,102,179,.12)}
 .wk-field input:disabled{background:#f1f5f9;color:#64748b}
 
+.dstep{display:inline-flex;flex-direction:column;gap:1px;margin-left:2px;vertical-align:middle}
+.dstep-btn{font-size:8px;line-height:1;padding:1px 4px;border:1px solid rgba(148,163,184,.45);background:transparent;color:inherit;border-radius:3px;cursor:pointer}
+.dstep-btn:hover{background:rgba(148,163,184,.18)}
 /* Apple Pay Step & Confirmation */
 .wk-pay-route{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:13.5px;color:#0f172a}
 .wk-pay-route span{font-size:12px;color:#64748b;font-weight:600}
@@ -1135,7 +1138,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 
 <div class="sky-hero"><div class="sky-hero-inner">
 <div class="sky-eyebrow">
-<span class="sky-tagline">We find the ideal flight and charge $3 (+ Apple Pay fee) to buy it and check you in on time, using AI. No affiliate ads, no clicks, no strings attached.</span>
+<span class="sky-tagline">We find the ideal flight, buy it for you, and check you in on time using AI — for a flat $3.50 + 3% booking fee. No affiliate ads, no clicks, no strings attached.</span>
 </div>
 <section class="filters" role="region" aria-label="Flight selection">
 <div class="filters-rows">
@@ -1205,9 +1208,9 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 <div class="frow-item is-ow" id="stay-row">
 <span class="flabel">Stay</span>
 <div class="fctrl dategrp stay-unified" id="date-grp">
-<span class="date-pair"><label class="date-sublbl" for="f-out-date">From</label><input type="date" id="f-out-date" aria-label="From outbound date" min="2026-12-22" max="2027-06-19" value="2026-12-28"></span>
-<span class="f-in-wrap" id="f-in-wrap"><label class="date-sublbl" for="f-in-date">To</label><input type="date" id="f-in-date" aria-label="To inbound return date" min="2026-12-29" max="2027-06-26" value="2026-12-31" disabled></span>
-<span class="stay-len-wrap"><select id="f-stay-len" class="stay-len-sel" aria-label="Stay length in nights"><option value="1">1 night</option><option value="2">2 nights</option><option value="3" selected>3 nights</option><option value="4">4 nights</option><option value="5">5 nights</option><option value="6">6 nights</option><option value="7">7 nights</option><option value="8">8 nights</option><option value="9">9 nights</option><option value="10">10 nights</option><option value="11">11 nights</option><option value="12">12 nights</option><option value="13">13 nights</option><option value="14">14 nights</option><option value="21">21 nights</option><option value="30">30 nights</option></select></span>
+<span class="date-pair"><label class="date-sublbl" for="f-out-date">From</label><input type="date" id="f-out-date" aria-label="From outbound date" min="2026-12-22" max="2027-06-19" value="2026-12-26"></span><span class="dstep" role="group" aria-label="Shift From date"><button type="button" class="dstep-btn" data-dstep="out" data-dir="1" aria-label="From date +1 day" title="+1 day">&#9650;</button><button type="button" class="dstep-btn" data-dstep="out" data-dir="-1" aria-label="From date -1 day" title="-1 day">&#9660;</button></span>
+<span class="f-in-wrap" id="f-in-wrap"><label class="date-sublbl" for="f-in-date">To</label><input type="date" id="f-in-date" aria-label="To inbound return date" min="2026-12-27" max="2027-06-26" value="2027-01-02" disabled><span class="dstep" role="group" aria-label="Shift To date"><button type="button" class="dstep-btn" data-dstep="in" data-dir="1" aria-label="To date +1 day" title="+1 day">&#9650;</button><button type="button" class="dstep-btn" data-dstep="in" data-dir="-1" aria-label="To date -1 day" title="-1 day">&#9660;</button></span></span>
+<span class="stay-len-wrap"><select id="f-stay-len" class="stay-len-sel" aria-label="Stay length in nights"><option value="1">1 night</option><option value="2">2 nights</option><option value="3">3 nights</option><option value="4">4 nights</option><option value="5">5 nights</option><option value="6">6 nights</option><option value="7" selected>7 nights</option><option value="8">8 nights</option><option value="9">9 nights</option><option value="10">10 nights</option><option value="11">11 nights</option><option value="12">12 nights</option><option value="13">13 nights</option><option value="14">14 nights</option><option value="21">21 nights</option><option value="30">30 nights</option></select></span>
 <button type="button" class="flex-toggle" id="f-flex-dates" aria-pressed="false" title="Highlight cheaper nearby dates (±3 days) and note flexibility in AI booking handoff"><span class="ft-dot" aria-hidden="true"></span>Flex dates</button>
 <span class="date-notes" id="date-notes" aria-live="polite"></span>
 </div>
@@ -1464,7 +1467,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 <div class="modal-bg" id="wingskip-checkout-modal" role="dialog" aria-modal="true" aria-labelledby="wk-checkout-title"><div class="modal wk-modal">
 <button type="button" class="x" data-close aria-label="Close">×</button>
 <h2 id="wk-checkout-title">Buy through Wingskip</h2>
-<p class="muted small" style="margin:0">We buy the ticket for you and schedule T-24h auto check-in for $3 (+ Apple Pay fee).</p>
+<p class="muted small" style="margin:0">We buy the ticket for you and schedule T-24h auto check-in for a flat $3.50 + 3% booking fee.</p>
 <div id="wk-checkout-body"></div>
 <div class="wk-agent-alt"><button type="button" class="wk-sublink" id="wk-switch-own-agent">Prefer your own AI agent? Open MCP / Prompt handoff →</button></div>
 </div></div>
@@ -1478,8 +1481,8 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
   var tip=document.getElementById('tip');
   var CUR='USD';
   var TRIP='oneway';    // 'oneway' | 'return' | 'both'
-  var STAY=3;           // 3 | 7 (hotel/car scan bucket)
-  var STAY_DAYS=3;      // exact stay nights selected (1..30+)
+  var STAY=7;           // 3 | 7 (hotel/car scan bucket)
+  var STAY_DAYS=7;      // exact stay nights selected (1..30+)
   var FLEX_DATES=false; // flexible dates toggle (±3d)
   var VIEW='key';       // 'key' | 'daily' | 'all'
   var CELL_MODE='fare'; // 'fare' | 'air'
@@ -3048,14 +3051,16 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
     var spTabRet=document.getElementById('sp-tab-ret');
     if(!spRouteSel||!spOutList||!spRetList)return;
 
+    var DEF_OUT_LI=(function(){var i=D.leads.indexOf(5);if(i<0){var b=0,bd=1e9;for(var k=0;k<D.leads.length;k++){var d=Math.abs(D.leads[k]-5);if(d<bd){bd=d;b=k;}}i=b;}return i;})();
+    var DEF_RET_LI=(function(){var i=D.leads.indexOf(D.leads[DEF_OUT_LI]+7);if(i<0){var b=DEF_OUT_LI,bd=1e9;for(var k=DEF_OUT_LI;k<D.leads.length;k++){var d=Math.abs(D.leads[k]-D.leads[DEF_OUT_LI]-7);if(d<bd){bd=d;b=k;}}i=b;}return i;})();
     var SP={
       ri:null,
-      outLi:6,   // default +7d (index 6)
+      outLi:DEF_OUT_LI,   // default +5d
       outFi:0,
-      retLi:9,   // default +10d (index 9 = +7d + 3n)
+      retLi:DEF_RET_LI,   // default +12d (+5d + 7 nights)
       retFi:0,
-      outWin:[3,10],
-      retWin:[6,13],
+      outWin:[Math.max(0,DEF_OUT_LI-3),Math.min(D.leads.length-1,DEF_OUT_LI+4)],
+      retWin:[Math.max(0,DEF_RET_LI-3),Math.min(D.leads.length-1,DEF_RET_LI+4)],
       mobTab:'out',
       customOutDate:null,   // exact outbound date picked in the date input (may fall between sparse horizons)
       customRetDate:null,   // exact inbound date picked in the date input
@@ -3256,6 +3261,21 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
       renderSplitSummary();
     }
     if(fOutDate)fOutDate.addEventListener('change',function(){if(!URL_SILENT_NAV)setPickSource('user');onOutDatePicked(fOutDate.value);});
+    Array.prototype.forEach.call(document.querySelectorAll('.dstep-btn'),function(btn){
+      btn.addEventListener('click',function(ev){
+        ev.preventDefault();
+        var side=btn.getAttribute('data-dstep'), dir=parseInt(btn.getAttribute('data-dir'),10)||0;
+        var inp=side==='out'?fOutDate:fInDate;
+        if(!inp)return;
+        if(side==='in'&&TRIP==='oneway'){TRIP='return';try{localStorage.setItem('tripmode',TRIP);}catch(e){} var tb=document.querySelector('[data-trip="return"]'); if(tb){tb.click();}}
+        var cur=side==='out'?effOutDate():effRetDate();
+        var v=addDays(cur,dir);
+        var mn=side==='out'?DP_MIN:addDays(effOutDate(),1), mx=side==='out'?DP_MAX:DP_IN_MAX;
+        if(v<mn||v>mx)return;
+        inp.value=v;
+        inp.dispatchEvent(new Event('change',{bubbles:true}));
+      });
+    });
     if(fStayLen)fStayLen.addEventListener('change',function(){
       var n=parseInt(fStayLen.value,10);
       if(!(n>=1))return;
@@ -3574,7 +3594,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
         +'<div class="sp-tot-row"><span class="sp-tot-lbl">'+totLbl+'</span><span class="sp-tot-val">'+totVal+'</span></div>'
         +breakHtml
         +(owMode?'':bundledHtml)
-        +'<div class="sp-tot-acts"><button type="button" class="sp-btn primary sp-btn-buy-main" id="sp-wingskip-btn">Buy through Wingskip ($3 + Apple Pay)</button></div>'
+        +'<div class="sp-tot-acts"><button type="button" class="sp-btn primary sp-btn-buy-main" id="sp-wingskip-btn">Buy through Wingskip</button></div>'
         +'<div class="sp-tot-sublinks"><a class="sp-sublink" href="'+gfHref+'" target="_blank" rel="noopener noreferrer">Google Flights \u2197</a><span class="sp-subdot">\u00b7</span><button type="button" class="sp-sublink" id="sp-agent-btn">Prefer your own AI agent?</button></div></div>';
 
       // Flex dates (±3d) cheaper nearby date call-out when enabled
@@ -4800,7 +4820,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
         +'<span class="tl-badge merged">'+escH(badgeTxt)+'</span>'
         +'<span class="tl-route">'+escH(titleTxt)+'</span>'
         +'<span class="tl-sel-info">'+selSummaryHtml+'</span>'
-        +(function(){var hs=0,hc=0;for(var q=0;q<cfgs.length;q++){if(cfgs[q].resolvedFlight){hs+=cfgs[q].resolvedFlight[1];hc++;}}if(!hc)return '';var tp=(window.__wkPayingCount?window.__wkPayingCount():1);var totTxt=(tp>1)?(fmtMoney(hs*tp,0)+' <span class="tl-tot-pax">('+tp+' pax)</span>'):fmtMoney(hs,0);return '<span class="tl-total-pill" id="tl-total-pill">Total <b>'+totTxt+'</b></span><button type="button" class="tl-buy-btn" id="tl-buy-wingskip" data-wk-buy="1">Buy through Wingskip ($3)</button>';})()
+        +(function(){var hs=0,hc=0;for(var q=0;q<cfgs.length;q++){if(cfgs[q].resolvedFlight){hs+=cfgs[q].resolvedFlight[1];hc++;}}if(!hc)return '';var tp=(window.__wkPayingCount?window.__wkPayingCount():1);var totTxt=(tp>1)?(fmtMoney(hs*tp,0)+' <span class="tl-tot-pax">('+tp+' pax)</span>'):fmtMoney(hs,0);return '<span class="tl-total-pill" id="tl-total-pill">Total <b>'+totTxt+'</b></span><button type="button" class="tl-buy-btn" id="tl-buy-wingskip" data-wk-buy="1">Buy through Wingskip</button>';})()
         +'</div>'
         +'<div class="tl-ctrl">'+legHtml+axisToggleHtml+trendBtnHtml
         +'<div class="tl-nav">'
@@ -5185,7 +5205,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
           SP.outLi=(oEx>=0)?oEx:nearestIdxForDate(URL_RESTORE.out.date,0);
           SP.outFi=matchFlightInList(filteredFlights(SP.ri,SP.outLi),URL_RESTORE.out);
         }else{
-          if(SP.outLi>=D.leads.length)SP.outLi=6;
+          if(SP.outLi>=D.leads.length)SP.outLi=DEF_OUT_LI;
           SP.outFi=0;
         }
         if(TRIP==='return'&&URL_RESTORE.ret){
@@ -5211,7 +5231,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
         renderPaneWindow('ret',true);
       }else if(!SP.inited||prevRi!==SP.ri){
         SP.inited=true;
-        if(SP.outLi>=D.leads.length)SP.outLi=6;
+        if(SP.outLi>=D.leads.length)SP.outLi=DEF_OUT_LI;
         SP.outFi=0;
         SP.retLi=nearestLeadIdx(D.leads[SP.outLi]+STAY,SP.outLi);
         SP.retFi=0;
@@ -7446,7 +7466,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
           +(p.flight_detail?('<div class="ai-pick-detail">'+escH(p.flight_detail)+'</div>'):'')
           +(p.alternative_tip?('<div class="ai-pick-tip">💡 '+escH(p.alternative_tip)+'</div>'):'')
           +'<div class="ai-pick-acts">'
-            +'<button type="button" class="ai-buy-wk" data-ai-pick-idx="'+idx+'" data-ai-buy-city="'+escH(p.city||'')+'" data-ai-buy-date="'+escH(p.depart_date||'')+'" data-ai-buy-time="'+escH(p.depart_time||'')+'">Buy through Wingskip ($3)</button>'
+            +'<button type="button" class="ai-buy-wk" data-ai-pick-idx="'+idx+'" data-ai-buy-city="'+escH(p.city||'')+'" data-ai-buy-date="'+escH(p.depart_date||'')+'" data-ai-buy-time="'+escH(p.depart_time||'')+'">Buy through Wingskip</button>'
             +'<button type="button" class="ai-open-tl" data-ai-pick-idx="'+idx+'" data-ai-open-city="'+escH(p.city||'')+'" data-ai-open-date="'+escH(p.depart_date||'')+'" data-ai-open-time="'+escH(p.depart_time||'')+'">Timeline →</button>'
           +'</div>'
         +'</article>';
@@ -8121,7 +8141,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
       return {
         tripMode: 'oneway', ri: 0, nights: 0,
         legs: [{
-          label:'Outbound', from:r[0], to:r[1], date:(D.depDates&&D.depDates[6])||D.scanDate,
+          label:'Outbound', from:r[0], to:r[1], date:(D.depDates&&D.depDates[Math.max(0,D.leads.indexOf(5))])||D.scanDate,
           depTime:fl?hhmm(fl[0]):'09:00', arrTime:'', airline:fl?(D.airNames[fl[2]]||''):'',
           stops:fl?(fl[3]||0):0, via:'', durMin:fl?(fl[5]||0):0, priceUsd:fl?fl[1]:120
         }]
@@ -8175,16 +8195,14 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
         legsBreak.push({label: lg.label, route: lg.from + ' \u2192 ' + lg.to, perPersonUsd: p, totalUsd: p * paying});
       });
       var airlineTotalUsd = perPersonUsd * paying;
-      var wingskipFeeUsd = 3.00;
-      var applePayFeeUsd = Math.round(((airlineTotalUsd + wingskipFeeUsd) * 0.025 + 0.30) * 100) / 100;
-      var grandTotalUsd = airlineTotalUsd + applePayFeeUsd + wingskipFeeUsd;
+      var wingskipFeeUsd = Math.round((3.50 + 0.03 * airlineTotalUsd) * 100) / 100;
+      var grandTotalUsd = airlineTotalUsd + wingskipFeeUsd;
       return {
         paying: paying,
         infants: TRAV.infants,
         legsBreak: legsBreak,
         perPersonUsd: perPersonUsd,
         airlineTotalUsd: airlineTotalUsd,
-        applePayFeeUsd: applePayFeeUsd,
         wingskipFeeUsd: wingskipFeeUsd,
         grandTotalUsd: grandTotalUsd
       };
@@ -8197,8 +8215,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
       if(b.infants > 0){
         rows += '<div class="wk-price-row wk-price-muted"><span>Lap infant'+(b.infants>1?'s':'')+' (\u00d7 '+b.infants+')</span><span>Carrier infant fee confirmed at ticketing</span></div>';
       }
-      rows += '<div class="wk-price-row"><span>Apple Pay processing fee <em class="wk-fee-sub">(est. 2.5% + '+escH(fmtMoney(0.30,2))+')</em></span><b>'+escH(fmtMoney(b.applePayFeeUsd,2))+'</b></div>';
-      rows += '<div class="wk-price-row wk-price-wk"><span>Wingskip AI booking &amp; T-24h auto check-in</span><b>'+escH(fmtMoney(b.wingskipFeeUsd,2))+'</b></div>';
+      rows += '<div class="wk-price-row wk-price-wk"><span>Wingskip booking &amp; auto check-in fee ($3.50 + 3%)</span><b>'+escH(fmtMoney(b.wingskipFeeUsd,2))+'</b></div>';
       rows += '<div class="wk-price-total"><span>Total ('+escH(CUR)+')</span><b>'+escH(fmtMoney(b.grandTotalUsd,2))+'</b></div>';
       return '<div class="wk-price-box">'+rows+'</div>';
     }
@@ -8347,7 +8364,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
           + (isAp ? (
               '<div class="wk-pay-panel">'
               + '<button type="button" class="wk-apple-pay-btn" id="wk-pay-submit"><span class="wk-ap-mark">\uf8ff Pay</span><span class="wk-ap-amt">'+escH(fmtMoney(br.grandTotalUsd,2))+'</span></button>'
-              + '<div class="wk-ap-sub">Includes airline fare + Apple Pay processing fee + '+escH(fmtMoney(3,2))+' Wingskip AI booking &amp; T-24h check-in</div>'
+              + '<div class="wk-ap-sub">Includes airline fare + Wingskip booking &amp; auto check-in fee ($3.50 + 3%)</div>'
               + '</div>'
             ) : (
               '<div class="wk-pay-panel">'
