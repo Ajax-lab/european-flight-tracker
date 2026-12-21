@@ -624,7 +624,7 @@ html{background:#d7ebfb}
 body{background:transparent !important}
 body::before{content:"";position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;background:#d7ebfb url('./assets/sky-contrail.jpg?v=sun4') center top/cover no-repeat;transform:translateZ(0);will-change:transform}
 /* Subtle frosted translucency on panels & cards */
-.topbar2{background:rgba(255,255,255,.86) !important}
+.topbar2{background:transparent !important}
 .filters,.sky-hero .filters,.split-sec,.sp-card,.split,.mtoolbar,.tablewrap,.twrap,.card,.xsec,.csec .card,.kpi,.strip>div{background:rgba(255,255,255,.86) !important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-color:rgba(148,184,218,.42) !important}
 .matrix thead th,.matrix th.route,.matrix .groups th{background-color:rgba(255,255,255,.95)}
 .cb-menu,.modal,#tip{background:rgba(255,255,255,.97) !important}
@@ -790,7 +790,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 .tl-yaxis,.tl-scroll,.tl-canvas,.tl-split-rows,.tl-split-row,.sp-grid,.sp-list,.sp-ex-card,.trend-wrap,.tl-trend{background:#ffffff !important;opacity:1}
 /* Header: no top bar card — float cleanly over muted sky with crisp contrast */
 .topbar2{position:sticky !important;top:0 !important;z-index:60 !important;background:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;border:none !important;box-shadow:none !important;margin-bottom:4px;isolation:isolate}
-.topbar2::before{content:"";position:absolute;inset:0 -100vw;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(236,242,248,.38) 0%,rgba(226,234,242,.30) 100%) fixed,#d7ebfb url('./assets/sky-contrail.jpg?v=sun4') center top/cover no-repeat fixed;-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent 100%);mask-image:linear-gradient(to bottom,#000 78%,transparent 100%)}
+.topbar2::before,.topbar2::after{content:none !important;display:none !important;background:none !important}
 .top-tagline{display:block !important;padding:0 0 10px;text-align:left !important}
 .topbar2 .in{padding:12px 0 6px}
 .av-title{color:#0b2239 !important;text-shadow:0 1px 12px rgba(255,255,255,.92),0 1px 2px rgba(255,255,255,.96)}
