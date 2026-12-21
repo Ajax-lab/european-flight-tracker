@@ -288,13 +288,16 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 .sp-gap{display:flex;align-items:center;gap:8px;margin:8px 2px;font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .sp-gap::before,.sp-gap::after{content:"";flex:1;height:1px;background:repeating-linear-gradient(90deg,#cbd5e1 0 4px,transparent 4px 8px)}
 
-.sp-dgroup{margin-bottom:9px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.sp-dgroup{margin-bottom:9px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:clip}
 .sp-dgroup.sel.out{border-color:var(--accent);box-shadow:0 0 0 1px rgba(0,102,179,.28)}
 .sp-dgroup.sel.ret{border-color:var(--accent2);box-shadow:0 0 0 1px rgba(217,119,6,.28)}
 .sp-dgroup.before{opacity:.42;background:#f1f5f9}
-.sp-dhead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 11px;background:var(--elev);border-bottom:1px solid var(--line-soft);cursor:pointer;user-select:none}
-.sp-dgroup.sel.out .sp-dhead{background:rgba(0,102,179,.11)}
-.sp-dgroup.sel.ret .sp-dhead{background:rgba(217,119,6,.13)}
+.sp-dhead{position:-webkit-sticky;position:sticky;top:-8px;z-index:3;border-radius:11px 11px 0 0;box-shadow:0 1px 3px rgba(15,23,42,.06);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 11px;background:#f8fafc;border-bottom:1px solid var(--line-soft);cursor:pointer;user-select:none}
+.sp-dgroup.sel.out .sp-dhead{background:linear-gradient(rgba(0,102,179,.11),rgba(0,102,179,.11)),#ffffff}
+.sp-dgroup.sel.ret .sp-dhead{background:linear-gradient(rgba(217,119,6,.13),rgba(217,119,6,.13)),#ffffff}
+.sp-lay{font-size:11px;color:var(--muted2);white-space:nowrap}
+.sp-fprice.q,.sp-fdur.q{font-weight:700}
+@media (max-width:640px){.sp-dhead{top:-7px}}
 .sp-dhead-l{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
 .sp-ddate{font-size:13px;font-weight:700;color:var(--ink)}
 .sp-dlead{font-size:10.5px;font-weight:700;color:var(--muted2);background:#ffffff;border:1px solid var(--line);border-radius:9999px;padding:1px 6px}
@@ -3390,6 +3393,11 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
         h+='<div class="sp-empty">No flights match current stops / departure-time filters.</div>';
       }else{
         var gfUrl=buildOwUrl(dep,r[0],r[1],CUR,MAX_STOPS);
+        // muted green(good)->red(bad); 10th-90th percentile clamp so outliers don't wash out the scale
+        var qPal=['#23734f','#4a7c59','#8a6d3b','#a65c37','#9e3a3a'];
+        var qRange=function(vals){vals=vals.filter(function(v){return v>0;}).sort(function(a,b){return a-b;});if(vals.length<2)return null;var pc=function(q){var i=(vals.length-1)*q,lo=Math.floor(i),hi=Math.ceil(i);return vals[lo]+(vals[hi]-vals[lo])*(i-lo);};var a=pc(0.1),b=pc(0.9);return b>a?[a,b]:null;};
+        var qCol=function(v,rg){if(!rg||!(v>0))return '';var t=Math.max(0,Math.min(1,(v-rg[0])/(rg[1]-rg[0])));return qPal[Math.round(t*4)];};
+        var pRg=qRange(fl.map(function(x){return x[1];})),dRg=qRange(fl.map(function(x){return x[5]||0;}));
         for(var fi=0;fi<fl.length;fi++){
           var f=fl[fi];
           var airName=D.airNames[f[2]]||'';
@@ -3397,12 +3405,12 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
           var arrTxt=fmtArr(f);
           var onCls=(isSel&&fi===selFi&&!isBefore)?(' on '+side):'';
           var pill=st>0
-            ?('<span class="sp-pill s1p" title="1 stop'+(via?' via '+escH(via):'')+(lmin?' \u00b7 '+fmtDur(lmin)+' layover':'')+'">1 stop'+(via?' \u00b7 '+escH(via):'')+'</span>')
+            ?('<span class="sp-pill s1p" title="1 stop'+(via?' via '+escH(via):'')+(lmin?' \u00b7 '+fmtDur(lmin)+' layover':'')+'">1 stop'+(via?' \u00b7 '+escH(via):'')+'</span>'+(lmin?'<span class="sp-lay">'+escH(fmtDur(lmin))+' stop</span>':''))
             :'<span class="sp-pill dir">Direct</span>';
           h+='<div class="sp-flight'+onCls+'" data-side="'+side+'" data-li="'+li+'" data-fi="'+fi+'">';
-          h+='<div class="sp-fmain"><div class="sp-ftimes"><span>'+hhmm(f[0])+(arrTxt?' \u2192 '+arrTxt:'')+'</span>'+(dur?'<span class="sp-fdur">'+escH(fmtDur(dur))+'</span>':'')+'</div>';
+          h+='<div class="sp-fmain"><div class="sp-ftimes"><span>'+hhmm(f[0])+(arrTxt?' \u2192 '+arrTxt:'')+'</span>'+(dur?(function(c){return '<span class="sp-fdur'+(c?' q" style="color:'+c:'')+'">'+escH(fmtDur(dur))+'</span>';})(qCol(dur,dRg)):'')+'</div>';
           h+='<div class="sp-fmeta"><span class="sp-fair">'+escH(airName)+'</span>'+pill+'</div></div>';
-          h+='<div class="sp-fprice">'+escH(fmtMoney(f[1],0))+'</div>';
+          var pc=qCol(f[1],pRg);h+='<div class="sp-fprice'+(pc?' q" style="color:'+pc:'')+'">'+escH(fmtMoney(f[1],0))+'</div>';
           h+='<a class="sp-fgf" href="'+gfUrl+'" target="_blank" rel="noopener noreferrer" title="Open '+escH(r[0])+' \u2192 '+escH(r[1])+' on Google Flights" aria-label="Open on Google Flights">\u2197</a>';
           h+='</div>';
         }
