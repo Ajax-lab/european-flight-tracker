@@ -1236,12 +1236,8 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 <div class="fctrl mc-wrap" id="mc-builder"></div>
 </div>
 <div class="frow-item">
-<span class="flabel">Stops</span>
-<div class="fctrl"><div class="seg" id="stops-seg" role="group" aria-label="Stops filter"><button type="button" data-stops="0" aria-pressed="false">Direct only</button><button type="button" class="on" data-stops="1" aria-pressed="true">Up to 1 stop</button></div></div>
-</div>
-<div class="frow-item">
 <span class="flabel">Exclude</span>
-<div class="fctrl"><div class="todbar" role="group" aria-label="Exclude flights (multi-select)"><button type="button" class="tod-btn ex-btn" data-tod="early" aria-pressed="false" title="Hide flights departing before 08:00 (same 00:00–08:00 window as the red-eye bands)">Early mornings</button><button type="button" class="tod-btn ex-btn" data-tod="late" aria-pressed="false" title="Hide flights departing at 21:00 or later">Late nights</button><button type="button" class="tod-btn ex-btn" data-tod="longlay" aria-pressed="false" title="Hide 1-stop flights with a layover longer than 3h (layover_min from the scan)">Long layovers</button></div></div>
+<div class="fctrl"><div class="todbar" role="group" aria-label="Exclude flights (multi-select)"><button type="button" class="tod-btn ex-btn" data-tod="early" aria-pressed="false" title="Hide flights departing before 08:00 (same 00:00–08:00 window as the red-eye bands)">Early mornings</button><button type="button" class="tod-btn ex-btn" data-tod="late" aria-pressed="false" title="Hide flights departing at 21:00 or later">Late nights</button><button type="button" class="tod-btn ex-btn" data-tod="longlay" aria-pressed="false" title="Hide 1-stop flights with a layover longer than 3h (layover_min from the scan)">Long layovers</button><button type="button" class="tod-btn ex-btn" data-stopx="one" aria-pressed="false" title="Hide 1-stop flights (direct only)">Up to 1 stop</button><button type="button" class="tod-btn ex-btn on" data-stopx="multi" aria-pressed="true" title="Hide flights with more than 1 stop">More than 1 stop</button></div></div>
 </div>
 <div class="frow-item search-cta-row" id="search-cta-row">
 <div class="ai-action-bar" role="group" aria-label="Search flights">
@@ -1603,7 +1599,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
   function todOf(min){var h=min/60;if(h<8)return 'early';if(h<12)return 'morning';if(h<17)return 'afternoon';if(h<21)return 'evening';return 'late';}
   function matchesTod(min){if(TODS.length===0)return true;var h=min/60;if(h<8&&TODS.indexOf('early')>=0)return false;if(h>=21&&TODS.indexOf('late')>=0)return false;return true;}
   function matchesFlight(f){if((f[3]||0)>MAX_STOPS)return false;if(!matchesTod(f[0]))return false;if(TODS.indexOf('longlay')>=0&&(f[3]||0)>0&&(f[6]||0)>LONG_LAYOVER_MIN)return false;return true;}
-  function stopsLabel(){return MAX_STOPS===0?'Direct only':'Up to 1 stop';}
+  function stopsLabel(){return MAX_STOPS===0?'Direct only':(MAX_STOPS===1?'Up to 1 stop':'Any stops');}
   function fmtDur(m){if(!m)return '';var h=Math.floor(m/60),mm=m%60;return h+'h '+(mm<10?'0':'')+mm+'m';}
   function stopBadge(s){return (s&&s.stops>0)?'<span class="s1" title="1 stop'+(s.via?' via '+escH(s.via):'')+'">1s</span>':'';}
   function stopDesc(s){if(!s||!s.stops)return 'Direct';var t='1 stop'+(s.via?' via '+s.via:'');if(s.dur)t+=' \u00b7 '+fmtDur(s.dur);return t;}
@@ -2053,13 +2049,13 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
       fb.classList.toggle('on',FLEX_DATES);
       fb.setAttribute('aria-pressed',FLEX_DATES?'true':'false');
     });
-    document.querySelectorAll('#stops-seg button').forEach(function(b){var on=parseInt(b.dataset.stops,10)===MAX_STOPS;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+    document.querySelectorAll('[data-stopx]').forEach(function(b){var on=b.dataset.stopx==='one'?MAX_STOPS===0:MAX_STOPS<=1;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});
     ['key','daily','all'].forEach(function(x){m.classList.toggle('view-'+x,x===VIEW);});
     document.querySelectorAll('.hzsel button').forEach(function(b){var on=b.dataset.view===VIEW;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
     m.classList.toggle('mode-air',CELL_MODE==='air');
     document.querySelectorAll('.toggle button').forEach(function(b){var on=b.dataset.mode===CELL_MODE;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
     document.querySelectorAll('.todbar').forEach(function(bar){
-      bar.querySelectorAll('.tod-btn').forEach(function(b){
+      bar.querySelectorAll('.tod-btn[data-tod]').forEach(function(b){
         var k=b.dataset.tod;
         var on=TODS.indexOf(k)>=0;
         b.classList.toggle('on',on);
@@ -2107,8 +2103,8 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
       });
     }
   })();
-  document.querySelectorAll('#stops-seg button').forEach(function(b){
-    b.addEventListener('click',function(){MAX_STOPS=parseInt(b.dataset.stops,10);try{localStorage.setItem('maxstops',String(MAX_STOPS));}catch(e){}setPickSource('auto');renderAll();});
+  document.querySelectorAll('[data-stopx]').forEach(function(b){
+    b.addEventListener('click',function(){var oneEx=MAX_STOPS===0,multiEx=MAX_STOPS<=1;if(b.dataset.stopx==='one')oneEx=!oneEx;else{multiEx=!multiEx;if(!multiEx)oneEx=false;}MAX_STOPS=oneEx?0:(multiEx?1:2);try{localStorage.setItem('maxstops',String(MAX_STOPS));}catch(e){}setPickSource('auto');renderAll();});
   });
   document.querySelectorAll('.hzsel button').forEach(function(b){
     b.addEventListener('click',function(){VIEW=b.dataset.view;try{localStorage.setItem('hzview',VIEW);}catch(e){}renderAll();var tw=m.parentNode;if(tw)tw.scrollLeft=0;});
@@ -2118,7 +2114,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
   });
   document.querySelectorAll('.todbar').forEach(function(bar){
     bar.addEventListener('click',function(e){
-      var btn=e.target.closest('.tod-btn');
+      var btn=e.target.closest('.tod-btn[data-tod]');
       if(!btn)return;
       var k=btn.dataset.tod;
       if(k==='all'){TODS=[];}
@@ -2569,7 +2565,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
       var modeP=(sp.get('mode')||'').toLowerCase();
       if(modeP==='oneway'||modeP==='return'||modeP==='multi')TRIP=modeP;
       var stopsP=sp.get('stops');
-      if(stopsP==='0'||stopsP==='1')MAX_STOPS=parseInt(stopsP,10);
+      if(stopsP==='0'||stopsP==='1'||stopsP==='2')MAX_STOPS=parseInt(stopsP,10);
       if(sp.has('excl')){
         var exP=(sp.get('excl')||'').split(',').filter(function(x){return TOD_ORDER.indexOf(x)>=0;});
         TODS=exP;
@@ -2627,7 +2623,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
         if(st.mode==='return'&&st.ret)q.set('ret',st.ret);
       }
       if(CUR&&CUR!=='USD')q.set('cur',CUR);
-      if(MAX_STOPS===0)q.set('stops','0');
+      if(MAX_STOPS!==1)q.set('stops',String(MAX_STOPS));
       if(TODS&&TODS.length)q.set('excl',TODS.join(','));
       var tr=window.__wkTravellers?window.__wkTravellers():null;
       if(tr&&(tr.adults!==1||tr.children>0||tr.infants>0)){
@@ -3054,7 +3050,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
     var sc=localStorage.getItem('fxcur');if(sc&&FXD.rates[sc]!=null)CUR=sc;
     var st=localStorage.getItem('tripmode');if(st==='both')st='return';if(st==='oneway'||st==='return'||st==='multi')TRIP=st;
     var sn=parseInt(localStorage.getItem('staynights')||'7',10);if(sn===3||sn===7){STAY=sn;STAY_DAYS=sn;}
-    var mst=localStorage.getItem('maxstops');if(mst==='0'||mst==='1')MAX_STOPS=parseInt(mst,10);
+    var mst=localStorage.getItem('maxstops');if(mst==='0'||mst==='1'||mst==='2')MAX_STOPS=parseInt(mst,10);
     var sv=localStorage.getItem('hzview');if(sv==='key'||sv==='daily'||sv==='all')VIEW=sv;
     var sm=JSON.parse(localStorage.getItem('depexcl')||'[]');
     if(Array.isArray(sm))TODS=sm.filter(function(x){return TOD_ORDER.indexOf(x)>=0;});
@@ -5718,7 +5714,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 
     var rotLon=12,rotLat=48,zoom=1.0;
     var route=null,multiLegs=null,anim=null,traceProg=0;
-    var dragging=false,dragX=0,dragY=0;
+    var dragging=false,dragX=0,dragY=0,releaseTs=0,homeOrig=null;
     var lastTs=performance.now();
 
     // ---- Realistic Earth texture (locally hosted, baked relief) ----
@@ -5853,8 +5849,20 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
           traceProg=0;
           if(sp>=1)anim=null;
         }
-      }else if(!route&&!(multiLegs&&multiLegs.arcs&&multiLegs.arcs.length)&&!dragging){
-        rotLon=((rotLon+6.0*dt)+540)%360-180;
+      }else if(!dragging&&spinVel===0&&(now-releaseTs)>700){
+        // Ease back to the selected route centre (or From city) with a subtle idle sway
+        var hLon=null,hLat=48;
+        if(route){hLon=route.midLon;hLat=route.midLat;}
+        else if(multiLegs&&multiLegs.arcs&&multiLegs.arcs.length){hLon=null;}
+        else if(homeOrig&&CITY_COORDS[homeOrig]){var hc=CITY_COORDS[homeOrig];hLon=hc[0];hLat=hc[1];}
+        else{hLon=12;hLat=48;}
+        if(hLon!==null){
+          var sway=3.5*Math.sin(now/4200);
+          var dl=((hLon+sway-rotLon+540)%360)-180;
+          var k=Math.min(1,1.8*dt);
+          rotLon=((rotLon+dl*k)+540)%360-180;
+          rotLat+=(hLat-rotLat)*k;
+        }
       }
       var spinTarget=spinCount>0?SPIN_FAST:0;
       var spinRate=spinTarget>spinVel?2.6:1.5;
@@ -6237,7 +6245,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
       requestAnimationFrame(drawFrame);
     }
 
-    function setGlobeRoute(orig,dest){
+    function setGlobeRoute(orig,dest){homeOrig=orig||null;
       multiLegs=null;
       if(!orig||!dest||orig===dest||!CITY_COORDS[orig]||!CITY_COORDS[dest]){
         if(!route)return;
@@ -6295,7 +6303,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
       rotLon=((rotLon-dx*0.45)+540)%360-180;
       rotLat=Math.max(-75,Math.min(75,rotLat+dy*0.45));
     });
-    function endDrag(){dragging=false;}
+    function endDrag(){if(dragging)releaseTs=performance.now();dragging=false;}
     canvas.addEventListener('pointerup',endDrag);
     canvas.addEventListener('pointercancel',endDrag);
 
@@ -7290,7 +7298,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
       if(!cands.length){
         return {
           headline:'No matching flights for current filters',
-          summary:'Try relaxing one of the Exclude filters or switching Stops to Up to 1 stop.',
+          summary:'Try relaxing one of the Exclude filters or un-excluding Up to 1 stop.',
           picks:[]
         };
       }
