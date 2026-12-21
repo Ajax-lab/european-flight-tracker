@@ -3408,7 +3408,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
             ?('<span class="sp-pill s1p" title="1 stop'+(via?' via '+escH(via):'')+(lmin?' \u00b7 '+fmtDur(lmin)+' layover':'')+'">1 stop'+(via?' \u00b7 '+escH(via):'')+'</span>'+(lmin?'<span class="sp-lay">'+escH(fmtDur(lmin))+' stop</span>':''))
             :'<span class="sp-pill dir">Direct</span>';
           h+='<div class="sp-flight'+onCls+'" data-side="'+side+'" data-li="'+li+'" data-fi="'+fi+'">';
-          h+='<div class="sp-fmain"><div class="sp-ftimes"><span>'+hhmm(f[0])+(arrTxt?' \u2192 '+arrTxt:'')+'</span>'+(dur?(function(c){return '<span class="sp-fdur'+(c?' q" style="color:'+c:'')+'">'+escH(fmtDur(dur))+'</span>';})(qCol(dur,dRg)):'')+'</div>';
+          h+='<div class="sp-fmain"><div class="sp-ftimes"><span'+(function(){var dm=f[0]||0,du=f[5]>0?f[5]:0;return (dm<480||(du&&((dm+du)%1440)<480)||((f[3]||0)>0&&du&&dm+du>=1440))?' class="sp-red" style="color:#9e3a3a"':'';})()+'>'+hhmm(f[0])+(arrTxt?' \u2192 '+arrTxt:'')+'</span>'+(dur?(function(c){return '<span class="sp-fdur'+(c?' q" style="color:'+c:'')+'">'+escH(fmtDur(dur))+'</span>';})(qCol(dur,dRg)):'')+'</div>';
           h+='<div class="sp-fmeta"><span class="sp-fair">'+escH(airName)+'</span>'+pill+'</div></div>';
           var pc=qCol(f[1],pRg);h+='<div class="sp-fprice'+(pc?' q" style="color:'+pc:'')+'">'+escH(fmtMoney(f[1],0))+'</div>';
           h+='<a class="sp-fgf" href="'+gfUrl+'" target="_blank" rel="noopener noreferrer" title="Open '+escH(r[0])+' \u2192 '+escH(r[1])+' on Google Flights" aria-label="Open on Google Flights">\u2197</a>';
