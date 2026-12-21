@@ -4897,9 +4897,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
       return '<div class="tl-card" id="tl-card-merged" data-tl-card="merged">'
         +'<div class="tl-head">'
         +'<div class="tl-title-grp">'
-        +'<span class="tl-badge merged">'+escH(badgeTxt)+'</span>'
         +'<span class="tl-route">'+escH(titleTxt)+'</span>'
-        +'<span class="tl-sel-info">'+selSummaryHtml+'</span>'
         +(function(){var hs=0,hc=0;for(var q=0;q<cfgs.length;q++){if(cfgs[q].resolvedFlight){hs+=cfgs[q].resolvedFlight[1];hc++;}}if(!hc)return '';var tp=(window.__wkPayingCount?window.__wkPayingCount():1);var totTxt=(tp>1)?(fmtMoney(hs*tp,0)+' <span class="tl-tot-pax">('+tp+' pax)</span>'):fmtMoney(hs,0);return '<span class="tl-total-pill" id="tl-total-pill">Total <b>'+totTxt+'</b></span><button type="button" class="tl-buy-btn" id="tl-buy-wingskip" data-wk-buy="1">Buy through Wingskip</button>';})()
         +'</div>'
         +'<div class="tl-ctrl">'+legHtml+axisToggleHtml+trendBtnHtml
