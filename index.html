@@ -6585,6 +6585,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
       if(!(saveUsd>0)||!(baseUsd>0))return false;
       return saveUsd>=35 && saveUsd/baseUsd>=0.20;
     }
+    window.wsDateShiftOk=wsDateShiftOk;window.wsLayoverOk=wsLayoverOk;
     function computeDestPricing(orig,dest,outLi){
       var ri=ROUTE_IDX[orig+'>'+dest];
       if(ri==null)return null;
