@@ -5806,7 +5806,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
       var minMs=1050,left=t0?Math.max(0,minMs-(performance.now()-t0)):0;
       setTimeout(function(){spinCount=Math.max(0,spinCount-1);},left);
     };
-    window.__getGlobeSpin=function(){return {active:spinCount>0,vel:spinVel};};
+    window.__getGlobeSpin=function(){return {active:spinCount>0,vel:spinVel,lon:rotLon,settling:!!(anim&&anim.mode==='settle')};};
 
     function easeOutCubic(t){return 1-Math.pow(1-Math.max(0,Math.min(1,t)),3);}
     function easeInOutCubic(t){t=Math.max(0,Math.min(1,t));return t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;}
@@ -5848,6 +5848,10 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
           var tp=(elapsed-anim.traceDelay)/anim.traceDur;
           traceProg=tp<=0?0:easeInOutCubic(Math.min(1,tp));
           if(sp>=1&&tp>=1){anim=null;traceProg=1;}
+        }else if(anim.mode==='settle'){
+          rotLon=((rotLon%360)+540)%360-180;
+          traceProg=route?1:0;
+          if(sp>=1)anim=null;
         }else{
           traceProg=0;
           if(sp>=1)anim=null;
@@ -5860,7 +5864,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
         else if(homeOrig&&CITY_COORDS[homeOrig]){var hc=CITY_COORDS[homeOrig];hLon=hc[0];hLat=hc[1];}
         else{hLon=12;hLat=48;}
         if(hLon!==null){
-          var sway=3.5*Math.sin(now/4200);
+          var sway=0;
           var dl=((hLon+sway-rotLon+540)%360)-180;
           var k=Math.min(1,1.8*dt);
           rotLon=((rotLon+dl*k)+540)%360-180;
@@ -5872,6 +5876,18 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
       spinVel+=(spinTarget-spinVel)*Math.min(1,spinRate*dt);
       if(spinVel<0.8&&spinTarget===0)spinVel=0;
       cloudShift=(cloudShift+dt*(0.0016+spinVel*0.00002))%1;
+      if(spinTarget===0&&spinWasActive&&spinVel>0&&!dragging){
+        // Settle: keep spinning in the SAME (+) direction and decelerate to the trip centre
+        var sHLon=12,sHLat=48;
+        if(route){sHLon=route.midLon;sHLat=route.midLat;}
+        else if(homeOrig&&CITY_COORDS[homeOrig]){sHLon=CITY_COORDS[homeOrig][0];sHLat=CITY_COORDS[homeOrig][1];}
+        var fwd=((sHLon-rotLon)%360+360)%360;
+        var minD=Math.max(20,spinVel*0.35);
+        while(fwd<minD)fwd+=360;
+        var sDur=Math.max(700,Math.min(4000,3000*fwd/Math.max(spinVel,1)));
+        anim={t0:now,spinDur:sDur,traceDelay:0,traceDur:1,sLon:rotLon,sLat:rotLat,sZoom:zoom,dLon:fwd,tLat:sHLat,tZoom:zoom,mode:'settle'};
+        spinVel=0;spinWasActive=false;window.__globeSettle={from:rotLon,dist:fwd,target:sHLon};
+      }
       if(spinVel>0){
         if(!spinWasActive){spinWasActive=true;anim=null;traceProg=route?1:traceProg;}
         if(!dragging){anim=null;rotLon=((rotLon+spinVel*dt)+540)%360-180;rotLat+=(46-rotLat)*Math.min(1,2*dt);}
