@@ -747,7 +747,8 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 .tl-body{background:#ffffff !important;opacity:1;margin:0 10px 10px;border:1px solid rgba(148,163,184,.45);border-radius:10px;overflow:hidden}
 .tl-yaxis,.tl-scroll,.tl-canvas,.tl-split-rows,.tl-split-row,.sp-grid,.sp-list,.sp-ex-card,.trend-wrap,.tl-trend{background:#ffffff !important;opacity:1}
 /* Header: no top bar card — float cleanly over muted sky with crisp contrast */
-.topbar2{position:relative !important;top:auto;background:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;border:0 !important;box-shadow:none !important;margin-bottom:4px}
+.topbar2{position:sticky !important;top:0 !important;z-index:60 !important;background:rgba(220,232,244,.72) !important;backdrop-filter:blur(12px) !important;-webkit-backdrop-filter:blur(12px) !important;border:0 !important;border-bottom:1px solid rgba(255,255,255,.55) !important;box-shadow:0 1px 0 rgba(15,40,70,.06) !important;margin-bottom:4px}
+.top-tagline{display:block !important;padding:0 0 8px;text-align:center}
 .topbar2 .in{padding:12px 0 6px}
 .av-title{color:#0b2239 !important;text-shadow:0 1px 12px rgba(255,255,255,.92),0 1px 2px rgba(255,255,255,.96)}
 .av-sub{color:#16324f !important;font-weight:700;text-shadow:0 1px 10px rgba(255,255,255,.9),0 1px 2px rgba(255,255,255,.95)}
@@ -1161,13 +1162,12 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 <div class="hdacts"><select class="fxsel-drop" id="fx-select" aria-label="Display currency"><option value="USD" selected>USD</option><option value="GBP">GBP</option><option value="EUR">EUR</option><option value="SEK">SEK</option><option value="CHF">CHF</option></select>
 <div class="view-tabs" role="tablist" aria-label="View mode"><button type="button" class="vtab on" id="tab-flights" role="tab" aria-selected="true" data-view-tab="flights">Flights</button><button type="button" class="vtab" id="tab-dev" role="tab" aria-selected="false" data-view-tab="dev">Dev</button></div>
 <button type="button" class="hbtn wk-auth-btn" id="btn-auth"><span class="wk-auth-av" id="btn-auth-av" hidden></span><span class="lbl-full" id="btn-auth-lbl">Log in</span><span class="lbl-short" id="btn-auth-short">Log in</span></button></div>
-</div></div>
+</div><div class="sky-tagline top-tagline">We find the best flight, buy it for you, and check you in using AI — for a flat $3.00 + 3% booking fee. No ads, no clicks, no strings attached.</div></div>
 
 <div id="consumer-view">
 
 <div class="sky-hero"><div class="sky-hero-inner">
 <div class="sky-eyebrow">
-<span class="sky-tagline">We find the ideal flight, buy it for you, and check you in on time using AI — for a flat $3.50 + 3% booking fee. No affiliate ads, no clicks, no strings attached.</span>
 </div>
 <section class="filters" role="region" aria-label="Flight selection">
 <div class="filters-rows">
@@ -1490,7 +1490,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 <div class="modal-bg" id="wingskip-checkout-modal" role="dialog" aria-modal="true" aria-labelledby="wk-checkout-title"><div class="modal wk-modal">
 <button type="button" class="x" data-close aria-label="Close">×</button>
 <h2 id="wk-checkout-title">Buy through Wingskip</h2>
-<p class="muted small" style="margin:0">We buy the ticket for you and schedule T-24h auto check-in for a flat $3.50 + 3% booking fee.</p>
+<p class="muted small" style="margin:0">We buy the ticket for you and schedule T-24h auto check-in for a flat $3.00 + 3% booking fee.</p>
 <div id="wk-checkout-body"></div>
 <div class="wk-agent-alt"><button type="button" class="wk-sublink" id="wk-switch-own-agent">Prefer your own AI agent? Open MCP / Prompt handoff →</button></div>
 </div></div>
@@ -8345,7 +8345,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
         legsBreak.push({label: lg.label, route: lg.from + ' \u2192 ' + lg.to, perPersonUsd: p, totalUsd: p * paying});
       });
       var airlineTotalUsd = perPersonUsd * paying;
-      var wingskipFeeUsd = Math.round((3.50 + 0.03 * airlineTotalUsd) * 100) / 100;
+      var wingskipFeeUsd = Math.round((3.00 + 0.03 * airlineTotalUsd) * 100) / 100;
       var grandTotalUsd = airlineTotalUsd + wingskipFeeUsd;
       return {
         paying: paying,
@@ -8365,7 +8365,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
       if(b.infants > 0){
         rows += '<div class="wk-price-row wk-price-muted"><span>Lap infant'+(b.infants>1?'s':'')+' (\u00d7 '+b.infants+')</span><span>Carrier infant fee confirmed at ticketing</span></div>';
       }
-      rows += '<div class="wk-price-row wk-price-wk"><span>Wingskip booking &amp; auto check-in fee ($3.50 + 3%)</span><b>'+escH(fmtMoney(b.wingskipFeeUsd,2))+'</b></div>';
+      rows += '<div class="wk-price-row wk-price-wk"><span>Wingskip booking &amp; auto check-in fee ($3.00 + 3%)</span><b>'+escH(fmtMoney(b.wingskipFeeUsd,2))+'</b></div>';
       rows += '<div class="wk-price-total"><span>Total ('+escH(CUR)+')</span><b>'+escH(fmtMoney(b.grandTotalUsd,2))+'</b></div>';
       return '<div class="wk-price-box">'+rows+'</div>';
     }
@@ -8514,7 +8514,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
           + (isAp ? (
               '<div class="wk-pay-panel">'
               + '<button type="button" class="wk-apple-pay-btn" id="wk-pay-submit"><span class="wk-ap-mark">\uf8ff Pay</span><span class="wk-ap-amt">'+escH(fmtMoney(br.grandTotalUsd,2))+'</span></button>'
-              + '<div class="wk-ap-sub">Includes airline fare + Wingskip booking &amp; auto check-in fee ($3.50 + 3%)</div>'
+              + '<div class="wk-ap-sub">Includes airline fare + Wingskip booking &amp; auto check-in fee ($3.00 + 3%)</div>'
               + '</div>'
             ) : (
               '<div class="wk-pay-panel">'
