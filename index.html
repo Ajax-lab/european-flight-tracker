@@ -534,10 +534,7 @@ textarea.prompt{width:100%;min-height:210px;font-family:ui-monospace,SFMono-Regu
 /* Sunlit Blue-Sky Contrail Hero Band */
 .sky-hero{position:relative;margin:0 0 18px;padding:18px 0 6px;background:transparent}
 .sky-hero-inner{max-width:1324px;margin:0 auto}
-.sky-hero::before{content:"";position:absolute;z-index:0;pointer-events:none;top:-40px;right:4%;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(255,253,235,.98) 0%,rgba(255,240,190,.85) 9%,rgba(255,222,140,.45) 22%,rgba(255,236,190,.18) 42%,rgba(255,255,255,0) 68%);filter:blur(2px);mix-blend-mode:screen}
-.sky-hero::after{content:"";position:absolute;z-index:0;pointer-events:none;top:6px;right:22%;width:440px;height:120px;opacity:.85;background:no-repeat center/contain url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 140'><defs><linearGradient id='t' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='%23fff' stop-opacity='0'/><stop offset='1' stop-color='%23fff' stop-opacity='.9'/></linearGradient></defs><path d='M4 128 Q220 112 452 52 L454 57 Q222 118 4 130 Z' fill='url(%23t)'/><g transform='translate(466 46) rotate(-15)' fill='%23334a63'><path d='M-18 -1.6 L16 -1.6 Q22 0 16 1.6 L-18 1.6 Z'/><path d='M-2 -1 L-9 -12 L-5 -12 L5 -1 Z'/><path d='M-2 1 L-9 12 L-5 12 L5 1 Z'/><path d='M-15 -1 L-19 -6 L-17 -6 L-12 -1 Z'/><path d='M-15 1 L-19 6 L-17 6 L-12 1 Z'/></g></svg>")}
 .sky-hero-inner{position:relative;z-index:1}
-@media (max-width:760px){.sky-hero::after{width:240px;height:66px;right:6%;top:2px;opacity:.7}.sky-hero::before{width:220px;height:220px;top:-50px}}
 .sky-eyebrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:0 2px}
 .sky-pill{display:inline-flex;align-items:center;gap:7px;padding:4px 12px;border-radius:9999px;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.95);color:#004C8C;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 4px 14px rgba(0,68,132,.12)}
 .sky-pill .sun-dot{width:8px;height:8px;border-radius:50%;background:radial-gradient(circle,#fff7c2 0%,#f59e0b 65%,#d97706 100%);box-shadow:0 0 8px rgba(245,158,11,.75)}
@@ -580,7 +577,7 @@ textarea.prompt{width:100%;min-height:210px;font-family:ui-monospace,SFMono-Regu
 /* Full-site fixed sunlit sky background */
 html{background:#d7ebfb}
 body{background:transparent !important}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-color:#d7ebfb;background-image:radial-gradient(circle at 88% 8%,rgba(255,250,226,.95) 0%,rgba(255,232,163,.5) 12%,rgba(255,245,214,.16) 26%,rgba(255,255,255,0) 44%),linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(240,247,253,.18) 100%),url('./assets/sky-contrail.jpg');background-size:cover,cover,cover;background-position:center,center,center top;background-repeat:no-repeat}
+body::before{content:"";position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;background:#d7ebfb url('./assets/sky-contrail.jpg?v=sun2') center top/cover no-repeat;transform:translateZ(0);will-change:transform}
 /* Subtle frosted translucency on panels & cards */
 .topbar2{background:rgba(255,255,255,.86) !important}
 .filters,.sky-hero .filters,.split-sec,.sp-card,.split,.mtoolbar,.tablewrap,.twrap,.card,.xsec,.csec .card,.kpi,.strip>div{background:rgba(255,255,255,.86) !important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-color:rgba(148,184,218,.42) !important}
