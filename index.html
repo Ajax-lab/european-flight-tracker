@@ -51,7 +51,7 @@ h3{font-weight:700;font-size:16px;line-height:1.3;margin:0 0 8px}
 
 /* ---------------- Top Flight Selection (Row-per-control UX) ---------------- */
 .filters{margin:14px 0 14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:4px 16px;display:flex;flex-direction:column}
-.frow-item{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:8px 14px;padding:9px 0;border-bottom:1px solid var(--line-soft);min-width:0}
+.frow-item{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:8px 14px;padding:9px 0;border-bottom:0;min-width:0}
 .frow-item:last-child{border-bottom:0}
 .flabel{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted2);white-space:nowrap}
 .fctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;min-width:0}
@@ -589,7 +589,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
 /* Interactive 3D Route Globe inside .filters */
 .filters{flex-direction:row;align-items:stretch}
 .filters-rows{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
-.filters-globe{flex:0 0 256px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 6px 12px 18px;margin-left:14px;border-left:1px solid var(--line-soft)}
+.filters-globe{flex:0 0 256px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 6px 12px 18px;margin-left:14px;border-left:0}
 .globe-canvas{width:220px;height:220px;display:block;cursor:grab;touch-action:none;user-select:none}
 .globe-canvas:active{cursor:grabbing}
 .globe-pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#0f172a;background:rgba(241,245,249,.92);border:1px solid rgba(15,23,42,.10);border-radius:9999px;padding:3px 10px;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums;max-width:100%;overflow:hidden;text-overflow:ellipsis}
@@ -598,7 +598,7 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
 .globe-pill.has-route .gl-dot{background:#dc2626;box-shadow:0 0 0 2px rgba(220,38,38,.22)}
 @media (max-width:899px){
   .filters{flex-direction:column}
-  .filters-globe{flex:0 0 auto;width:100%;margin-left:0;padding:12px 0 10px;border-left:0;border-top:1px solid var(--line-soft)}
+  .filters-globe{flex:0 0 auto;width:100%;margin-left:0;padding:12px 0 10px;border-left:0;border-top:0}
   .globe-canvas{width:180px;height:180px}
 }
 
@@ -1503,7 +1503,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
   var TRIP='oneway';    // 'oneway' | 'return' | 'both'
   var STAY=7;           // 3 | 7 (hotel/car scan bucket)
   var STAY_DAYS=7;      // exact stay nights selected (1..30+)
-  var FLEX_DATES=false; // flexible dates toggle (±3d)
+  var FLEX_DATES=true; // flexible dates toggle (±3d)
   var VIEW='key';       // 'key' | 'daily' | 'all'
   var CELL_MODE='fare'; // 'fare' | 'air'
   var MAX_STOPS=1;      // 0 = direct only, 1 = up to 1 stop
@@ -6565,6 +6565,14 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
       return best;
     }
 
+    function wsDateShiftOk(saveUsd,baseUsd,shorterStay){
+      if(!(saveUsd>0)||!(baseUsd>0))return false;
+      return saveUsd>=(shorterStay?50:25) && saveUsd/baseUsd>=0.15;
+    }
+    function wsLayoverOk(saveUsd,baseUsd){
+      if(!(saveUsd>0)||!(baseUsd>0))return false;
+      return saveUsd>=35 && saveUsd/baseUsd>=0.20;
+    }
     function computeDestPricing(orig,dest,outLi){
       var ri=ROUTE_IDX[orig+'>'+dest];
       if(ri==null)return null;
@@ -6665,6 +6673,9 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
         }
       }
 
+      // Materiality thresholds (USD): date shift >= $25 & 15% (>= $50 if shorter stay); layover >= $35 & 20%
+      if(cheaperSameDay && !wsLayoverOk(cheaperSameDay.save, primaryPrice))cheaperSameDay=null;
+      if(cheaperDate && !wsDateShiftOk(cheaperDate.save, primaryPrice, false))cheaperDate=null;
       return {
         ri: ri,
         orig: orig,
@@ -7149,7 +7160,8 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
           var airSeen={};
           byTot.forEach(function(x){if(airSeen[x.f[2]])return;airSeen[x.f[2]]=1;add(x,'cheapest_on_airline');});
           var dSeen={};
-          byTot.forEach(function(x){if(x.dl===0||dSeen[x.li])return;dSeen[x.li]=1;add(x,'nearby_date');});
+          var baseSel=byTot.filter(function(x){return x.dl===0;})[0];
+          byTot.forEach(function(x){if(x.dl===0||dSeen[x.li])return;if(!baseSel||!wsDateShiftOk(baseSel.total-x.total,baseSel.total,false))return;dSeen[x.li]=1;add(x,'nearby_date');});
           picked.forEach(function(x,ix){
             var f=x.f,rf=x.rf;
             routeOpts.push({
@@ -7308,7 +7320,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
         }
         // Best nearby date shift
         var near=(main.nearby_dates||[]).slice().sort(function(a,b){return a.price_usd-b.price_usd;});
-        if(near.length){
+        if(near.length && wsDateShiftOk((main.price_usd||0)-near[0].price_usd, main.price_usd||0, false)){
           var bn=near[0];
           var diffUsd=(main.price_usd||0)-bn.price_usd;
           picks.push({
@@ -7730,7 +7742,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
           if(c.cheaper_date)withShift.push(c);
           else if(c.nearby_dates&&c.nearby_dates.length){
             var bestN=c.nearby_dates.slice().sort(function(a,b){return a.price_usd-b.price_usd;})[0];
-            if(bestN&&c.price_usd&&bestN.price_usd<c.price_usd){
+            if(bestN&&c.price_usd&&wsDateShiftOk(c.price_usd-bestN.price_usd,c.price_usd,false)){
               withShift.push({city:c.city,price_display:c.price_display,cheaper_date:{date:bestN.depart_date,price_display:bestN.price_display,save_display:fmtMoney(c.price_usd-bestN.price_usd,0)}});
             }
           }
