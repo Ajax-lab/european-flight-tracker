@@ -4029,6 +4029,46 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 
     var TL_CENTER_SVG='<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="vertical-align:-1.5px;margin-right:4px" aria-hidden="true"><circle cx="8" cy="8" r="4.5"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2"/></svg>Center';
 
+    function tlNiceTicks(maxCur){
+      if(!(maxCur>0))maxCur=10;
+      var pow=Math.pow(10,Math.floor(Math.log10(maxCur))-2);
+      var mults=[1,1.5,2,2.5,3,5];
+      for(var e=0;e<5;e++){
+        for(var mi=0;mi<mults.length;mi++){
+          var st=mults[mi]*pow*Math.pow(10,e);
+          var n=Math.ceil(maxCur/st-1e-9);
+          if(n+1<=6&&n+1>=4){var t=[];for(var i=0;i<=n;i++)t.push(Math.round(st*i*1000)/1000);return {step:st,yMax:st*n,ticks:t};}
+        }
+      }
+      var st2=maxCur/4;return {step:st2,yMax:maxCur,ticks:[0,st2,st2*2,st2*3,maxCur]};
+    }
+    function tlLowLabels(cands,color,top,bot,xL,xR){
+      var byK={},out=[];
+      cands.forEach(function(c){(byK[c.k]=byK[c.k]||[]).push(c);});
+      Object.keys(byK).forEach(function(k){
+        var arr=byK[k].sort(function(a,b){return a.p-b.p||a.dur-b.dur||a.dep-b.dep;}).slice(0,2);
+        var boxes=[];
+        arr.forEach(function(c,i){
+          var txt=fmtMoney(c.p,0), w=txt.length*6.4+10, h=15;
+          var bx=c.x+7, by=c.y-h-4;
+          if(by<top+2)by=c.y+5;
+          if(bx+w>xR-2)bx=c.x-7-w;
+          if(bx<xL+2)bx=xL+2;
+          if(by+h>bot-2)by=bot-2-h;
+          for(var j=0;j<boxes.length;j++){
+            var o=boxes[j];
+            if(bx<o.x+o.w+2&&bx+w+2>o.x&&by<o.y+o.h+2&&by+h+2>o.y){
+              var up=o.y-h-3, dn=o.y+o.h+3;
+              by=(up>=top+2)?up:((dn+h<=bot-2)?dn:by);
+              if(bx<o.x+o.w+2&&bx+w+2>o.x&&by<o.y+o.h+2&&by+h+2>o.y)bx=(o.x+o.w+3+w<=xR-2)?o.x+o.w+3:o.x-w-3;
+            }
+          }
+          boxes.push({x:bx,y:by,w:w,h:h});
+          out.push('<g class="tl-low-lbl" pointer-events="none"><rect x="'+bx.toFixed(1)+'" y="'+by.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h+'" rx="7.5" fill="rgba(255,255,255,.9)" stroke="'+color+'" stroke-opacity=".35" stroke-width=".8"/><text x="'+(bx+w/2).toFixed(1)+'" y="'+(by+10.8).toFixed(1)+'" text-anchor="middle" style="font-size:10.5px;font-weight:800;fill:'+color+';font-variant-numeric:tabular-nums">'+escH(txt)+'</text></g>');
+        });
+      });
+      return '<g class="tl-low-lbls">'+out.join('')+'</g>';
+    }
     function tlNiceStep(range,targetTicks){
       if(!(range>0))return 10;
       var raw=range/Math.max(2,targetTicks||4);
@@ -4237,15 +4277,8 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
             var rCap=(rPrices.length>=12&&rpMax>rp96*1.55)?(rp96*1.18):rpMax;
             if(cfgS.resolvedFlight&&cfgS.resolvedFlight[1]>rCap)rCap=cfgS.resolvedFlight[1];
             var rMaxCur=Math.max(20,rCap*fxRateS);
-            var rStep=tlNiceStep(rMaxCur*1.12,3);
-            var rYMax=Math.ceil((rMaxCur*1.08)/rStep)*rStep;
-            if(rYMax<=0)rYMax=rStep*3;
-            var rTicks=[];
-            for(var rtv=0;rtv<=rYMax+rStep*0.01;rtv+=rStep)rTicks.push(rtv);
-            if(rTicks.length>5){
-              var rStep2=rStep*2; rTicks=[];
-              for(var rtv2=0;rtv2<=rYMax+rStep2*0.01;rtv2+=rStep2)rTicks.push(rtv2);
-            }
+            var tkR=tlNiceTicks(rMaxCur*1.08);
+            var rYMax=tkR.yMax, rTicks=tkR.ticks;
 
             function rPriceToY(u){
               var f=Math.max(0,Math.min(1,(u*fxRateS)/rYMax));
@@ -4307,6 +4340,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 
             // Trend tails & flight markers for this strip
             var sTrends=[], sNorm=[], sSel=[];
+            var lowS=[];
             for(var fcS=0;fcS<dayColsS.length;fcS++){
               var fcolS=dayColsS[fcS], fbktS=cfgS.flightsByK[fcolS.k];
               if(!fbktS||!fbktS.fl.length)continue;
@@ -4323,6 +4357,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
                 capWS=stopsS>0?Math.max(20,capWS):Math.max(12,capWS);
                 if(xStS+capWS>xRight-2)capWS=Math.max(12,xRight-2-xStS);
                 var cyS=rPriceToY(priceS);
+                if(!isDimS)lowS.push({k:fcolS.k,x:xStS,y:cyS,p:priceS,dur:durS,dep:depMS});
                 var arrS=fmtArr(fS).replace(/<[^>]+>/g,'');
                 var stopTxtS=stopsS>0?('1 stop'+(viaS?' via '+viaS:'')+(lminS?' · '+fmtDur(lminS)+' layover':'')):'Direct';
                 var trendTipS='';
@@ -4371,6 +4406,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
             var hsS=sSel.length?' has-sel':'';
             if(sTrends.length)svgS.push('<g class="tl-route-trends'+hsS+'" data-route-idx="'+rS+'">'+sTrends.join('')+'</g>');
             svgS.push('<g class="tl-route-flights'+hsS+'" data-route-idx="'+rS+'">'+sNorm.join('')+sSel.join('')+'</g>');
+            svgS.push(tlLowLabels(lowS,palS.dark||palS.hex,stTop,stBot,xLeft,xRight));
             svgS.push('<rect x="'+xLeft+'" y="'+stTop+'" width="'+(xRight-xLeft)+'" height="'+sStripH+'" fill="none" stroke="rgba(100,116,139,.48)" stroke-width="1"/>');
             svgS.push('</g>');
             ySvgS.push('</svg>'); svgS.push('</svg>');
@@ -4526,16 +4562,8 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
         if(selStackSum*1.14>capUsd)capUsd=selStackSum*1.14;
 
         var pMaxCur=Math.max(20,capUsd*fxRate);
-        var stepCur=tlNiceStep(pMaxCur*1.1,5);
-        var yMinCur=0;
-        var yMaxCur=Math.ceil((pMaxCur*1.08)/stepCur)*stepCur;
-        if(yMaxCur<=0)yMaxCur=stepCur*4;
-        var ticksCur=[];
-        for(var tv=0;tv<=yMaxCur+stepCur*0.01;tv+=stepCur)ticksCur.push(tv);
-        if(ticksCur.length>7){
-          var step2=stepCur*2; ticksCur=[];
-          for(var tv2=0;tv2<=yMaxCur+step2*0.01;tv2+=step2)ticksCur.push(tv2);
-        }
+        var tkC=tlNiceTicks(pMaxCur*1.08);
+        var yMinCur=0, yMaxCur=tkC.yMax, ticksCur=tkC.ticks;
 
         function priceToY(usdVal){
           var cv=usdVal*fxRate;
@@ -4733,7 +4761,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
         var topSelCy=plotBottom, selCount=0;
         for(var fr=0;fr<N;fr++){
           var fcfg=cfgs[fr], pal=fcfg.pal, shF=shiftPx[fr];
-          var trendTails=[], normalCaps=[], selCaps=[];
+          var trendTails=[], normalCaps=[], selCaps=[], lowF=[];
           for(var fc=0;fc<cols.length;fc++){
             var fcol=cols[fc];
             if(fcol.type!=='day')continue;
@@ -4755,6 +4783,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
               var bAtX=basePriceAt(fr,xStart);
               var stackedUsd=bAtX+price;
               var cy=priceToY(stackedUsd);
+              if(!isDim)lowF.push({k:fcol.k,x:xStart,y:cy,p:price,dur:dur,dep:depM});
               if(isSel){selCount++;if(cy<topSelCy)topSelCy=cy;}
               var arrTxt=fmtArr(f).replace(/<[^>]+>/g,'');
               var stopTxt=stops>0?('1 stop'+(via?' via '+via:'')+(lmin?' · '+fmtDur(lmin)+' layover':'')):'Direct';
@@ -4817,6 +4846,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
             allTrendGroups.push('<g class="tl-route-trends'+hasSelCls+'" data-route-idx="'+fr+'">'+trendTails.join('')+'</g>');
           }
           allFlightGroups.push('<g class="tl-route-flights'+hasSelCls+'" data-route-idx="'+fr+'">'+normalCaps.join('')+selCaps.join('')+'</g>');
+          allFlightGroups.push(tlLowLabels(lowF,pal.dark||pal.hex,plotTop,plotBottom,xLeft,xRight));
         }
 
         // 5) Vertical alignment guide line & combined stacked total badge at x = xSel
