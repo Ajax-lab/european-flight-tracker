@@ -102,6 +102,8 @@ h3{font-weight:700;font-size:16px;line-height:1.3;margin:0 0 8px}
 .filters input[type=date]{font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border:1px solid var(--line);border-radius:9999px;background:#ffffff;color:var(--ink);min-height:32px;width:152px;max-width:100%;color-scheme:light;font-variant-numeric:tabular-nums}
 .filters input[type=date]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .f-in-wrap{display:inline-flex;align-items:center;gap:6px}
+.date-in-row{display:inline-flex;flex-wrap:nowrap;align-items:center;gap:4px;min-width:0}
+.date-in-row input{min-width:0}
 .dategrp.ow .f-in-wrap{opacity:.42}
 .dategrp.ow .f-in-wrap input{cursor:not-allowed;background:#f1f5f9}
 .f-in-wrap .ownote{display:none;font-size:11.5px;color:var(--muted);white-space:nowrap}
@@ -1219,7 +1221,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 <span class="flabel">Stay</span>
 <div class="fctrl dategrp stay-unified" id="date-grp">
 <span class="date-pair"><label class="date-sublbl" for="f-out-date">From</label><input type="date" id="f-out-date" aria-label="From outbound date" min="2026-12-22" max="2027-06-19" value="2026-12-26"></span><span class="dstep" role="group" aria-label="Shift From date"><button type="button" class="dstep-btn" data-dstep="out" data-dir="1" aria-label="From date +1 day" title="+1 day">&#9650;</button><button type="button" class="dstep-btn" data-dstep="out" data-dir="-1" aria-label="From date -1 day" title="-1 day">&#9660;</button></span>
-<span class="f-in-wrap" id="f-in-wrap"><label class="date-sublbl" for="f-in-date">To</label><input type="date" id="f-in-date" aria-label="To inbound return date" min="2026-12-27" max="2027-06-26" value="2027-01-02" disabled><span class="dstep" role="group" aria-label="Shift To date"><button type="button" class="dstep-btn" data-dstep="in" data-dir="1" aria-label="To date +1 day" title="+1 day">&#9650;</button><button type="button" class="dstep-btn" data-dstep="in" data-dir="-1" aria-label="To date -1 day" title="-1 day">&#9660;</button></span></span>
+<span class="f-in-wrap" id="f-in-wrap"><label class="date-sublbl" for="f-in-date">To</label><span class="date-in-row"><input type="date" id="f-in-date" aria-label="To inbound return date" min="2026-12-27" max="2027-06-26" value="2027-01-02" disabled><span class="dstep" role="group" aria-label="Shift To date"><button type="button" class="dstep-btn" data-dstep="in" data-dir="1" aria-label="To date +1 day" title="+1 day">&#9650;</button><button type="button" class="dstep-btn" data-dstep="in" data-dir="-1" aria-label="To date -1 day" title="-1 day">&#9660;</button></span></span></span>
 <span class="stay-len-wrap"><select id="f-stay-len" class="stay-len-sel" aria-label="Stay length in nights"><option value="1">1 night</option><option value="2">2 nights</option><option value="3">3 nights</option><option value="4">4 nights</option><option value="5">5 nights</option><option value="6">6 nights</option><option value="7" selected>7 nights</option><option value="8">8 nights</option><option value="9">9 nights</option><option value="10">10 nights</option><option value="11">11 nights</option><option value="12">12 nights</option><option value="13">13 nights</option><option value="14">14 nights</option><option value="21">21 nights</option><option value="30">30 nights</option></select></span>
 <button type="button" class="flex-toggle" id="f-flex-dates" aria-pressed="false" title="Highlight cheaper nearby dates (±3 days) and note flexibility in AI booking handoff"><span class="ft-dot" aria-hidden="true"></span>Flex dates</button>
 <span class="date-notes" id="date-notes" aria-live="polite"></span>
@@ -1242,10 +1244,6 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 <button type="button" class="ai-btn-opt" id="btn-ai-optimize" title="Find the best live flights for your current inputs">
 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
 <span>Find flights</span>
-</button>
-<button type="button" class="explore-btn" id="btn-explore-trips" aria-pressed="false" aria-expanded="false" title="Browse curated trip ideas without picking a destination">
-<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-<span>Explore trips</span><span class="exp-btn-badge" id="explore-btn-badge"></span>
 </button>
 </div>
 </div>
@@ -1281,7 +1279,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 </div>
 <div class="exp-head-right">
 <span class="exp-count" id="explore-count"></span>
-<button type="button" class="exp-exit-btn" id="explore-exit-btn">Back to flights</button>
+
 </div>
 </div>
 <div class="exp-grid" id="explore-grid"></div>
@@ -2769,7 +2767,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
     return {sync:syncDisplay};
   }
   var cbFrom=initCityCombo('f-origin-box',fo,'All origins');
-  var cbTo=initCityCombo('f-dest-box',fd,'Anywhere — Explore trips');
+  var cbTo=initCityCombo('f-dest-box',fd,'Anywhere — ideas by interest');
   window.__syncRouteCombos=function(){cbFrom.sync();cbTo.sync();};
   (function(){
     var sw=document.getElementById('f-route-swap');
@@ -6710,7 +6708,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
         btnExplore.setAttribute('aria-pressed',EXPLORE_MODE?'true':'false');
         btnExplore.setAttribute('aria-expanded',EXPLORE_MODE?'true':'false');
       }
-      if(catRow)catRow.classList.toggle('is-hidden',!EXPLORE_MODE);
+      if(catRow)catRow.classList.toggle('is-hidden',!!DEST||TRIP==='multi');
       if(expSec)expSec.classList.toggle('is-hidden',!EXPLORE_MODE);
       var tlStack=document.getElementById('timeline-stack');
       var spSec=document.getElementById('split-explorer');
@@ -7020,7 +7018,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
       if(_fo&&!ORIG)ORIG=_fo;if(_fo)from=_fo;
       var _selDest=DEST||_fd||'';
       var to=(_selDest&&_selDest!==from&&!exp.isExploreMode())?_selDest:null;
-      var activeThemes=exp.getCats();
+      var activeThemes=(!to&&exp.isExploreMode())?exp.getCats():[];
 
       var inputs={
         from:from,
