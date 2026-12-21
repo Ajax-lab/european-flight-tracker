@@ -306,11 +306,56 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 .sp-dhead-r .cnt{font-weight:500;color:var(--muted2);font-size:11px;margin-left:4px}
 
 .sp-flist{display:flex;flex-direction:column}
-.sp-flight{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;padding:8px 11px;border-bottom:1px solid var(--line-soft);cursor:pointer;transition:background .1s}
+.sp-flight{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;padding:8px 11px;border-bottom:1px solid var(--line-soft);cursor:pointer;transition:background .1s}
 .sp-flight:last-child{border-bottom:0}
 .sp-flight:hover{background:var(--elev)}
-.sp-flight.on.out{background:rgba(0,102,179,.10);box-shadow:inset 3px 0 0 var(--accent)}
-.sp-flight.on.ret{background:rgba(217,119,6,.12);box-shadow:inset 3px 0 0 var(--accent2)}
+.sp-flight.on.out,.sp-flight.on.leg1{background:rgba(0,102,179,.10);box-shadow:inset 3px 0 0 var(--accent)}
+.sp-flight.on.ret,.sp-flight.on.leg2{background:rgba(217,119,6,.12);box-shadow:inset 3px 0 0 var(--accent2)}
+.sp-flight.on.leg3{background:rgba(13,148,136,.11);box-shadow:inset 3px 0 0 #0d9488}
+.sp-fmain,.sp-fprice,.sp-fgf{position:relative;z-index:1}
+.sp-row-spark{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+.sp-spark-dot{position:absolute;z-index:0;pointer-events:none;width:7px;height:7px;border-radius:50%;transform:translate(-50%,-50%)}
+.sp-pane.leg3 .sp-phead{border-top:2px solid #0d9488;background:#f0fdfa}
+.sp-leg.leg3{border-left:3px solid #0d9488;background:#f0fdfa}
+.sp-leg.leg3 .sp-leg-k b{color:#0f766e}
+.sp-dgroup.sel.leg3{border-color:#0d9488;box-shadow:0 0 0 1px rgba(13,148,136,.28)}
+.sp-dgroup.sel.leg3 .sp-dhead{background:linear-gradient(rgba(13,148,136,.12),rgba(13,148,136,.12)),#ffffff}
+.sp-tabs button.on.t-leg3{color:#0f766e;border-bottom-color:#0d9488;background:var(--surface)}
+.sp-mc-route{font-size:13px;font-weight:700;color:var(--ink);padding:4px 10px;border-radius:9999px;background:#ffffff;border:1px solid var(--line)}
+.split-sec.is-multi .sp-extras{display:none}
+.split-sec.is-3leg .sp-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.split-sec.is-3leg .sp-summary{grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px;padding:10px 12px}
+.split-sec.is-3leg .sp-leg{padding:7px 9px}
+.split-sec.is-3leg .sp-leg-k{font-size:10px}
+.split-sec.is-3leg .sp-leg-time{font-size:12px}
+.split-sec.is-3leg .sp-leg-price{font-size:13px}
+.split-sec.is-3leg .sp-leg-sub{font-size:10.5px}
+.split-sec.is-3leg .sp-tot{min-width:195px;padding:8px 10px}
+.split-sec.is-3leg .sp-tot-val{font-size:16px}
+.split-sec.is-3leg .sp-phead{padding:7px 9px;gap:6px}
+.split-sec.is-3leg .sp-phead-t{font-size:11.5px}
+.split-sec.is-3leg .sp-phead-s{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.split-sec.is-3leg .sp-jump{font-size:10px;padding:3px 7px}
+.split-sec.is-3leg .sp-list{padding:6px 6px}
+.split-sec.is-3leg .sp-dhead{padding:5px 8px;font-size:11px}
+.split-sec.is-3leg .sp-ddate{font-size:11.5px}
+.split-sec.is-3leg .sp-dlead{font-size:10px}
+.split-sec.is-3leg .sp-dhead-r{font-size:10.5px}
+.split-sec.is-3leg .sp-dhead-r .cnt{display:none}
+.split-sec.is-3leg .sp-flight{grid-template-columns:1fr auto;gap:5px;padding:6px 8px}
+.split-sec.is-3leg .sp-ftimes{font-size:11.5px;gap:4px}
+.split-sec.is-3leg .sp-fdur{font-size:10px}
+.split-sec.is-3leg .sp-fmeta{font-size:10px;gap:4px;margin-top:1px}
+.split-sec.is-3leg .sp-fair{max-width:96px;font-size:10.5px}
+.split-sec.is-3leg .sp-pill{font-size:9.5px;padding:1px 5px}
+.split-sec.is-3leg .sp-lay{font-size:9.5px}
+.split-sec.is-3leg .sp-fprice{font-size:12.5px}
+.split-sec.is-3leg .sp-fgf{display:none}
+.split-sec.is-3leg .sp-spark-dot{width:5.5px;height:5.5px}
+@media(max-width:980px){.split-sec.is-3leg .sp-grid{grid-template-columns:1fr}.split-sec.is-3leg .sp-summary{grid-template-columns:1fr}.split-sec.is-3leg .sp-tabs{display:flex}}
+.search-val-msg{font-size:12px;font-weight:600;color:#b91c1c;margin-left:10px;display:inline-flex;align-items:center}
+.search-val-msg:empty{display:none}
+.cb.is-invalid .cb-wrap,.mc-city.is-invalid{border-color:#dc2626 !important;box-shadow:0 0 0 2px rgba(220,38,38,.16) !important}
 .sp-dgroup.before .sp-flight{cursor:not-allowed}
 .sp-fmain{min-width:0}
 .sp-ftimes{font-size:13px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
@@ -580,7 +625,7 @@ textarea.prompt{width:100%;min-height:210px;font-family:ui-monospace,SFMono-Regu
 /* Full-site fixed sunlit sky background */
 html{background:#d7ebfb}
 body{background:transparent !important}
-body::before{content:"";position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;background:#d7ebfb url('./assets/sky-contrail.jpg?v=sun2') center top/cover no-repeat;transform:translateZ(0);will-change:transform}
+body::before{content:"";position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;background:#d7ebfb url('./assets/sky-contrail.jpg?v=sun3') center top/cover no-repeat;transform:translateZ(0);will-change:transform}
 /* Subtle frosted translucency on panels & cards */
 .topbar2{background:rgba(255,255,255,.86) !important}
 .filters,.sky-hero .filters,.split-sec,.sp-card,.split,.mtoolbar,.tablewrap,.twrap,.card,.xsec,.csec .card,.kpi,.strip>div{background:rgba(255,255,255,.86) !important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-color:rgba(148,184,218,.42) !important}
@@ -748,7 +793,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 .tl-yaxis,.tl-scroll,.tl-canvas,.tl-split-rows,.tl-split-row,.sp-grid,.sp-list,.sp-ex-card,.trend-wrap,.tl-trend{background:#ffffff !important;opacity:1}
 /* Header: no top bar card — float cleanly over muted sky with crisp contrast */
 .topbar2{position:sticky !important;top:0 !important;z-index:60 !important;background:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;border:none !important;box-shadow:none !important;margin-bottom:4px;isolation:isolate}
-.topbar2::before{content:"";position:absolute;inset:0 -100vw;z-index:-1;pointer-events:none;background:#d7ebfb url('./assets/sky-contrail.jpg?v=sun2') center top/cover no-repeat fixed;-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent 100%);mask-image:linear-gradient(to bottom,#000 78%,transparent 100%)}
+.topbar2::before{content:"";position:absolute;inset:0 -100vw;z-index:-1;pointer-events:none;background:#d7ebfb url('./assets/sky-contrail.jpg?v=sun3') center top/cover no-repeat fixed;-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent 100%);mask-image:linear-gradient(to bottom,#000 78%,transparent 100%)}
 .top-tagline{display:block !important;padding:0 0 10px;text-align:left !important}
 .topbar2 .in{padding:12px 0 6px}
 .av-title{color:#0b2239 !important;text-shadow:0 1px 12px rgba(255,255,255,.92),0 1px 2px rgba(255,255,255,.96)}
@@ -1182,23 +1227,10 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 <div class="cb-menu" role="listbox" aria-label="Origin cities"></div>
 </div>
 <button type="button" class="route-swap" id="f-route-swap" title="Swap From and To" aria-label="Swap From and To">⇄</button>
-<div class="cb cb-dest-opt" id="f-dest-box">
+<div class="cb" id="f-dest-box">
 <input type="hidden" id="f-dest" value="">
-<div class="cb-wrap"><span class="cb-prefix">To <em class="cb-opt-tag">optional</em></span><input type="text" class="cb-input" id="f-dest-input" placeholder="Anywhere (optional)" aria-label="To destination city or airport (optional)" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off"><button type="button" class="cb-clear" aria-label="Clear destination">×</button><button type="button" class="cb-chev" aria-label="Toggle destination list" tabindex="-1">▾</button></div>
+<div class="cb-wrap"><span class="cb-prefix">To</span><input type="text" class="cb-input" id="f-dest-input" placeholder="Pick destination (e.g. Paris)" aria-label="To destination city or airport" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off"><button type="button" class="cb-clear" aria-label="Clear destination">×</button><button type="button" class="cb-chev" aria-label="Toggle destination list" tabindex="-1">▾</button></div>
 <div class="cb-menu" role="listbox" aria-label="Destination cities"></div>
-</div>
-</div>
-</div>
-</div>
-<div class="frow-item is-hidden" id="explore-cat-row">
-<span class="flabel">Explore</span>
-<div class="fctrl exp-cat-panel" id="explore-cat-panel">
-<div class="exp-cat-grid" id="explore-cat-grid" role="group" aria-label="Trip categories (multi-select)"></div>
-<div class="exp-cat-meta">
-<span class="exp-cat-status" id="explore-cat-status">Pick one or more themes, or browse all destinations</span>
-<div class="exp-cat-actions">
-<button type="button" class="exp-clear-btn is-hidden" id="explore-cat-clear">Clear categories</button>
-<label class="exp-sort-wrap"><span>Sort</span><select id="explore-sort" aria-label="Sort trip ideas"><option value="match">Best match</option><option value="price">Lowest price</option><option value="duration">Shortest flight</option></select></label>
 </div>
 </div>
 </div>
@@ -1245,10 +1277,11 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 </div>
 <div class="frow-item search-cta-row" id="search-cta-row">
 <div class="ai-action-bar" role="group" aria-label="Search flights">
-<button type="button" class="ai-btn-opt" id="btn-ai-optimize" title="Find the best live flights for your current inputs">
+<button type="button" class="ai-btn-opt" id="btn-ai-optimize" title="Find flights for your selected route and dates">
 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
 <span>Find flights</span>
 </button>
+<span class="search-val-msg" id="search-val-msg" role="alert" aria-live="polite"></span>
 </div>
 </div>
 </div>
@@ -1259,52 +1292,22 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 </section>
 </div></div>
 
-<section class="ai-opt-panel is-hidden" id="ai-opt-panel" aria-label="AI optimal flight recommendations">
-<div class="ai-opt-head">
-<div class="ai-opt-hl">
-<div class="ai-opt-title-row">
-<h2 class="ai-opt-title" id="ai-opt-title">Optimal flights</h2>
-</div>
-<span class="ai-opt-sub" id="ai-opt-sub"></span>
-</div>
-<div class="ai-opt-ctrls">
-<button type="button" class="ai-icon-btn" id="ai-opt-refresh">Refresh</button>
-<button type="button" class="ai-icon-btn" id="ai-opt-close" aria-label="Close optimal flights panel">×</button>
-</div>
-</div>
-<div id="ai-opt-body"></div>
-</section>
-
-<section class="exp-sec is-hidden" id="explore-section" aria-label="Explore European trip ideas">
-<div class="exp-head">
-<div class="exp-head-left">
-<h2 class="exp-title" id="explore-title">Explore trips</h2>
-<span class="exp-sub" id="explore-sub"></span>
-</div>
-<div class="exp-head-right">
-<span class="exp-count" id="explore-count"></span>
-
-</div>
-</div>
-<div class="exp-grid" id="explore-grid"></div>
-</section>
-
-<section class="tl-stack" id="timeline-stack" aria-label="Flight price and departure time timelines"></section>
-
 <section class="split-sec" id="split-explorer" aria-label="Split-screen departure and return flight explorer">
 <div class="sp-top">
 <div class="sp-route-ctrl">
 <span class="sp-title">Flight Explorer</span>
 <select id="sp-route" aria-label="Explorer route"></select>
 <button type="button" class="sp-swap" id="sp-swap" title="Swap origin and destination" aria-label="Swap origin and destination">⇄ Swap</button>
+<span class="sp-mc-route is-hidden" id="sp-mc-route"></span>
 </div>
-<span class="sp-hint">Scroll up or down in either pane to browse adjacent &amp; distant dates · click any flight to build your trip</span>
+<span class="sp-hint">Scroll up or down in any pane to browse adjacent &amp; distant dates · click any flight to build your trip</span>
 </div>
 <div class="sp-summary" id="sp-summary"></div>
 <div class="sp-extras" id="sp-extras"></div>
-<div class="sp-tabs" role="tablist" aria-label="Outbound or Return flights">
+<div class="sp-tabs" role="tablist" aria-label="Flight legs">
 <button type="button" class="on t-out" id="sp-tab-out" role="tab">Outbound</button>
 <button type="button" class="t-ret" id="sp-tab-ret" role="tab">Return</button>
+<button type="button" class="t-leg3 is-hidden" id="sp-tab-leg3" role="tab">Leg 3</button>
 </div>
 <div class="sp-grid">
 <div class="sp-pane out" id="sp-pane-out">
@@ -1315,8 +1318,14 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 <div class="sp-phead" id="sp-ret-head"></div>
 <div class="sp-list" id="sp-ret-list" tabindex="0" aria-label="Return flight options by date"></div>
 </div>
+<div class="sp-pane leg3 is-hidden" id="sp-pane-leg3">
+<div class="sp-phead" id="sp-leg3-head"></div>
+<div class="sp-list" id="sp-leg3-list" tabindex="0" aria-label="Leg 3 flight options by date"></div>
+</div>
 </div>
 </section>
+
+<section class="tl-stack" id="timeline-stack" aria-label="Flight price and departure time timelines"></section>
 
 <details class="xsec-collapse" id="extras-collapse">
 <summary class="xsec-summary"><span class="xsec-sum-left"><span>Add a hotel or car</span><span class="xsec-sum-sub">Live 3★–4★ hotel &amp; airport car rental rates across 30 European hubs</span></span><span class="xsec-chev" aria-hidden="true">▾</span></summary>
@@ -2048,7 +2057,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
     if(routeRow)routeRow.classList.toggle('is-hidden',isMulti);
     if(stayWrap){stayWrap.classList.toggle('is-ow',TRIP==='oneway');stayWrap.classList.toggle('is-hidden',isMulti);}
     if(multiRow)multiRow.classList.toggle('is-hidden',!isMulti);
-    if(splitSec)splitSec.classList.toggle('is-hidden',isMulti);
+    if(splitSec)splitSec.classList.remove('is-hidden');
     document.querySelectorAll('#f-flex-dates, .mc-flex-btn').forEach(function(fb){
       fb.classList.toggle('on',FLEX_DATES);
       fb.setAttribute('aria-pressed',FLEX_DATES?'true':'false');
@@ -2080,7 +2089,6 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
     renderKpis();
     renderCurve();
     if(window.__renderSplit)window.__renderSplit();if(window.__renderExtrasMatrix)window.__renderExtrasMatrix();
-    if(window.__renderExplore)window.__renderExplore();
     renderMatrix();
     renderAirlines();
     if(window.__refreshAgentModal)window.__refreshAgentModal();
@@ -2643,14 +2651,29 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
     }catch(e){}
   }
 
+  function clearSearchValidation(){
+    var vm=document.getElementById('search-val-msg');
+    if(vm)vm.textContent='';
+    document.querySelectorAll('.cb.is-invalid,.mc-city.is-invalid').forEach(function(el){el.classList.remove('is-invalid');});
+  }
+  function showSearchValidation(msg,focusEl,invalidBox){
+    var vm=document.getElementById('search-val-msg');
+    if(vm)vm.textContent=msg;
+    document.querySelectorAll('.cb.is-invalid,.mc-city.is-invalid').forEach(function(el){el.classList.remove('is-invalid');});
+    if(invalidBox)invalidBox.classList.add('is-invalid');
+    if(focusEl&&focusEl.focus)focusEl.focus();
+  }
   function applyRouteFilters(){
     ORIG=fo.value;DEST=fd.value;Q='';
+    clearSearchValidation();
     if(!URL_SILENT_NAV)setPickSource('auto');
-    if(DEST&&window.__setExploreMode){window.__setExploreMode(false,true);}
-    else if(ORIG&&!DEST&&TRIP!=='multi'&&window.__setExploreMode){window.__setExploreMode(true,true);}
     if(TRIP!=='multi'&&window.__setGlobeRoute){
       if(ORIG&&DEST&&ORIG!==DEST)window.__setGlobeRoute(ORIG,DEST);
       else window.__setGlobeRoute(null,null);
+    }
+    if(TRIP!=='multi'&&(!ORIG||!DEST||ORIG===DEST)){
+      syncControls();
+      return;
     }
     renderAll();
   }
@@ -2662,12 +2685,10 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
     var clr=box.querySelector('.cb-clear');
     var chev=box.querySelector('.cb-chev');
     var hiIdx=-1;
-    var items=[{val:'',label:allLabel,code:'ALL',search:allLabel.toLowerCase()+' all any'}].concat(
-      D.cities.map(function(c){
-        var code=CITY_CODES[c]||'';
-        return {val:c,label:c,code:code,search:(c+' '+code).toLowerCase()};
-      })
-    );
+    var items=D.cities.map(function(c){
+      var code=CITY_CODES[c]||'';
+      return {val:c,label:c,code:code,search:(c+' '+code).toLowerCase()};
+    });
     function filtered(q){
       var s=(q||'').trim().toLowerCase();
       if(!s)return items;
@@ -2770,8 +2791,13 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
     syncDisplay();
     return {sync:syncDisplay};
   }
-  var cbFrom=initCityCombo('f-origin-box',fo,'All origins');
-  var cbTo=initCityCombo('f-dest-box',fd,'Anywhere — ideas by interest');
+  if(!ORIG&&!DEST&&!(URL_RESTORE&&URL_RESTORE.from)&&!(URL_RESTORE&&URL_RESTORE.to)){
+    ORIG='London';DEST='Stockholm';
+  }
+  if(ORIG)fo.value=ORIG;
+  if(DEST)fd.value=DEST;
+  var cbFrom=initCityCombo('f-origin-box',fo,'Pick origin');
+  var cbTo=initCityCombo('f-dest-box',fd,'Pick destination');
   window.__syncRouteCombos=function(){cbFrom.sync();cbTo.sync();};
   (function(){
     var sw=document.getElementById('f-route-swap');
@@ -3111,9 +3137,75 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
     var spRetList=document.getElementById('sp-ret-list');
     var spPaneOut=document.getElementById('sp-pane-out');
     var spPaneRet=document.getElementById('sp-pane-ret');
+    var spPaneLeg3=document.getElementById('sp-pane-leg3');
+    var spLeg3Head=document.getElementById('sp-leg3-head');
+    var spLeg3List=document.getElementById('sp-leg3-list');
     var spTabOut=document.getElementById('sp-tab-out');
     var spTabRet=document.getElementById('sp-tab-ret');
+    var spTabLeg3=document.getElementById('sp-tab-leg3');
+    var spMcRoute=document.getElementById('sp-mc-route');
+    var spSecEl=document.getElementById('split-explorer');
     if(!spRouteSel||!spOutList||!spRetList)return;
+
+    var LEAD_TO_IDX={};
+    for(var _lk=0;_lk<D.leads.length;_lk++){LEAD_TO_IDX[D.leads[_lk]]=_lk;}
+    var _sparkCacheKey='', _sparkDayMinCache={};
+    function getRouteDayMin(ri,li){
+      var ck=MAX_STOPS+'|'+(TODS?TODS.join(','):'');
+      if(ck!==_sparkCacheKey){_sparkCacheKey=ck;_sparkDayMinCache={};}
+      var k=ri+':'+li;
+      if(_sparkDayMinCache[k]!==undefined)return _sparkDayMinCache[k];
+      var arr=filteredFlights(ri,li);
+      var mn=null;
+      for(var i=0;i<arr.length;i++){var p=arr[i][1];if(p>0&&(mn===null||p<mn))mn=p;}
+      _sparkDayMinCache[k]=mn;
+      return mn;
+    }
+    function buildRowSparkHtml(side,ri,li,flightPrice){
+      if(ri<0||ri>=D.routes.length||!(flightPrice>0))return '';
+      var baseLead=D.leads[li];
+      var samples=[];
+      var minP=flightPrice, maxP=flightPrice;
+      for(var off=-6;off<=6;off++){
+        var idx=LEAD_TO_IDX[baseLead+off];
+        if(idx!=null){
+          var p=getRouteDayMin(ri,idx);
+          if(p!=null&&p>0){
+            samples.push([off,p]);
+            if(p<minP)minP=p;
+            if(p>maxP)maxP=p;
+          }
+        }
+      }
+      var W=240, H=48, yTop=7, yBot=41;
+      var span=maxP-minP;
+      function yOf(p){
+        if(span<0.5)return H/2;
+        return yBot-((p-minP)/span)*(yBot-yTop);
+      }
+      var pts=[];
+      for(var j=0;j<samples.length;j++){
+        var sx=((samples[j][0]+6)/12)*W;
+        pts.push([sx,yOf(samples[j][1])]);
+      }
+      var lineCol='rgba(37,99,235,0.19)', fillCol='rgba(37,99,235,0.045)', dotCol='rgba(37,99,235,0.30)';
+      if(side==='ret'||side==='leg2'){
+        lineCol='rgba(234,88,12,0.19)';fillCol='rgba(234,88,12,0.045)';dotCol='rgba(234,88,12,0.30)';
+      }else if(side==='leg3'){
+        lineCol='rgba(13,148,136,0.19)';fillCol='rgba(13,148,136,0.045)';dotCol='rgba(13,148,136,0.30)';
+      }
+      var svgPath='';
+      if(pts.length>=2){
+        var dStr=tlSmoothPath(pts);
+        var areaD=dStr+' L'+pts[pts.length-1][0].toFixed(1)+','+H+' L'+pts[0][0].toFixed(1)+','+H+' Z';
+        svgPath='<path d="'+areaD+'" fill="'+fillCol+'" stroke="none"></path>'
+          +'<path d="'+dStr+'" fill="none" stroke="'+lineCol+'" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>';
+      }
+      var dotY=yOf(flightPrice);
+      var dotPct=(dotY/H*100).toFixed(2);
+      return '<svg class="sp-row-spark" viewBox="0 0 240 48" preserveAspectRatio="none" aria-hidden="true">'+svgPath+'</svg>'
+        +'<span class="sp-spark-dot" style="left:50%;top:'+dotPct+'%;background:'+dotCol+'" aria-hidden="true"></span>';
+    }
 
     var DEF_OUT_LI=(function(){var i=D.leads.indexOf(5);if(i<0){var b=0,bd=1e9;for(var k=0;k<D.leads.length;k++){var d=Math.abs(D.leads[k]-5);if(d<bd){bd=d;b=k;}}i=b;}return i;})();
     var DEF_RET_LI=(function(){var i=D.leads.indexOf(D.leads[DEF_OUT_LI]+7);if(i<0){var b=DEF_OUT_LI,bd=1e9;for(var k=DEF_OUT_LI;k<D.leads.length;k++){var d=Math.abs(D.leads[k]-D.leads[DEF_OUT_LI]-7);if(d<bd){bd=d;b=k;}}i=b;}return i;})();
@@ -3377,7 +3469,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
       var fl=filteredFlights(ri,li);
       var r=D.routes[ri];
       var isSel=(li===selLi);
-      var isBefore=(side==='ret'&&minAllowedLead!=null&&lead<minAllowedLead);
+      var isBefore=((side==='ret'||side==='leg2'||side==='leg3')&&minAllowedLead!=null&&lead<minAllowedLead);
       var cls='sp-dgroup '+side+(isSel?' sel':'')+(isBefore?' before':'');
       var headR;
       if(fl.length){
@@ -3409,6 +3501,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
             ?('<span class="sp-pill s1p" title="1 stop'+(via?' via '+escH(via):'')+(lmin?' \u00b7 '+fmtDur(lmin)+' layover':'')+'">1 stop'+(via?' \u00b7 '+escH(via):'')+'</span>'+(lmin?'<span class="sp-lay">'+escH(fmtDur(lmin))+' stop</span>':''))
             :'<span class="sp-pill dir">Direct</span>';
           h+='<div class="sp-flight'+onCls+'" data-side="'+side+'" data-li="'+li+'" data-fi="'+fi+'">';
+          h+=buildRowSparkHtml(side,ri,li,f[1]);
           h+='<div class="sp-fmain"><div class="sp-ftimes"><span'+(function(){var dm=f[0]||0,du=f[5]>0?f[5]:0;return (dm<480||(du&&((dm+du)%1440)<480)||((f[3]||0)>0&&du&&dm+du>=1440))?' class="sp-red" style="color:#9e3a3a"':'';})()+'>'+hhmm(f[0])+(arrTxt?' \u2192 '+arrTxt:'')+'</span>'+(dur?(function(c){return '<span class="sp-fdur'+(c?' q" style="color:'+c:'')+'">'+escH(fmtDur(dur))+'</span>';})(qCol(dur,dRg)):'')+'</div>';
           h+='<div class="sp-fmeta"><span class="sp-fair">'+escH(airName)+'</span>'+pill+'</div></div>';
           var pc=qCol(f[1],pRg);h+='<div class="sp-fprice'+(pc?' q" style="color:'+pc:'')+'">'+escH(fmtMoney(f[1],0))+'</div>';
@@ -3531,8 +3624,183 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
         if(isOut)SP.loadingOut=false;else SP.loadingRet=false;
       }
     }
-    spOutList.addEventListener('scroll',function(){onPaneScroll('out');},{passive:true});
-    spRetList.addEventListener('scroll',function(){onPaneScroll('ret');},{passive:true});
+    spOutList.addEventListener('scroll',function(){if(TRIP==='multi')onMcPaneScroll(0);else onPaneScroll('out');},{passive:true});
+    spRetList.addEventListener('scroll',function(){if(TRIP==='multi')onMcPaneScroll(1);else onPaneScroll('ret');},{passive:true});
+    if(spLeg3List)spLeg3List.addEventListener('scroll',function(){if(TRIP==='multi')onMcPaneScroll(2);},{passive:true});
+
+    var MC_WINS=[];
+    var MC_LOADING=[false,false,false];
+    var MC_MOB_TAB=0;
+    var _inMcSplit=false;
+
+    function mcPaneRefs(idx){
+      if(idx===0)return {pane:spPaneOut,head:spOutHead,list:spOutList,side:'leg1'};
+      if(idx===1)return {pane:spPaneRet,head:spRetHead,list:spRetList,side:'leg2'};
+      return {pane:spPaneLeg3,head:spLeg3Head,list:spLeg3List,side:'leg3'};
+    }
+    function ensureMcWin(idx){
+      var lg=MC.legs[idx];
+      if(!lg)return [0,Math.min(D.leads.length-1,7)];
+      var w=MC_WINS[idx];
+      if(!w||lg.li<w[0]||lg.li>w[1]){
+        w=[Math.max(0,lg.li-3),Math.min(D.leads.length-1,lg.li+4)];
+        MC_WINS[idx]=w;
+      }
+      return w;
+    }
+    function renderMcPaneWindow(idx,scrollToSel){
+      var lg=MC.legs[idx];
+      var ref=mcPaneRefs(idx);
+      if(!lg||!ref.list||!ref.head)return;
+      var ri=mcRouteIdx(lg);
+      var win=ensureMcWin(idx);
+      var minLead=idx>0?D.leads[MC.legs[idx-1].li]:null;
+      var selFl=ri>=0?filteredFlights(ri,lg.li):[];
+      if(lg.fi>=selFl.length)lg.fi=0;
+      var depIso=D.depDates[lg.li];
+      ref.head.innerHTML='<div class="sp-phead-l"><div class="sp-phead-t">Leg '+(idx+1)+' · '+escH(lg.from)+' → '+escH(lg.to)+'</div>'
+        +'<div class="sp-phead-s">'+escH(fmtDep(depIso,false))+' (+'+D.leads[lg.li]+'d) · '+selFl.length+' opt'+(selFl.length===1?'':'s')+'</div></div>'
+        +'<button type="button" class="sp-jump" data-jump="leg'+(idx+1)+'">Center</button>';
+      if(ri<0){
+        ref.list.innerHTML='<div class="sp-empty">No scanned route for '+escH(lg.from)+' → '+escH(lg.to)+'. Pick another city pair above.</div>';
+        return;
+      }
+      var topEdge=win[0]>0
+        ?'<div class="sp-edge" data-edge="top">↑ Earlier dates</div>'
+        :'<div class="sp-edge" data-edge="top">Earliest (+'+D.leads[0]+'d)</div>';
+      var botEdge=win[1]<D.leads.length-1
+        ?'<div class="sp-edge" data-edge="bot">↓ Later dates</div>'
+        :'<div class="sp-edge" data-edge="bot">Latest (+'+D.leads[D.leads.length-1]+'d)</div>';
+      var parts=[topEdge];
+      for(var li=win[0];li<=win[1];li++){
+        if(li>win[0])parts.push(gapHtml(li-1,li));
+        parts.push(renderDateGroupHtml(ref.side,ri,li,lg.li,lg.fi,minLead));
+      }
+      parts.push(botEdge);
+      ref.list.innerHTML=parts.join('');
+      if(scrollToSel){
+        var target=ref.list.querySelector('.sp-dgroup[data-li="'+lg.li+'"]');
+        if(target)ref.list.scrollTop=Math.max(0,target.offsetTop-ref.list.offsetTop-56);
+      }
+    }
+    function extendMcPane(idx,dir){
+      var lg=MC.legs[idx];
+      var ref=mcPaneRefs(idx);
+      if(!lg||!ref.list)return false;
+      var ri=mcRouteIdx(lg);
+      if(ri<0)return false;
+      var win=ensureMcWin(idx);
+      var minLead=idx>0?D.leads[MC.legs[idx-1].li]:null;
+      if(dir==='up'){
+        if(win[0]<=0)return false;
+        var oldS=win[0], newS=Math.max(0,oldS-4);
+        win[0]=newS;
+        var prevH=ref.list.scrollHeight, prevTop=ref.list.scrollTop;
+        var topEl=ref.list.querySelector('[data-edge="top"]');
+        var fh='';
+        for(var li=newS;li<oldS;li++){if(li>newS)fh+=gapHtml(li-1,li);fh+=renderDateGroupHtml(ref.side,ri,li,lg.li,lg.fi,minLead);}
+        fh+=gapHtml(oldS-1,oldS);
+        if(topEl){topEl.insertAdjacentHTML('afterend',fh);topEl.textContent=newS>0?'↑ Earlier dates':('Earliest (+'+D.leads[0]+'d)');}
+        ref.list.scrollTop=prevTop+(ref.list.scrollHeight-prevH);
+        return true;
+      }else{
+        if(win[1]>=D.leads.length-1)return false;
+        var oldE=win[1], newE=Math.min(D.leads.length-1,oldE+5);
+        win[1]=newE;
+        var botEl=ref.list.querySelector('[data-edge="bot"]');
+        var fh2='';
+        for(var li2=oldE+1;li2<=newE;li2++){fh2+=gapHtml(li2-1,li2);fh2+=renderDateGroupHtml(ref.side,ri,li2,lg.li,lg.fi,minLead);}
+        if(botEl){botEl.insertAdjacentHTML('beforebegin',fh2);botEl.textContent=newE<D.leads.length-1?'↓ Later dates':('Latest (+'+D.leads[D.leads.length-1]+'d)');}
+        return true;
+      }
+    }
+    function onMcPaneScroll(idx){
+      var ref=mcPaneRefs(idx);
+      if(!ref.list||MC_LOADING[idx])return;
+      if(ref.list.scrollTop<140){MC_LOADING[idx]=true;extendMcPane(idx,'up');MC_LOADING[idx]=false;}
+      else if(ref.list.scrollHeight-ref.list.scrollTop-ref.list.clientHeight<180){MC_LOADING[idx]=true;extendMcPane(idx,'down');MC_LOADING[idx]=false;}
+    }
+    function renderMultiSplitSummary(){
+      var nShown=Math.min(3,MC.legs.length);
+      if(spSecEl){
+        spSecEl.classList.add('is-multi');
+        spSecEl.classList.toggle('is-3leg',nShown>=3);
+      }
+      if(spRouteSel)spRouteSel.classList.add('is-hidden');
+      if(spSwapBtn)spSwapBtn.classList.add('is-hidden');
+      if(spMcRoute){
+        spMcRoute.classList.remove('is-hidden');
+        var chain=[];
+        for(var ci=0;ci<MC.legs.length;ci++){
+          if(ci===0)chain.push(MC.legs[ci].from);
+          chain.push(MC.legs[ci].to);
+        }
+        spMcRoute.textContent=chain.join(' → ')+(MC.legs.length>3?' (showing legs 1–3 in split view)':'');
+      }
+      if(spPaneLeg3)spPaneLeg3.classList.toggle('is-hidden',nShown<3);
+      if(spTabLeg3)spTabLeg3.classList.toggle('is-hidden',nShown<3);
+      if(MC_MOB_TAB>=nShown)MC_MOB_TAB=0;
+      var tabs=[spTabOut,spTabRet,spTabLeg3];
+      var panes=[spPaneOut,spPaneRet,spPaneLeg3];
+      var legCards='';
+      var totalUsd=0, allOk=true;
+      var _legs=[];
+      for(var i=0;i<MC.legs.length;i++){
+        var lg=MC.legs[i], lri=mcRouteIdx(lg), lfl=(lri>=0)?filteredFlights(lri,lg.li):[];
+        if(lg.fi>=lfl.length)lg.fi=0;
+        var lf=lfl[lg.fi]||lfl[0]||null;
+        var depIso=D.depDates[lg.li];
+        if(lf)totalUsd+=lf[1];else allOk=false;
+        _legs.push({
+          label:'Leg '+(i+1), from:lg.from, to:lg.to, date:depIso,
+          depTime:lf?hhmm(lf[0]):'', arrTime:lf?fmtArr(lf):'',
+          airline:lf?(D.airNames[lf[2]]||''):'', stops:lf?(lf[3]||0):0, via:lf?(lf[4]||''):'',
+          durMin:lf?(lf[5]||0):0, priceUsd:lf?lf[1]:null
+        });
+        if(i<nShown){
+          var clsSide=i===0?'out':(i===1?'ret':'leg3');
+          if(tabs[i]){
+            tabs[i].textContent='Leg '+(i+1)+' ('+lg.from+' → '+lg.to+')'+(lf?' · '+fmtMoney(lf[1],0):'');
+            tabs[i].classList.toggle('on',MC_MOB_TAB===i);
+          }
+          if(panes[i])panes[i].classList.toggle('m-hide',MC_MOB_TAB!==i);
+          legCards+='<div class="sp-leg '+clsSide+'"><div class="sp-leg-k"><b>Leg '+(i+1)+' · '+escH(lg.from)+' → '+escH(lg.to)+'</b><span>'+escH(fmtDep(depIso,false))+'</span></div>';
+          if(lf){
+            var arrT=fmtArr(lf);
+            legCards+='<div class="sp-leg-main"><span class="sp-leg-time">'+hhmm(lf[0])+(arrT?' → '+arrT:'')+'</span><span class="sp-leg-price">'+escH(fmtMoney(lf[1],0))+'</span></div>';
+            legCards+='<div class="sp-leg-sub">'+escH(D.airNames[lf[2]]||'')+(lf[5]?' · '+fmtDur(lf[5]):'')+(lf[3]?' · 1 stop':' · Direct')+'</div>';
+          }else{
+            legCards+='<div class="sp-leg-main"><span class="sp-leg-time muted">No matching flight</span><span class="sp-leg-price">–</span></div><div class="sp-leg-sub">Adjust filters or route</div>';
+          }
+          legCards+='</div>';
+        }
+      }
+      var payingPax=(window.__wkPayingCount?window.__wkPayingCount():1);
+      var baseTot=allOk?(totalUsd*payingPax):null;
+      var feeUsd=(baseTot!=null)?(3.00+baseTot*0.03):null;
+      var grandUsd=(baseTot!=null)?(baseTot+feeUsd):null;
+      var totHtml='<div class="sp-tot">'
+        +'<div class="sp-tot-row"><span class="sp-tot-lbl">Multi-city ('+MC.legs.length+' legs'+(payingPax>1?' · '+payingPax+' pax':'')+')</span><span class="sp-tot-val">'+(grandUsd!=null?escH(fmtMoney(grandUsd,0)):'–')+'</span></div>'
+        +(baseTot!=null?'<div class="sp-tot-break">Fares <b>'+escH(fmtMoney(baseTot,0))+'</b> + fee <b>'+escH(fmtMoney(feeUsd,2))+'</b></div>':'')
+        +'<div class="sp-tot-acts"><button type="button" class="sp-btn primary" id="sp-wingskip-btn">Buy with Wingskip</button><button type="button" class="sp-btn" id="sp-agent-btn">AI Agent</button></div>'
+        +'</div>';
+      spSummary.innerHTML=legCards+totHtml;
+      var ab=document.getElementById('sp-agent-btn');
+      if(ab)ab.addEventListener('click',function(){openAgent(SP.ri);});
+      var wb=document.getElementById('sp-wingskip-btn');
+      if(wb)wb.addEventListener('click',function(){if(window.__openWingskipCheckout)window.__openWingskipCheckout();});
+      window.__SELECTED_TRIP={tripMode:'multi', ri:SP.ri, nights:0, legs:_legs};
+      syncUrlFromState();
+    }
+    function renderMultiSplitExplorer(scrollToSel){
+      if(_inMcSplit||TRIP!=='multi')return;
+      _inMcSplit=true;
+      try{
+        var nShown=Math.min(3,MC.legs.length);
+        for(var i=0;i<nShown;i++){renderMcPaneWindow(i,!!scrollToSel);}
+        renderMultiSplitSummary();
+      }finally{_inMcSplit=false;}
+    }
 
 
     function nearestExtraHorizon(lead){
@@ -3587,6 +3855,13 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
     }
     function renderSplitSummary(){
       try{renderLeadSpark();}catch(e){}
+      if(TRIP==='multi'){renderMultiSplitExplorer(false);renderTimelines();return;}
+      if(spSecEl){spSecEl.classList.remove('is-multi','is-3leg');}
+      if(spRouteSel)spRouteSel.classList.remove('is-hidden');
+      if(spSwapBtn)spSwapBtn.classList.remove('is-hidden');
+      if(spMcRoute)spMcRoute.classList.add('is-hidden');
+      if(spPaneLeg3)spPaneLeg3.classList.add('is-hidden');
+      if(spTabLeg3)spTabLeg3.classList.add('is-hidden');
       var r=D.routes[SP.ri];
       if(!r){spSummary.innerHTML='';return;}
       var revRi=revRouteIdx(SP.ri);
@@ -4949,6 +5224,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
       var cfgs=[];
       if(TRIP==='multi'){
         renderMultiBuilder();
+        renderMultiSplitExplorer(false);
         for(var i=0;i<MC.legs.length;i++){
           var lg=MC.legs[i];
           cfgs.push({
@@ -5346,7 +5622,12 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
         renderPaneWindow('out',false);
         renderPaneWindow('ret',false);
       }
-      renderSplitSummary();
+      if(TRIP==='multi'){
+        renderMultiSplitExplorer(true);
+        renderTimelines();
+      }else{
+        renderSplitSummary();
+      }
     }
 
     spRouteSel.addEventListener('change',function(){
@@ -5359,11 +5640,12 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
         var rev=revRouteIdx(SP.ri);
         if(rev>=0){
           if(!spRouteSel.querySelector('option[value="'+rev+'"]')){
-            ORIG='';DEST='';Q='';
-            fo.value='';fd.value='';
+            var rr=D.routes[rev];
+            ORIG=rr?rr[0]:'';DEST=rr?rr[1]:'';Q='';
+            fo.value=ORIG;fd.value=DEST;
             if(window.__syncRouteCombos)window.__syncRouteCombos();
             SP.ri=rev;
-            if(window.__setGlobeRoute&&D.routes[rev])window.__setGlobeRoute(D.routes[rev][0],D.routes[rev][1]);
+            if(window.__setGlobeRoute&&rr)window.__setGlobeRoute(rr[0],rr[1]);
             renderAll();
           }else{
             snapSplit(rev,SP.outLi,false);
@@ -5372,14 +5654,25 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
       });
     }
 
-    if(spTabOut)spTabOut.addEventListener('click',function(){SP.mobTab='out';renderSplitSummary();});
-    if(spTabRet)spTabRet.addEventListener('click',function(){SP.mobTab='ret';renderSplitSummary();});
+    if(spTabOut)spTabOut.addEventListener('click',function(){if(TRIP==='multi'){MC_MOB_TAB=0;renderMultiSplitSummary();}else{SP.mobTab='out';renderSplitSummary();}});
+    if(spTabRet)spTabRet.addEventListener('click',function(){if(TRIP==='multi'){MC_MOB_TAB=1;renderMultiSplitSummary();}else{SP.mobTab='ret';renderSplitSummary();}});
+    if(spTabLeg3)spTabLeg3.addEventListener('click',function(){if(TRIP==='multi'){MC_MOB_TAB=2;renderMultiSplitSummary();}});
 
     function handlePaneClick(e){
       if(e.target.closest('.sp-fgf'))return;
       var jump=e.target.closest('[data-jump]');
       if(jump){
         var side=jump.dataset.jump;
+        if(side.indexOf('leg')===0){
+          var jIdx=parseInt(side.slice(3),10)-1;
+          var jRef=mcPaneRefs(jIdx), jLg=MC.legs[jIdx];
+          if(jRef.list&&jLg){
+            var jWin=ensureMcWin(jIdx);
+            if(jLg.li<jWin[0]||jLg.li>jWin[1]){MC_WINS[jIdx]=[Math.max(0,jLg.li-3),Math.min(D.leads.length-1,jLg.li+4)];renderMcPaneWindow(jIdx,true);}
+            else{var jt=jRef.list.querySelector('.sp-dgroup[data-li="'+jLg.li+'"]');if(jt)jRef.list.scrollTo({top:Math.max(0,jt.offsetTop-jRef.list.offsetTop-56),behavior:'smooth'});}
+          }
+          return;
+        }
         var listEl=side==='out'?spOutList:spRetList;
         var selLi=side==='out'?SP.outLi:SP.retLi;
         var win=side==='out'?SP.outWin:SP.retWin;
@@ -5395,6 +5688,20 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
       var flEl=e.target.closest('.sp-flight');
       if(flEl){
         var s=flEl.dataset.side,li=parseInt(flEl.dataset.li,10),fi=parseInt(flEl.dataset.fi,10);
+        if(s&&s.indexOf('leg')===0){
+          var mIdx=parseInt(s.slice(3),10)-1;
+          if(!MC.legs[mIdx])return;
+          if(mIdx>0&&D.leads[li]<D.leads[MC.legs[mIdx-1].li])return;
+          setPickSource('user');
+          MC.legs[mIdx].li=li;MC.legs[mIdx].fi=fi;
+          for(var mk=mIdx+1;mk<MC.legs.length;mk++){
+            if(MC.legs[mk].li<MC.legs[mk-1].li){MC.legs[mk].li=MC.legs[mk-1].li;MC.legs[mk].fi=0;MC_WINS[mk]=null;}
+          }
+          renderMultiSplitExplorer(false);
+          renderMultiBuilder();
+          renderTimelines();
+          return;
+        }
         if(s==='ret'&&D.leads[li]<D.leads[SP.outLi])return;
         setPickSource('user');
         if(s==='out'){
@@ -5422,6 +5729,20 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
       var dh=e.target.closest('.sp-dhead');
       if(dh){
         var s2=dh.dataset.side,li2=parseInt(dh.dataset.li,10);
+        if(s2&&s2.indexOf('leg')===0){
+          var mIdx2=parseInt(s2.slice(3),10)-1;
+          if(!MC.legs[mIdx2])return;
+          if(mIdx2>0&&D.leads[li2]<D.leads[MC.legs[mIdx2-1].li])return;
+          setPickSource('user');
+          MC.legs[mIdx2].li=li2;MC.legs[mIdx2].fi=0;
+          for(var mk2=mIdx2+1;mk2<MC.legs.length;mk2++){
+            if(MC.legs[mk2].li<MC.legs[mk2-1].li){MC.legs[mk2].li=MC.legs[mk2-1].li;MC.legs[mk2].fi=0;MC_WINS[mk2]=null;}
+          }
+          renderMultiSplitExplorer(false);
+          renderMultiBuilder();
+          renderTimelines();
+          return;
+        }
         if(s2==='ret'&&D.leads[li2]<D.leads[SP.outLi])return;
         setPickSource('user');
         if(s2==='out'){
@@ -5442,6 +5763,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
     }
     spPaneOut.addEventListener('click',handlePaneClick);
     spPaneRet.addEventListener('click',handlePaneClick);
+    if(spPaneLeg3)spPaneLeg3.addEventListener('click',handlePaneClick);
 
     function snapSplitPair(pairRi,leg,li,scrollIntoView){
       if(scrollIntoView&&window.__setViewTab)window.__setViewTab('flights');
@@ -7621,12 +7943,45 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
       applyAiPick(picks[0], {idx:0, navigate:false, scrollToTimeline:false});
     }
 
-    async function runOptimize(){
-      if(optBusy||!optPanel)return;
-      var spinT=window.__globeSpinStart?window.__globeSpinStart():0;
-      try{await runOptimizeCore();}finally{if(window.__globeSpinStop)window.__globeSpinStop(spinT);}
+    function runDirectSearch(){
+      clearSearchValidation();
+      if(TRIP==='multi'){
+        var mcWrap=document.getElementById('mc-builder');
+        var legsEl=mcWrap?mcWrap.querySelectorAll('.mc-leg'):[];
+        for(var mi=0;mi<legsEl.length;mi++){
+          var sFrom=legsEl[mi].querySelector('[data-mc-from]');
+          var sTo=legsEl[mi].querySelector('[data-mc-to]');
+          if(!sFrom||!sFrom.value){showSearchValidation('Please select a From city for Leg '+(mi+1)+'.',sFrom,sFrom);return;}
+          if(!sTo||!sTo.value){showSearchValidation('Please select a To city for Leg '+(mi+1)+'.',sTo,sTo);return;}
+          if(sFrom.value===sTo.value){showSearchValidation('Leg '+(mi+1)+' From and To must be different cities.',sTo,sTo);return;}
+        }
+        renderAll();
+        var spSecM=document.getElementById('split-explorer');
+        if(spSecM)spSecM.scrollIntoView({behavior:'smooth',block:'start'});
+        return;
+      }
+      var fromVal=(fo&&fo.value?fo.value:'').trim();
+      var toVal=(fd&&fd.value?fd.value:'').trim();
+      if(!fromVal){
+        showSearchValidation('Please pick a From city.',document.getElementById('f-origin-input'),document.getElementById('f-origin-box'));
+        return;
+      }
+      if(!toVal){
+        showSearchValidation('Please pick a To city.',document.getElementById('f-dest-input'),document.getElementById('f-dest-box'));
+        return;
+      }
+      if(fromVal===toVal){
+        showSearchValidation('From and To must be different cities.',document.getElementById('f-dest-input'),document.getElementById('f-dest-box'));
+        return;
+      }
+      ORIG=fromVal;DEST=toVal;Q='';
+      if(window.__setGlobeRoute)window.__setGlobeRoute(ORIG,DEST);
+      renderAll();
+      var spSec=document.getElementById('split-explorer');
+      if(spSec)spSec.scrollIntoView({behavior:'smooth',block:'start'});
     }
-    async function runOptimizeCore(){
+    async function runOptimize(){runDirectSearch();}
+    async function runOptimizeCore(){return;
       if(optBusy||!optPanel)return;
       optBusy=true;
       optPanel.classList.remove('is-hidden');
