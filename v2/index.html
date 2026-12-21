@@ -728,7 +728,12 @@ footer{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backd
 /* translucent cards + muted sky + solid graphs */
 body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(236,242,248,.38) 0%,rgba(226,234,242,.30) 100%)}
 body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
-.filters,.sky-hero .filters,.split-sec,.sp-card,.split,.mtoolbar,.tablewrap,.twrap,.card,.xsec,.csec .card,.kpi,.strip>div,.tl-card,.mc-summary{background:rgba(255,255,255,.52) !important;backdrop-filter:blur(12px) !important;-webkit-backdrop-filter:blur(12px) !important;border-color:rgba(255,255,255,.55) !important;box-shadow:0 8px 28px rgba(15,40,70,.10) !important}
+.split-sec,.sp-card,.split,.mtoolbar,.tablewrap,.twrap,.card,.xsec,.csec .card,.kpi,.strip>div,.tl-card,.mc-summary{background:rgba(255,255,255,.52) !important;backdrop-filter:blur(12px) !important;-webkit-backdrop-filter:blur(12px) !important;border-color:rgba(255,255,255,.55) !important;box-shadow:0 8px 28px rgba(15,40,70,.10) !important}
+/* Top inputs: no outer card — float cleanly over muted sky */
+.filters,.sky-hero .filters{background:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;border:0 !important;box-shadow:none !important;padding:6px 0 4px !important}
+.filters .frow-item{border-bottom-color:rgba(15,40,70,.10) !important}
+.filters .flbl,.filters .stay-lbl,.filters .exp-cat-meta,.filters .exp-sort-wrap{color:#0f2942 !important;text-shadow:0 1px 10px rgba(255,255,255,.92),0 1px 2px rgba(255,255,255,.96)}
+.filters .seg{background:rgba(255,255,255,.84);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 2px 10px rgba(15,40,70,.08)}
 .cb-wrap,.filters input[type=date],.stay-len-sel,.todbar .tod-btn,.flex-toggle,.route-swap,.mc-city,.mc-date,.tl-btn,.tl-trend-btn,.sp-ex-pill,.sp-route-ctrl select,.fl-pick select{background-color:rgba(255,255,255,.82)}
 .tl-body{background:#ffffff !important;opacity:1;margin:0 10px 10px;border:1px solid rgba(148,163,184,.45);border-radius:10px;overflow:hidden}
 .tl-yaxis,.tl-scroll,.tl-canvas,.tl-split-rows,.tl-split-row,.sp-grid,.sp-list,.sp-ex-card,.trend-wrap,.tl-trend{background:#ffffff !important;opacity:1}
