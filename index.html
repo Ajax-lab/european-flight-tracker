@@ -751,6 +751,11 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 .sky-eyebrow{margin:0 0 10px}
 .sky-tagline{color:#0f2942 !important;text-shadow:0 1px 10px rgba(255,255,255,.92),0 1px 2px rgba(255,255,255,.96);font-weight:600}
 
+.search-cta-row{display:flex;justify-content:flex-end;padding-top:6px}
+.search-cta-row .ai-action-bar{display:flex;flex-direction:row-reverse;align-items:center;gap:10px;margin:0;width:auto}
+.search-cta-row .ai-btn-opt{min-width:180px;justify-content:center}
+.search-cta-row .explore-btn{background:transparent;font-size:12px}
+@media (max-width:720px){.search-cta-row .ai-action-bar{flex-direction:column;width:100%}.search-cta-row .ai-btn-opt,.search-cta-row .explore-btn{width:100%}}
 /* Optional TO & Explore trips button */
 .route-pickers{max-width:780px !important}
 .cb-opt-tag{font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.03em;text-transform:lowercase;color:#0066B3;background:rgba(0,102,179,.10);border-radius:9999px;padding:1px 5px;margin-left:3px;vertical-align:1px}
@@ -1157,17 +1162,6 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 <div class="cb-wrap"><span class="cb-prefix">To <em class="cb-opt-tag">optional</em></span><input type="text" class="cb-input" id="f-dest-input" placeholder="Anywhere (optional)" aria-label="To destination city or airport (optional)" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off"><button type="button" class="cb-clear" aria-label="Clear destination">×</button><button type="button" class="cb-chev" aria-label="Toggle destination list" tabindex="-1">▾</button></div>
 <div class="cb-menu" role="listbox" aria-label="Destination cities"></div>
 </div>
-<button type="button" class="explore-btn" id="btn-explore-trips" aria-pressed="false" aria-expanded="false" title="Browse curated trip ideas without picking a destination">
-<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-<span>Explore trips</span><span class="exp-btn-badge" id="explore-btn-badge"></span>
-</button>
-</div>
-<div class="ai-action-bar" role="group" aria-label="Search flights">
-<button type="button" class="ai-btn-opt" id="btn-ai-optimize" title="Find the best live flights for your current inputs">
-<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-<span>Find flights</span>
-</button>
-</div>
 </div>
 </div>
 <div class="frow-item is-hidden" id="explore-cat-row">
@@ -1226,6 +1220,19 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 <div class="frow-item">
 <span class="flabel">Exclude</span>
 <div class="fctrl"><div class="todbar" role="group" aria-label="Exclude flights (multi-select)"><button type="button" class="tod-btn ex-btn" data-tod="early" aria-pressed="false" title="Hide flights departing before 08:00 (same 00:00–08:00 window as the red-eye bands)">Early mornings</button><button type="button" class="tod-btn ex-btn" data-tod="late" aria-pressed="false" title="Hide flights departing at 21:00 or later">Late nights</button><button type="button" class="tod-btn ex-btn" data-tod="longlay" aria-pressed="false" title="Hide 1-stop flights with a layover longer than 3h (layover_min from the scan)">Long layovers</button></div></div>
+</div>
+<div class="frow-item search-cta-row" id="search-cta-row">
+<div class="ai-action-bar" role="group" aria-label="Search flights">
+<button type="button" class="ai-btn-opt" id="btn-ai-optimize" title="Find the best live flights for your current inputs">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+<span>Find flights</span>
+</button>
+<button type="button" class="explore-btn" id="btn-explore-trips" aria-pressed="false" aria-expanded="false" title="Browse curated trip ideas without picking a destination">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+<span>Explore trips</span><span class="exp-btn-badge" id="explore-btn-badge"></span>
+</button>
+</div>
+</div>
 </div>
 </div>
 <div class="filters-globe" aria-label="Interactive European route globe">
