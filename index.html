@@ -4216,9 +4216,7 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
           var smerged=[];
           for(var spi=0;spi<sraw.length;spi++){
             var spt=sraw[spi];
-            if(smerged.length&&Math.abs(spt.x-smerged[smerged.length-1].x)<2.5){
-              if(spt.p<smerged[smerged.length-1].p)smerged[smerged.length-1].p=spt.p;
-            }else smerged.push({x:spt.x,p:spt.p});
+            smerged.push({x:spt.x,p:spt.p});
           }
           splitPts.push(smerged);
         }
@@ -4482,20 +4480,17 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
         var mergedPts=[];
         for(var pi=0;pi<rawPts.length;pi++){
           var pt=rawPts[pi];
-          if(mergedPts.length&&Math.abs(pt.x-mergedPts[mergedPts.length-1].x)<2.5){
-            if(pt.p<mergedPts[mergedPts.length-1].p)mergedPts[mergedPts.length-1].p=pt.p;
-          }else{
-            mergedPts.push({x:pt.x,p:pt.p});
-          }
+          mergedPts.push({x:pt.x,p:pt.p});
         }
         if(cfg2.resolvedFlight){
           var selP=cfg2.resolvedFlight[1];
-          var filtered=[];
+          var filtered=[], dropped=false;
           for(var mi=0;mi<mergedPts.length;mi++){
-            if(Math.abs(mergedPts[mi].x-xSel)>=2.5)filtered.push(mergedPts[mi]);
+            if(!dropped&&Math.abs(mergedPts[mi].x-xSel)<2.5&&Math.abs(mergedPts[mi].p-selP)<0.01){dropped=true;continue;}
+            filtered.push(mergedPts[mi]);
           }
           filtered.push({x:xSel,p:selP});
-          filtered.sort(function(a,b){return a.x-b.x;});
+          filtered.sort(function(a,b){return a.x-b.x||a.p-b.p;});
           mergedPts=filtered;
         }
         routePts.push(mergedPts);
