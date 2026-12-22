@@ -3039,7 +3039,8 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
         FLEX_DATES=!FLEX_DATES;
         try{localStorage.setItem('flexdates',FLEX_DATES?'1':'0');}catch(e){}
         syncControls();
-        if(window.__renderSplitSummary)window.__renderSplitSummary();
+        if(window.__onFlexDatesToggle)window.__onFlexDatesToggle();
+        else if(window.__renderSplitSummary)window.__renderSplitSummary();
         if(window.__refreshAgentModal)window.__refreshAgentModal();
       });
     }
@@ -3055,6 +3056,7 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
       }
       try{localStorage.setItem('maxstops',String(MAX_STOPS));}catch(e){}
       setPickSource('auto');
+      if(window.__resetAutoSelect)window.__resetAutoSelect();
       renderAll();
     });
   });
@@ -3078,6 +3080,7 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
       }
       try{localStorage.setItem('depexcl',JSON.stringify(TODS));}catch(e){}
       setPickSource('auto');
+      if(window.__resetAutoSelect)window.__resetAutoSelect();
       renderAll();
     });
   });
@@ -4118,6 +4121,10 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
       outFi:0,
       retLi:DEF_RET_LI,   // default +12d (+5d + 7 nights)
       retFi:0,
+      anchorOutLi:DEF_OUT_LI,
+      anchorRetLi:DEF_RET_LI,
+      manualOut:false,
+      manualRet:false,
       outWin:[Math.max(0,DEF_OUT_LI-3),Math.min(D.leads.length-1,DEF_OUT_LI+4)],
       retWin:[Math.max(0,DEF_RET_LI-3),Math.min(D.leads.length-1,DEF_RET_LI+4)],
       mobTab:'out',
@@ -4147,6 +4154,324 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
       }
       return out;
     }
+
+    function flexSpanDays(){return FLEX_DATES?3:0;}
+
+    // Multi-factor flight scoring (lower = better, USD-equivalent composite cost):
+    //   1. Price: 1.0x USD fare
+    //   2. Duration: +$18/hr beyond fastest option in the active window
+    //   3. Stops & layovers: +$25/stop + $6/hr layover time
+    //   4. Timing comfort: +$16 (<06:00) / +$10 (06:00-06:59) / +$12 (>=22:00) / +$10 overnight or >=23:30 arrival
+    //   5. Date proximity: +$5/day away from the anchor date
+    function scoreFlightForAutoSelect(f,dateOffsetDays,ctx){
+      var priceUsd=Number(f[1]||0);
+      var dur=Number(f[5]||0);
+      var minDur=(ctx&&ctx.minDur>0)?ctx.minDur:0;
+      var extraDurMin=(dur>0&&minDur>0)?Math.max(0,dur-minDur):0;
+      var durPen=(extraDurMin/60)*18;
+      var stops=Number(f[3]||0);
+      var layMin=Number(f[6]||0);
+      var stopPen=(stops*25)+(stops>0&&layMin>0?((layMin/60)*6):0);
+      var depM=Number(f[0]||0);
+      var arrM=(f.length>7&&f[7]>=0)?f[7]:(dur>0?((depM+dur)%1440):-1);
+      var overnight=(arrM>=0&&arrM<depM)||(dur>0&&(depM+dur)>=1440);
+      var timePen=0;
+      if(depM<360)timePen+=16;
+      else if(depM<420)timePen+=10;
+      if(depM>=1320)timePen+=12;
+      if(overnight||(arrM>=1410))timePen+=10;
+      var datePen=Math.abs(dateOffsetDays||0)*5;
+      return {
+        total:priceUsd+durPen+stopPen+timePen+datePen,
+        priceUsd:priceUsd,
+        durPen:durPen,
+        stopPen:stopPen,
+        timePen:timePen,
+        datePen:datePen,
+        extraDurMin:extraDurMin,
+        overnight:overnight
+      };
+    }
+
+    function getFlexWindowIndices(anchorLi,flexDays,minLi){
+      var startMin=Math.max(0,minLi||0);
+      var aLi=Math.max(0,Math.min(D.leads.length-1,anchorLi||0));
+      var span=Math.max(0,flexDays||0);
+      if(span===0){
+        return aLi>=startMin?[{li:aLi,offsetDays:0}]:[];
+      }
+      var anchorIso=D.depDates[aLi];
+      var out=[];
+      for(var li=startMin;li<D.leads.length;li++){
+        var off=daysBetweenIso(anchorIso,D.depDates[li]);
+        if(Math.abs(off)<=span)out.push({li:li,offsetDays:off});
+      }
+      if(!out.length&&aLi>=startMin)out.push({li:aLi,offsetDays:0});
+      return out;
+    }
+
+    function collectWindowCandidates(ri,anchorLi,flexDays,minLi){
+      var winIdx=getFlexWindowIndices(anchorLi,flexDays,minLi);
+      var rawCands=[];
+      var minDur=0;
+      for(var w=0;w<winIdx.length;w++){
+        var li=winIdx[w].li, off=winIdx[w].offsetDays;
+        var fl=filteredFlights(ri,li);
+        for(var fi=0;fi<fl.length;fi++){
+          var f=fl[fi];
+          var d=Number(f[5]||0);
+          if(d>0&&(minDur===0||d<minDur))minDur=d;
+          rawCands.push({li:li,fi:fi,f:f,date:D.depDates[li],offsetDays:off});
+        }
+      }
+      var ctx={minDur:minDur};
+      var scored=rawCands.map(function(c){
+        return {li:c.li,fi:c.fi,f:c.f,date:c.date,offsetDays:c.offsetDays,score:scoreFlightForAutoSelect(c.f,c.offsetDays,ctx)};
+      });
+      scored.sort(function(a,b){
+        if(Math.abs(a.score.total-b.score.total)>0.01)return a.score.total-b.score.total;
+        if(Math.abs(a.offsetDays)!==Math.abs(b.offsetDays))return Math.abs(a.offsetDays)-Math.abs(b.offsetDays);
+        return (a.f[1]||0)-(b.f[1]||0);
+      });
+      return {candidates:scored,minDur:minDur,windowIndices:winIdx};
+    }
+
+    function autoSelectLeg(ri,anchorLi,flexDays,minLi){
+      var res=collectWindowCandidates(ri,anchorLi,flexDays,minLi);
+      if(res.candidates.length){
+        return {li:res.candidates[0].li,fi:res.candidates[0].fi,best:res.candidates[0],candidates:res.candidates,minDur:res.minDur};
+      }
+      var fallbackLi=Math.max(minLi||0,Math.min(D.leads.length-1,anchorLi||0));
+      return {li:fallbackLi,fi:0,best:null,candidates:[],minDur:0};
+    }
+
+    function applyAutoSelect(opts){
+      opts=opts||{};
+      if(TRIP==='multi'||SP.ri==null||SP.ri<0)return;
+      var flexDays=flexSpanDays();
+      var doOut=(opts.out!==false)&&!(opts.preserveManual&&SP.manualOut);
+      var doRet=(TRIP==='return')&&(opts.ret!==false)&&!(opts.preserveManual&&SP.manualRet);
+      if(doOut){
+        var aOut=(SP.anchorOutLi!=null&&SP.anchorOutLi>=0&&SP.anchorOutLi<D.leads.length)?SP.anchorOutLi:SP.outLi;
+        SP.anchorOutLi=aOut;
+        var outPick=autoSelectLeg(SP.ri,aOut,flexDays,0);
+        SP.outLi=outPick.li;
+        SP.outFi=outPick.fi;
+        if(outPick.li!==aOut)SP.customOutDate=null;
+      }
+      if(doRet){
+        var revRi=revRouteIdx(SP.ri);
+        var aRet=(SP.anchorRetLi!=null&&SP.anchorRetLi>=0&&SP.anchorRetLi<D.leads.length)?SP.anchorRetLi:SP.retLi;
+        if(aRet<SP.outLi)aRet=nearestLeadIdx(D.leads[SP.outLi]+(STAY_DAYS||STAY),SP.outLi);
+        SP.anchorRetLi=aRet;
+        var prefMinRet=(SP.outLi+1<D.leads.length&&daysBetweenIso(D.depDates[SP.outLi],D.depDates[aRet])>=1)?(SP.outLi+1):SP.outLi;
+        var retPick=autoSelectLeg(revRi,aRet,flexDays,prefMinRet);
+        if(!retPick.best&&prefMinRet>SP.outLi)retPick=autoSelectLeg(revRi,aRet,flexDays,SP.outLi);
+        SP.retLi=retPick.li;
+        SP.retFi=retPick.fi;
+        if(retPick.li!==aRet)SP.customRetDate=null;
+      }
+      setWindowsAroundSelection();
+    }
+
+    function _stripHtmlTags(s){
+      return String(s||'').replace(/<sup>\s*(\+\d+)\s*<\/sup>/gi,'$1').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+    }
+
+    function _describeLegAlternative(kind,legLabel,cand,selF,selLi,isReturnTrip){
+      var f=cand.f;
+      var dateLbl=fmtDep(cand.date,false);
+      var legPrefix=isReturnTrip?(legLabel==='return'?'return flight':'outbound flight'):'flight';
+      var pDiffUsd=Number(f[1]||0)-Number(selF[1]||0); // negative => cand is cheaper
+      var absPriceTxt=fmtMoney(Math.abs(pDiffUsd),0);
+      var extraStops=(f[3]||0)-(selF[3]||0);
+      var layMin=f[6]||0;
+      var durDiff=(f[5]&&selF[5])?(f[5]-selF[5]):0;
+      var sameDay=(cand.li===selLi);
+      var whenTxt=sameDay?('on '+dateLbl+' ('+hhmm(f[0])+')'):('on '+dateLbl);
+      var tradeTxt='';
+      if(kind==='cheaper'){
+        var cons=[];
+        if(extraStops>0){
+          cons.push(layMin>0?('has a '+fmtDur(layMin)+' layover'):('adds '+extraStops+' stop'+(f[4]?' via '+f[4]:'')));
+        }else if(layMin>(selF[6]||0)+30){
+          cons.push('has a '+fmtDur(layMin)+' layover');
+        }
+        if(durDiff>=30&&!(extraStops>0&&layMin>0)){
+          cons.push('takes '+fmtDur(durDiff)+' longer');
+        }
+        if(!cons.length){
+          if(f[0]<420)cons.push('departs early at '+hhmm(f[0]));
+          else if(f[0]>=1320)cons.push('departs late at '+hhmm(f[0]));
+          else if(durDiff>=15)cons.push('takes '+fmtDur(durDiff)+' longer');
+          else if(!sameDay)cons.push('shifts your date by '+Math.abs(cand.offsetDays)+'d');
+          else cons.push('departs at '+hhmm(f[0]));
+        }
+        tradeTxt='The '+legPrefix+' '+whenTxt+' is '+absPriceTxt+' cheaper but '+cons.slice(0,2).join(' and ')+'.';
+      }else if(kind==='anchor_date'){
+        var diffs=[];
+        if(pDiffUsd>=1)diffs.push('costs '+absPriceTxt+' more');
+        else if(pDiffUsd<=-1)diffs.push('is '+absPriceTxt+' cheaper');
+        if(extraStops>0)diffs.push(layMin>0?('adds 1 stop ('+fmtDur(layMin)+' layover)'):('adds '+extraStops+' stop'));
+        else if(durDiff>=25)diffs.push('takes '+fmtDur(durDiff)+' longer');
+        else if(f[0]<420&&selF[0]>=420)diffs.push('departs early at '+hhmm(f[0]));
+        else if(f[0]>=1320&&selF[0]<1320)diffs.push('departs late at '+hhmm(f[0]));
+        if(!diffs.length)diffs.push('scores slightly lower on schedule balance');
+        tradeTxt='Flying '+(isReturnTrip?legLabel+' ':'')+'on your selected date ('+dateLbl+') '+diffs.slice(0,2).join(' and ')+'.';
+      }else if(kind==='faster_or_direct'){
+        var isDirectUpgrade=((selF[3]||0)>0&&!(f[3]||0));
+        var savedMin=(selF[5]&&f[5]&&selF[5]>f[5])?(selF[5]-f[5]):0;
+        var opener=isDirectUpgrade?('A nonstop '+legPrefix+' '+whenTxt):('A faster '+legPrefix+' '+whenTxt);
+        var saveClause=savedMin>=15?('saves '+fmtDur(savedMin)):(isDirectUpgrade?'skips the layover':'is shorter');
+        var costClause=(pDiffUsd>=1)?(' for '+absPriceTxt+' more'):((pDiffUsd<=-1)?(' and is '+absPriceTxt+' cheaper'):' at the same fare');
+        tradeTxt=opener+' '+saveClause+costClause+'.';
+      }else{
+        var airTxt=D.airNames[f[2]]||'';
+        var costTxt=(pDiffUsd>=1)?(absPriceTxt+' more'):((pDiffUsd<=-1)?(absPriceTxt+' cheaper'):'the same price');
+        tradeTxt='Next closest '+legPrefix+' '+whenTxt+(airTxt?' ('+airTxt+')':'')+' is '+costTxt+(extraStops>0?' with '+f[3]+' stop':'')+'.';
+      }
+      var fxRate=(typeof FXD!=='undefined'&&FXD&&FXD.rates&&FXD.rates[CUR])?FXD.rates[CUR]:1;
+      return {
+        kind:kind,
+        leg:legLabel,
+        li:cand.li,
+        fi:cand.fi,
+        date:cand.date,
+        date_label:dateLbl,
+        airline:D.airNames[f[2]]||'',
+        departure_time:hhmm(f[0]),
+        price:Math.round((f[1]||0)*fxRate),
+        price_formatted:fmtMoney(f[1],0),
+        price_diff:Math.round(pDiffUsd*fxRate),
+        price_diff_formatted:(pDiffUsd>=0?'+':'-')+absPriceTxt,
+        stops:f[3]||0,
+        layover_min:layMin,
+        layover_info:f[4]||'',
+        duration_min:f[5]||null,
+        duration_diff_min:durDiff||0,
+        tradeoff_text:_stripHtmlTags(tradeTxt)
+      };
+    }
+
+    function _collectLegAlternatives(legLabel,ri,selLi,selFi,selF,anchorLi,flexDays,minLi,isReturnTrip){
+      if(!selF||ri<0)return [];
+      var pool=collectWindowCandidates(ri,anchorLi,flexDays,minLi).candidates;
+      var others=pool.filter(function(c){return !(c.li===selLi&&c.fi===selFi);});
+      if(!others.length)return [];
+      var picked=[];
+      var seen={};
+      function addAlt(kind,cand){
+        if(!cand)return;
+        var k=legLabel+':'+cand.li+':'+cand.fi;
+        if(seen[k])return;
+        seen[k]=true;
+        picked.push(_describeLegAlternative(kind,legLabel,cand,selF,selLi,isReturnTrip));
+      }
+      // 1. Cheaper alternative (strictly cheaper by >= $0.50 USD)
+      var cheaperList=others.filter(function(c){return (c.f[1]||0)<(selF[1]||0)-0.5;});
+      if(cheaperList.length){
+        cheaperList.sort(function(a,b){
+          // Prefer closest good cheaper runner-up (best score among cheaper options)
+          return a.score.total-b.score.total;
+        });
+        addAlt('cheaper',cheaperList[0]);
+      }
+      // 2. Anchor-date alternative when flex shifted away from anchor date
+      if(flexDays>0&&selLi!==anchorLi){
+        var onAnchor=others.filter(function(c){return c.li===anchorLi;});
+        if(onAnchor.length){
+          addAlt('anchor_date',onAnchor[0]);
+        }
+      }
+      // 3. Faster or nonstop alternative
+      var fasterList=others.filter(function(c){
+        var directGain=((selF[3]||0)>0&&!(c.f[3]||0));
+        var durGain=(selF[5]>0&&c.f[5]>0&&(selF[5]-c.f[5])>=30);
+        return directGain||durGain;
+      });
+      if(fasterList.length){
+        fasterList.sort(function(a,b){return a.score.total-b.score.total;});
+        addAlt('faster_or_direct',fasterList[0]);
+      }
+      // 4. Fallback: next closest runner-up overall
+      if(picked.length<2){
+        for(var i=0;i<others.length&&picked.length<2;i++){
+          addAlt('next_closest',others[i]);
+        }
+      }
+      return picked;
+    }
+
+    function buildSelectionAlternatives(selCtx){
+      var isRet=!selCtx.owMode&&selCtx.revRi>=0&&!!selCtx.retF;
+      var outAlts=_collectLegAlternatives('outbound',selCtx.ri,selCtx.outLi,selCtx.outFi,selCtx.outF,selCtx.anchorOutLi,selCtx.flexDays,0,isRet);
+      var retAlts=isRet?_collectLegAlternatives('return',selCtx.revRi,selCtx.retLi,selCtx.retFi,selCtx.retF,selCtx.anchorRetLi,selCtx.flexDays,selCtx.outLi,true):[];
+      var merged=[];
+      var priority=['cheaper','anchor_date','faster_or_direct','next_closest'];
+      for(var p=0;p<priority.length&&merged.length<3;p++){
+        var k=priority[p];
+        for(var i=0;i<outAlts.length&&merged.length<3;i++){if(outAlts[i].kind===k)merged.push(outAlts[i]);}
+        for(var j=0;j<retAlts.length&&merged.length<3;j++){if(retAlts[j].kind===k)merged.push(retAlts[j]);}
+      }
+      return merged.slice(0,3);
+    }
+
+    function buildDeterministicSelectionInsight(info){
+      var ob=info.selected_outbound;
+      if(!ob)return '';
+      var ret=info.selected_return;
+      var isOw=(info.alternatives_summary&&info.alternatives_summary.trip_type==='oneway')||!ret;
+      var basis=info.selection_basis||{};
+      var alts=info.closest_alternatives||[];
+      var totalTxt=(info.alternatives_summary&&info.alternatives_summary.selected_total_formatted)||ob.price_formatted||'';
+      var obDateLbl=ob.date?fmtDep(ob.date,false):'';
+      var retDateLbl=(ret&&ret.date)?fmtDep(ret.date,false):'';
+      var obStopsTxt=ob.stops>0?(ob.stops+' stop'+(ob.layover_min?(' · '+fmtDur(ob.layover_min)+' layover'):'')):'nonstop';
+      var obDurTxt=ob.duration_min?fmtDur(ob.duration_min):'';
+      var lead='';
+      if(basis.pick_source==='auto'){
+        if(basis.mode==='flex'&&(basis.flex_days||0)>0){
+          lead='Best balance across ±'+(basis.flex_days||3)+'d flex dates (price, duration, stops, timing & date): ';
+        }else{
+          lead='Best balance of price, duration, stops & timing on '+obDateLbl+': ';
+        }
+      }else{
+        lead='Selected '+(isOw?'one-way':'round-trip')+': ';
+      }
+      var s1='';
+      if(isOw){
+        s1=lead+totalTxt+' on '+obDateLbl+' ('+ob.departure_time+' '+(ob.airline?ob.airline+' ':'')+obStopsTxt+(obDurTxt?', '+obDurTxt:'')+').';
+      }else{
+        var retStopsTxt=ret.stops>0?(ret.stops+' stop'):'nonstop';
+        s1=lead+totalTxt+' round-trip ('+obDateLbl+' '+ob.departure_time+' '+obStopsTxt+' out, '+retDateLbl+' '+ret.departure_time+' '+retStopsTxt+' back).';
+      }
+      var s2='';
+      if(alts.length&&alts[0].tradeoff_text){
+        s2=alts[0].tradeoff_text;
+        if(alts.length>1&&alts[0].kind!=='anchor_date'&&alts[1].kind==='anchor_date'&&alts[1].tradeoff_text){
+          s2+=' '+alts[1].tradeoff_text;
+        }
+      }
+      return _stripHtmlTags(s2?(s1+' '+s2):s1);
+    }
+
+    window.__wkAutoSelect={
+      scoreFlightForAutoSelect:scoreFlightForAutoSelect,
+      collectWindowCandidates:collectWindowCandidates,
+      autoSelectLeg:autoSelectLeg,
+      buildSelectionAlternatives:buildSelectionAlternatives,
+      buildDeterministicSelectionInsight:buildDeterministicSelectionInsight
+    };
+    window.__resetAutoSelect=function(){SP.manualOut=false;SP.manualRet=false;};
+    window.__onFlexDatesToggle=function(){
+      if(TRIP==='multi'){renderMultiSplitExplorer(false);renderTimelines();return;}
+      SP.manualOut=false;SP.manualRet=false;
+      setPickSource('auto');
+      applyAutoSelect({out:true,ret:true});
+      renderPaneWindow('out',true);
+      renderPaneWindow('ret',true);
+      renderSplitSummary();
+    };
 
     function nearestLeadIdx(targetLead,minLi){
       var best=-1,bestD=1e9;
@@ -4271,9 +4596,9 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
     function smoothToSel(side){
       var listEl=side==='out'?spOutList:spRetList;
       var li=side==='out'?SP.outLi:SP.retLi;
-      var t=listEl.querySelector('.sp-dgroup[data-li="'+li+'"]');
+      var t=listEl.querySelector('.sp-flight.sel')||listEl.querySelector('.sp-dgroup[data-li="'+li+'"]');
       if(!t)return;
-      var top=Math.max(0,t.offsetTop);
+      var top=Math.max(0,t.offsetTop-36);
       try{listEl.scrollTo({top:top,behavior:'smooth'});}catch(e){listEl.scrollTop=top;}
     }
     function setRetFromExact(iso){
@@ -4292,21 +4617,27 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
       if(!(stay>0))stay=STAY;
       SP.customOutDate=(D.depDates.indexOf(v)>=0)?null:v;
       SP.outLi=D.depDates.indexOf(v)>=0?D.depDates.indexOf(v):nearestIdxForDate(v,0);
+      SP.anchorOutLi=SP.outLi;
       SP.outFi=0;
+      SP.manualOut=false;
       var retShifted=false;
       if(prevRet<=v){
         var nr=addDays(v,stay);
         if(nr>DP_IN_MAX)nr=DP_IN_MAX;
         setRetFromExact(nr);
+        SP.anchorRetLi=SP.retLi;
+        SP.manualRet=false;
         retShifted=true;
         SP.dateMsg='Inbound moved to '+fmtDep(nr,false)+' ('+stay+' night'+(stay===1?'':'s')+' after outbound)';
       }else if(SP.retLi<SP.outLi){
         SP.retLi=nearestIdxForDate(prevRet,0);
         if(SP.retLi<SP.outLi)SP.retLi=SP.outLi;
+        SP.anchorRetLi=SP.retLi;
+        SP.manualRet=false;
+        retShifted=true;
       }
-      SP.outWin=[Math.max(0,SP.outLi-3),Math.min(D.leads.length-1,SP.outLi+4)];
-      if(retShifted)SP.retWin=[Math.max(0,SP.retLi-3),Math.min(D.leads.length-1,SP.retLi+4)];
-      else ensureWindow('ret',SP.retLi);
+      if(!URL_SILENT_NAV)setPickSource('auto');
+      applyAutoSelect({out:true,ret:retShifted||!SP.manualRet,preserveManual:!retShifted});
       renderPaneWindow('out',false);
       renderPaneWindow('ret',false);
       smoothToSel('out');
@@ -4323,7 +4654,10 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
       if(v<minIn){v=minIn;SP.dateMsg='Inbound must be after outbound \u2014 set to '+fmtDep(v,false);}
       if(v>DP_IN_MAX){v=DP_IN_MAX;SP.dateMsg='Inbound set to the latest available date '+fmtDep(v,false);}
       setRetFromExact(v);
-      SP.retWin=[Math.max(0,SP.retLi-3),Math.min(D.leads.length-1,SP.retLi+4)];
+      SP.anchorRetLi=SP.retLi;
+      SP.manualRet=false;
+      if(!URL_SILENT_NAV)setPickSource('auto');
+      applyAutoSelect({out:false,ret:true});
       renderPaneWindow('ret',false);
       smoothToSel('ret');
       renderSplitSummary();
@@ -4357,7 +4691,10 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
       if(nr>DP_IN_MAX)nr=DP_IN_MAX;
       SP.dateMsg='';
       setRetFromExact(nr);
-      SP.retWin=[Math.max(0,SP.retLi-3),Math.min(D.leads.length-1,SP.retLi+4)];
+      SP.anchorRetLi=SP.retLi;
+      SP.manualRet=false;
+      if(!URL_SILENT_NAV)setPickSource('auto');
+      applyAutoSelect({out:false,ret:true});
       syncControls();
       renderPaneWindow('ret',false);
       smoothToSel('ret');
@@ -4478,9 +4815,9 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
       listEl.innerHTML=parts.join('');
 
       if(scrollToSel){
-        var target=listEl.querySelector('.sp-dgroup[data-li="'+selLi+'"]');
+        var target=listEl.querySelector('.sp-flight.sel')||listEl.querySelector('.sp-dgroup[data-li="'+selLi+'"]');
         if(target){
-          listEl.scrollTop=Math.max(0,target.offsetTop);
+          listEl.scrollTop=Math.max(0,target.offsetTop-36);
         }
       }
     }
@@ -4829,6 +5166,7 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
               duration_min:f[5]||null,
               stops:f[3]||0,
               layover_info:f[4]||'',
+              layover_min:f[6]||0,
               price:_conv(f[1]),
               price_formatted:fmtMoney(f[1],0),
               date:depDate||''
@@ -4845,7 +5183,34 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
           var _avgUsd=owMode?_avgOut:((_avgOut!=null&&_avgRet!=null)?(_avgOut+_avgRet):_avgOut);
           var _dirOut=outFl.filter(function(x){return !x[3];}).length;
           var _dirRet=(!owMode&&nights>=0)?retFl.filter(function(x){return !x[3];}).length:0;
-          window.__wkUpdateAiInsight({
+          var _flexDays=flexSpanDays();
+          var _aOutLi=(SP.anchorOutLi!=null&&SP.anchorOutLi>=0&&SP.anchorOutLi<D.leads.length)?SP.anchorOutLi:SP.outLi;
+          var _aRetLi=(SP.anchorRetLi!=null&&SP.anchorRetLi>=0&&SP.anchorRetLi<D.leads.length)?SP.anchorRetLi:SP.retLi;
+          var _closestAlts=buildSelectionAlternatives({
+            ri:SP.ri,
+            revRi:revRi,
+            owMode:owMode,
+            outLi:SP.outLi,
+            outFi:SP.outFi,
+            outF:of,
+            retLi:SP.retLi,
+            retFi:SP.retFi,
+            retF:(!owMode&&nights>=0)?rf:null,
+            anchorOutLi:_aOutLi,
+            anchorRetLi:_aRetLi,
+            flexDays:_flexDays
+          });
+          var _selBasis={
+            mode:_flexDays>0?'flex':'exact',
+            flex_days:_flexDays,
+            pick_source:PICK_SOURCE,
+            anchor_outbound_date:D.depDates[_aOutLi]||outDep,
+            anchor_return_date:(!owMode&&nights>=0)?(D.depDates[_aRetLi]||retDep):null,
+            shifted_outbound_days:daysBetweenIso(D.depDates[_aOutLi]||outDep,D.depDates[SP.outLi]||outDep),
+            shifted_return_days:(!owMode&&nights>=0)?daysBetweenIso(D.depDates[_aRetLi]||retDep,D.depDates[SP.retLi]||retDep):0,
+            scoring_factors:['price','duration','stops_and_layover','timing_comfort','date_proximity']
+          };
+          var _insightPayload={
             origin:r[0],
             destination:r[1],
             currency:CUR,
@@ -4863,8 +5228,12 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
               cheapest_total_formatted:_cheapUsd!=null?fmtMoney(_cheapUsd,0):'',
               average_total:_conv(_avgUsd),
               average_total_formatted:_avgUsd!=null?fmtMoney(_avgUsd,0):''
-            }
-          });
+            },
+            selection_basis:_selBasis,
+            closest_alternatives:_closestAlts
+          };
+          _insightPayload.deterministic_insight=buildDeterministicSelectionInsight(_insightPayload);
+          window.__wkUpdateAiInsight(_insightPayload);
         }catch(_e){}
       }
       var liveEl=document.getElementById('sp-live-region');
@@ -6473,9 +6842,10 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
           if(fkey==='out'){
             SP.customOutDate=null;SP.dateMsg='';
             SP.outLi=li;SP.outFi=fi;
+            SP.anchorOutLi=li;SP.manualOut=true;
             if(TRIP==='return'&&SP.retLi<SP.outLi){
               SP.customRetDate=null;
-              SP.retLi=SP.outLi;SP.retFi=0;
+              SP.retLi=SP.outLi;SP.retFi=0;SP.anchorRetLi=SP.retLi;
               ensureWindow('ret',SP.retLi);
               renderPaneWindow('ret',true);
             }
@@ -6484,6 +6854,7 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
           }else{
             SP.customRetDate=null;SP.dateMsg='';
             SP.retLi=li;SP.retFi=fi;
+            SP.anchorRetLi=li;SP.manualRet=true;
             ensureWindow('ret',SP.retLi);
             renderPaneWindow('ret',true);
           }
@@ -6527,10 +6898,11 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
       clearCustomAll();
       SP.ri=ri;
       if(outLi!=null&&outLi>=0&&outLi<D.leads.length)SP.outLi=outLi;
-      SP.outFi=0;
-      SP.retLi=nearestLeadIdx(D.leads[SP.outLi]+STAY,SP.outLi);
-      SP.retFi=0;
-      setWindowsAroundSelection();
+      SP.anchorOutLi=SP.outLi;
+      SP.anchorRetLi=nearestLeadIdx(D.leads[SP.outLi]+STAY,SP.outLi);
+      SP.manualOut=false;
+      SP.manualRet=false;
+      applyAutoSelect({out:true,ret:true});
       if(spRouteSel.value!==String(SP.ri))spRouteSel.value=String(SP.ri);
       renderPaneWindow('out',true);
       renderPaneWindow('ret',true);
@@ -6593,6 +6965,10 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
           SP.retLi=nearestLeadIdx(D.leads[SP.outLi]+STAY_DAYS,SP.outLi);
           SP.retFi=0;
         }
+        SP.anchorOutLi=SP.outLi;
+        SP.anchorRetLi=SP.retLi;
+        SP.manualOut=true;
+        SP.manualRet=true;
         setWindowsAroundSelection();
         renderPaneWindow('out',true);
         renderPaneWindow('ret',true);
@@ -6602,21 +6978,30 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
         var tgt=addDays(keepOut,STAY);
         SP.retLi=nearestIdxForDate(tgt,SP.outLi);
         if(D.depDates[SP.retLi]!==tgt)SP.customRetDate=tgt;
-        SP.retFi=0;
-        setWindowsAroundSelection();
+        SP.anchorRetLi=SP.retLi;
+        SP.manualRet=false;
+        applyAutoSelect({out:false,ret:true});
         renderPaneWindow('ret',true);
       }else if(!SP.inited||prevRi!==SP.ri){
         SP.inited=true;
         if(SP.outLi>=D.leads.length)SP.outLi=DEF_OUT_LI;
-        SP.outFi=0;
-        SP.retLi=nearestLeadIdx(D.leads[SP.outLi]+STAY,SP.outLi);
-        SP.retFi=0;
-        setWindowsAroundSelection();
+        SP.anchorOutLi=SP.outLi;
+        SP.anchorRetLi=nearestLeadIdx(D.leads[SP.outLi]+STAY,SP.outLi);
+        SP.manualOut=false;
+        SP.manualRet=false;
+        applyAutoSelect({out:true,ret:true});
         renderPaneWindow('out',true);
         renderPaneWindow('ret',true);
       }else{
-        renderPaneWindow('out',false);
-        renderPaneWindow('ret',false);
+        if(!SP.manualOut||!SP.manualRet){
+          var prevOutLi=SP.outLi, prevRetLi=SP.retLi;
+          applyAutoSelect({out:!SP.manualOut,ret:!SP.manualRet,preserveManual:true});
+          renderPaneWindow('out',SP.outLi!==prevOutLi);
+          renderPaneWindow('ret',SP.retLi!==prevRetLi);
+        }else{
+          renderPaneWindow('out',false);
+          renderPaneWindow('ret',false);
+        }
       }
       if(TRIP==='multi'){
         renderMultiSplitExplorer(true);
@@ -6712,11 +7097,13 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
           var dateChanged=(li!==SP.outLi)||!!SP.customOutDate;
           SP.customOutDate=null;SP.dateMsg='';
           SP.outLi=li;SP.outFi=fi;
+          SP.anchorOutLi=li;
+          SP.manualOut=true;
           if(dateChanged){
             SP.customRetDate=null;
-            SP.retLi=nearestLeadIdx(D.leads[SP.outLi]+STAY,SP.outLi);
-            SP.retFi=0;
-            SP.retWin=[Math.max(0,SP.retLi-3),Math.min(D.leads.length-1,SP.retLi+4)];
+            SP.anchorRetLi=nearestLeadIdx(D.leads[SP.outLi]+STAY,SP.outLi);
+            SP.manualRet=false;
+            applyAutoSelect({out:false,ret:true});
             renderPaneWindow('out',false);
             renderPaneWindow('ret',true);
           }else{
@@ -6725,6 +7112,8 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
         }else{
           SP.customRetDate=null;SP.dateMsg='';
           SP.retLi=li;SP.retFi=fi;
+          SP.anchorRetLi=li;
+          SP.manualRet=true;
           renderPaneWindow('ret',false);
         }
         renderSplitSummary();
@@ -6751,15 +7140,21 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
         setPickSource('user');
         if(s2==='out'){
           SP.customOutDate=null;SP.customRetDate=null;SP.dateMsg='';
-          SP.outLi=li2;SP.outFi=0;
-          SP.retLi=nearestLeadIdx(D.leads[SP.outLi]+STAY,SP.outLi);
-          SP.retFi=0;
-          SP.retWin=[Math.max(0,SP.retLi-3),Math.min(D.leads.length-1,SP.retLi+4)];
+          var dayOutPick=autoSelectLeg(SP.ri,li2,0,0);
+          SP.outLi=li2;SP.outFi=dayOutPick.fi;
+          SP.anchorOutLi=li2;
+          SP.manualOut=true;
+          SP.anchorRetLi=nearestLeadIdx(D.leads[SP.outLi]+STAY,SP.outLi);
+          SP.manualRet=false;
+          applyAutoSelect({out:false,ret:true});
           renderPaneWindow('out',false);
           renderPaneWindow('ret',true);
         }else{
           SP.customRetDate=null;SP.dateMsg='';
-          SP.retLi=li2;SP.retFi=0;
+          var dayRetPick=autoSelectLeg(revRouteIdx(SP.ri),li2,0,SP.outLi);
+          SP.retLi=li2;SP.retFi=dayRetPick.fi;
+          SP.anchorRetLi=li2;
+          SP.manualRet=true;
           renderPaneWindow('ret',false);
         }
         renderSplitSummary();
@@ -6775,20 +7170,20 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
       var samePair=(SP.ri===pairRi);
       SP.ri=pairRi;
       if(leg==='in'){
-        SP.retLi=li;
-        SP.retFi=0;
+        SP.anchorRetLi=li;
         if(!samePair||SP.outLi>li){
           var targetOut=Math.max(1,D.leads[li]-STAY);
-          SP.outLi=Math.min(li,nearestLeadIdx(targetOut,0));
-          SP.outFi=0;
+          SP.anchorOutLi=Math.min(li,nearestLeadIdx(targetOut,0));
+        }else{
+          SP.anchorOutLi=SP.outLi;
         }
       }else{
-        SP.outLi=li;
-        SP.outFi=0;
-        SP.retLi=nearestLeadIdx(D.leads[SP.outLi]+STAY,SP.outLi);
-        SP.retFi=0;
+        SP.anchorOutLi=li;
+        SP.anchorRetLi=nearestLeadIdx(D.leads[li]+STAY,li);
       }
-      setWindowsAroundSelection();
+      SP.manualOut=false;
+      SP.manualRet=false;
+      applyAutoSelect({out:true,ret:true});
       if(spRouteSel.value!==String(SP.ri))spRouteSel.value=String(SP.ri);
       renderPaneWindow('out',true);
       renderPaneWindow('ret',true);
@@ -9887,18 +10282,28 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
       if(payload) _aiInsightLastPayload = payload;
       var host = document.getElementById('sp-ai-insight');
       if(!host) return;
-      if(!(SESSION && SESSION.access_token)){
-        if(_aiInsightTimer){ clearTimeout(_aiInsightTimer); _aiInsightTimer = null; }
-        _renderAiInsightSignedOut();
-        return;
-      }
       var p = _aiInsightLastPayload;
       if(!p || !p.selected_outbound){
         host.innerHTML = '';
         return;
       }
+      var fallbackText = p.deterministic_insight || '';
+      if(fallbackText){
+        _renderAiInsightText(fallbackText, false);
+      }
+      if(!(SESSION && SESSION.access_token)){
+        if(_aiInsightTimer){ clearTimeout(_aiInsightTimer); _aiInsightTimer = null; }
+        if(!fallbackText) _renderAiInsightSignedOut();
+        return;
+      }
+      var topAltKey = (p.closest_alternatives && p.closest_alternatives[0])
+        ? (p.closest_alternatives[0].kind + ':' + p.closest_alternatives[0].date + ':' + p.closest_alternatives[0].price)
+        : '';
       var cacheKey = JSON.stringify([
         p.origin, p.destination, p.currency,
+        p.selection_basis ? p.selection_basis.mode : '',
+        p.selection_basis ? p.selection_basis.pick_source : '',
+        topAltKey,
         p.selected_outbound.date, p.selected_outbound.departure_time, p.selected_outbound.price, p.selected_outbound.stops,
         p.selected_return ? p.selected_return.date : '',
         p.selected_return ? p.selected_return.departure_time : '',
@@ -9911,11 +10316,29 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
       }
       if(_aiInsightTimer) clearTimeout(_aiInsightTimer);
       var reqId = ++_aiInsightReqSeq;
-      _renderAiInsightText('', true);
+      if(!fallbackText) _renderAiInsightText('', true);
       _aiInsightTimer = setTimeout(function(){
         var token = SESSION && SESSION.access_token;
-        if(!token){ _renderAiInsightSignedOut(); return; }
-        if(ALLOWLIST_CHECKED && !IS_ALLOWED_PURCHASER){ host.innerHTML = ''; return; }
+        if(!token){
+          if(fallbackText) _renderAiInsightText(fallbackText, false);
+          else _renderAiInsightSignedOut();
+          return;
+        }
+        if(ALLOWLIST_CHECKED && !IS_ALLOWED_PURCHASER){
+          if(fallbackText) _renderAiInsightText(fallbackText, false);
+          else host.innerHTML = '';
+          return;
+        }
+        var bodyObj = {
+          origin: p.origin,
+          destination: p.destination,
+          currency: p.currency,
+          selected_outbound: p.selected_outbound,
+          selected_return: p.selected_return,
+          alternatives_summary: p.alternatives_summary,
+          selection_basis: p.selection_basis || null,
+          closest_alternatives: p.closest_alternatives || []
+        };
         fetch(SUPA_URL + '/functions/v1/explain-itinerary', {
           method: 'POST',
           headers: {
@@ -9923,14 +10346,12 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
             'Authorization': 'Bearer ' + token,
             'apikey': SUPA_KEY
           },
-          body: JSON.stringify(p)
+          body: JSON.stringify(bodyObj)
         }).then(function(res){
-          if(res.status === 401){
-            _renderAiInsightSignedOut();
-            return null;
-          }
-          if(res.status === 403){
-            host.innerHTML = '';
+          if(res.status === 401 || res.status === 403){
+            if(fallbackText) _renderAiInsightText(fallbackText, false);
+            else if(res.status === 401) _renderAiInsightSignedOut();
+            else host.innerHTML = '';
             return null;
           }
           return res.ok ? res.json() : null;
@@ -9939,11 +10360,16 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
           if(data && data.sentence){
             _aiInsightCache[cacheKey] = data.sentence;
             _renderAiInsightText(data.sentence, false);
+          }else if(fallbackText){
+            _renderAiInsightText(fallbackText, false);
           }else{
             host.innerHTML = '';
           }
         }).catch(function(){
-          if(reqId === _aiInsightReqSeq) host.innerHTML = '';
+          if(reqId === _aiInsightReqSeq){
+            if(fallbackText) _renderAiInsightText(fallbackText, false);
+            else host.innerHTML = '';
+          }
         });
       }, 220);
     }
