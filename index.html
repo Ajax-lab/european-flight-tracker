@@ -798,7 +798,10 @@ body::before{filter:saturate(.68) contrast(.9) brightness(1.03)}
 .sky-eyebrow{margin:0 0 10px}
 .sky-tagline{color:#0f2942 !important;text-shadow:0 1px 10px rgba(255,255,255,.92),0 1px 2px rgba(255,255,255,.96);font-weight:600}
 
-.search-cta-row{display:flex;justify-content:flex-end;padding-top:6px}
+.search-cta-row{display:flex;justify-content:flex-start;padding-top:6px;padding-left:100px}
+@media (max-width:640px){.search-cta-row{padding-left:0}}
+.search-cta-row .ai-action-bar{flex-direction:row !important;justify-content:flex-start !important}
+.wk-ai-gate-note{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:#e0f2fe;border:1px solid rgba(0,102,179,.3);color:#004C8C;font-size:13px;font-weight:700}
 .search-cta-row .ai-action-bar{display:flex;flex-direction:row-reverse;align-items:center;gap:10px;margin:0;width:auto}
 .search-cta-row .ai-btn-opt{min-width:180px;justify-content:center}
 .search-cta-row .explore-btn{background:transparent;font-size:12px}
@@ -1291,9 +1294,9 @@ html,body{height:100%;overflow:hidden}
 </div>
 <div class="frow-item search-cta-row" id="search-cta-row">
 <div class="ai-action-bar" role="group" aria-label="Search flights">
-<button type="button" class="ai-btn-opt" id="btn-ai-optimize" title="Find flights for your selected route and dates">
+<button type="button" class="ai-btn-opt" id="btn-ai-optimize" title="Optimise your selected route and dates with AI (free account required)">
 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-<span>Find flights</span>
+<span>Optimise with AI</span>
 </button>
 <span class="search-val-msg" id="search-val-msg" role="alert" aria-live="polite"></span>
 </div>
@@ -7553,7 +7556,7 @@ html,body{height:100%;overflow:hidden}
       if(chatSend)chatSend.disabled=false;
     }
 
-    if(btnOpt)btnOpt.addEventListener('click',runOptimize);
+    if(btnOpt)btnOpt.addEventListener('click',function(e){if(window.__wkIsAuthed&&!window.__wkIsAuthed()){if(window.__wkOpenAuthGate)window.__wkOpenAuthGate('AI requires a free account sign-up. Create your account (or log in) to optimise your trip with AI.');return;}runOptimize(e);});
     if(optRefresh)optRefresh.addEventListener('click',runOptimize);
     if(optClose)optClose.addEventListener('click',function(){
       if(optPanel)optPanel.classList.add('is-hidden');
@@ -7884,6 +7887,8 @@ html,body{height:100%;overflow:hidden}
       });
     }
     syncAuthHeader();
+    window.__wkIsAuthed=function(){return !!AUTH;};
+    window.__wkOpenAuthGate=function(note){closeModals();authTabMode='signup';renderAuthModal();var b=document.getElementById('auth-modal-body');if(b&&note){var n=document.createElement('div');n.className='wk-ai-gate-note';n.setAttribute('role','note');n.textContent=note;b.insertBefore(n,b.firstChild);}openModal('auth-modal');};
 
     // ---- Wingskip 3-Step Checkout Modal ----
     function isCheckoutOpen(){
