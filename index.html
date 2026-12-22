@@ -2330,14 +2330,14 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
 <div class="ai-chat-ctx" id="ai-chat-ctx">From London · Up to 1 stop</div>
 </div>
 <div class="ai-chat-starters" id="ai-chat-starters">
+<button type="button" class="ai-starter">Cheapest direct return anywhere</button>
 <button type="button" class="ai-starter">Best 3-night deal under $200</button>
-<button type="button" class="ai-starter">Cheapest warm destination</button>
-<button type="button" class="ai-starter">Should I shift dates by a day?</button>
+<button type="button" class="ai-starter">Compare Paris vs Milan next month</button>
 <button type="button" class="ai-starter">Direct flights only, no early mornings</button>
 </div>
 <div class="ai-chat-msgs" id="ai-chat-msgs" aria-live="polite"></div>
 <form class="ai-chat-form" id="ai-chat-form">
-<input type="text" class="ai-chat-input" id="ai-chat-input" placeholder="Ask about routes, dates, budgets..." aria-label="Message Wingskip AI" autocomplete="off">
+<input type="text" class="ai-chat-input" id="ai-chat-input" placeholder="Ask about any route, date, airline, or budget..." aria-label="Message Wingskip AI" autocomplete="off">
 <button type="submit" class="ai-chat-send" id="ai-chat-send">Send</button>
 </form>
 </aside>
@@ -7909,9 +7909,297 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
           });
         });
       }
-      return {inputs:inputs,candidates:candidates};
+      var ovOrigins={}, ovDests={}, ovOrigList=[], ovDestList=[];
+      for(var ori=0;ori<D.routes.length;ori++){
+        var r0=D.routes[ori][0], r1=D.routes[ori][1];
+        if(r0&&!ovOrigins[r0]){ovOrigins[r0]=1;ovOrigList.push(r0);}
+        if(r1&&!ovDests[r1]){ovDests[r1]=1;ovDestList.push(r1);}
+      }
+      var datasetOverview={
+        origins:ovOrigList,
+        destinations:ovDestList,
+        min_date:(D.depDates&&D.depDates.length)?D.depDates[0]:null,
+        max_date:(D.depDates&&D.depDates.length)?D.depDates[D.depDates.length-1]:null,
+        total_routes:D.routes.length,
+        currency:CUR
+      };
+      return {inputs:inputs,candidates:candidates,dataset_overview:datasetOverview};
     }
     window.buildAiFlightContext=buildAiFlightContext;
+
+    // ---- Full-Dataset Browser Flight Query Engine (for AI query_flights tool loop) ----
+    var _WS_CITY_ALIASES={
+      'lon':'London','lhr':'London','lgw':'London','stn':'London','ltn':'London','lcy':'London',
+      'sto':'Stockholm','arn':'Stockholm','bma':'Stockholm','nyo':'Stockholm',
+      'par':'Paris','cdg':'Paris','ory':'Paris','bva':'Paris',
+      'rom':'Rome','fco':'Rome','cia':'Rome',
+      'mil':'Milan','mxp':'Milan','lin':'Milan','bgy':'Milan',
+      'ber':'Berlin','txl':'Berlin','bru':'Brussels','crl':'Brussels',
+      'nce':'Nice','zrh':'Zurich','ath':'Athens','ams':'Amsterdam','bcn':'Barcelona',
+      'bud':'Budapest','cph':'Copenhagen','dub':'Dublin','edi':'Edinburgh','fra':'Frankfurt',
+      'gva':'Geneva','hel':'Helsinki','ist':'Istanbul','lis':'Lisbon','mad':'Madrid',
+      'agp':'Malaga','muc':'Munich','osl':'Oslo','pmi':'Palma de Mallorca','palma':'Palma de Mallorca',
+      'mallorca':'Palma de Mallorca','prg':'Prague','vce':'Venice','vie':'Vienna','waw':'Warsaw'
+    };
+    function normalizeQueryCity(val){
+      if(val==null)return null;
+      var s=String(val).trim();
+      if(!s)return null;
+      var low=s.toLowerCase();
+      if(low==='any'||low==='anywhere'||low==='all'||low==='europe'||low==='null'||low==='*')return null;
+      if(_WS_CITY_ALIASES[low])return _WS_CITY_ALIASES[low];
+      if(typeof CODE_TO_CITY!=='undefined'){
+        if(CODE_TO_CITY[s.toUpperCase()])return CODE_TO_CITY[s.toUpperCase()];
+        if(CODE_TO_CITY[low])return CODE_TO_CITY[low];
+      }
+      if(D&&Array.isArray(D.cities)){
+        for(var i=0;i<D.cities.length;i++){
+          if(D.cities[i].toLowerCase()===low)return D.cities[i];
+        }
+        for(var j=0;j<D.cities.length;j++){
+          var cl=D.cities[j].toLowerCase();
+          if(cl.indexOf(low)===0||low.indexOf(cl)===0)return D.cities[j];
+        }
+      }
+      return s;
+    }
+    function parseHhmmToMin(s){
+      if(s==null)return null;
+      var m=String(s).trim().match(/^(\d{1,2}):(\d{2})$/);
+      if(!m)return null;
+      var h=parseInt(m[1],10), mn=parseInt(m[2],10);
+      if(h<0||h>23||mn<0||mn>59)return null;
+      return h*60+mn;
+    }
+    function _daysBetweenIso(d1,d2){
+      if(!d1||!d2)return NaN;
+      var t1=Date.parse(d1+'T00:00:00Z'), t2=Date.parse(d2+'T00:00:00Z');
+      if(!isFinite(t1)||!isFinite(t2))return NaN;
+      return Math.round((t2-t1)/86400000);
+    }
+    function queryAllWingskipFlights(args){
+      args=args||{};
+      var cur=CUR||'USD';
+      var fxRate=(typeof FXD!=='undefined'&&FXD&&FXD.rates&&FXD.rates[cur])?FXD.rates[cur]:1;
+      var normOrigin=normalizeQueryCity(args.origin);
+      var normDest=normalizeQueryCity(args.destination);
+      var dateFrom=(typeof args.date_from==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(args.date_from.trim()))?args.date_from.trim():null;
+      var dateTo=(typeof args.date_to==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(args.date_to.trim()))?args.date_to.trim():null;
+      var tripType=(String(args.trip_type||'').toLowerCase()==='oneway'||String(args.trip_type||'').toLowerCase()==='one-way')?'oneway':'return';
+      var stayNights=(args.stay_nights!=null&&isFinite(Number(args.stay_nights)))?Math.max(1,Math.round(Number(args.stay_nights))):null;
+      var minStay=(args.min_stay!=null&&isFinite(Number(args.min_stay)))?Math.max(1,Math.round(Number(args.min_stay))):(stayNights!=null?stayNights:2);
+      var maxStay=(args.max_stay!=null&&isFinite(Number(args.max_stay)))?Math.max(minStay,Math.round(Number(args.max_stay))):(stayNights!=null?stayNights:7);
+      var maxStops=(args.max_stops!=null&&isFinite(Number(args.max_stops)))?Math.max(0,Math.round(Number(args.max_stops))):null;
+      var maxPrice=(args.max_price!=null&&isFinite(Number(args.max_price))&&Number(args.max_price)>0)?Number(args.max_price):null;
+      var maxUsd=(maxPrice!=null)?(maxPrice/fxRate):null;
+      var airlineLc=(typeof args.airline==='string'&&args.airline.trim())?args.airline.trim().toLowerCase():null;
+      var depAfter=parseHhmmToMin(args.depart_after);
+      var depBefore=parseHhmmToMin(args.depart_before);
+      var sortBy=String(args.sort||'price').toLowerCase();
+      if(sortBy!=='duration'&&sortBy!=='depart')sortBy='price';
+      var limit=(args.limit!=null&&isFinite(Number(args.limit)))?Math.max(1,Math.min(30,Math.round(Number(args.limit)))):20;
+
+      function matchLeg(f){
+        if(!f)return false;
+        if(maxStops!=null&&(f[3]||0)>maxStops)return false;
+        if(depAfter!=null&&f[0]<depAfter)return false;
+        if(depBefore!=null&&f[0]>depBefore)return false;
+        if(airlineLc){
+          var an=(D.airNames&&D.airNames[f[2]]?D.airNames[f[2]]:'').toLowerCase();
+          var ash=(D.airShort&&D.airShort[f[2]]?D.airShort[f[2]]:'').toLowerCase();
+          if(an.indexOf(airlineLc)<0&&ash.indexOf(airlineLc)<0)return false;
+        }
+        return true;
+      }
+      function fmtLegObj(f,dateIso){
+        var arrMin=(f.length>7&&f[7]>=0)?f[7]:-1;
+        return {
+          date:dateIso,
+          depart:hhmm(f[0]),
+          arrive:arrMin>=0?hhmm(arrMin):'',
+          airline:(D.airNames&&D.airNames[f[2]])||'',
+          stops:f[3]||0,
+          via:f[4]||'',
+          layover_min:f[6]||0,
+          duration_min:f[5]||0,
+          price_usd:Math.round(f[1]),
+          price_display:fmtMoney(f[1],0)
+        };
+      }
+      function legMetric(f){
+        if(sortBy==='duration')return (f[5]||1e9);
+        if(sortBy==='depart')return (f[0]||0);
+        return (f[1]||1e9);
+      }
+
+      var outLis=[];
+      for(var li=0;li<D.depDates.length;li++){
+        var iso=D.depDates[li];
+        if(dateFrom&&iso<dateFrom)continue;
+        if(dateTo&&iso>dateTo)continue;
+        outLis.push(li);
+      }
+
+      var matches=[];
+      var totalMatches=0;
+
+      if(tripType==='oneway'){
+        for(var ri=0;ri<D.routes.length;ri++){
+          var o=D.routes[ri][0], d=D.routes[ri][1];
+          if(normOrigin&&o!==normOrigin)continue;
+          if(normDest&&d!==normDest)continue;
+          var owRow=D.ow[ri];
+          if(!owRow)continue;
+          for(var oi=0;oi<outLis.length;oi++){
+            var lIdx=outLis[oi];
+            var fls=owRow[lIdx];
+            if(!fls||!fls.length)continue;
+            var depDate=D.depDates[lIdx];
+            for(var fi=0;fi<fls.length;fi++){
+              var f=fls[fi];
+              if(!matchLeg(f))continue;
+              if(maxUsd!=null&&f[1]>maxUsd)continue;
+              totalMatches++;
+              var leg=fmtLegObj(f,depDate);
+              matches.push({
+                trip_type:'oneway',
+                origin:o,
+                destination:d,
+                depart_date:depDate,
+                depart_time:leg.depart,
+                arrive_time:leg.arrive,
+                airline:leg.airline,
+                stops:leg.stops,
+                via:leg.via,
+                layover_min:leg.layover_min,
+                duration_min:leg.duration_min,
+                price_usd:leg.price_usd,
+                price_display:leg.price_display,
+                _sortPrice:f[1],
+                _sortDur:f[5]||1e9,
+                _sortDep:f[0]||0
+              });
+            }
+          }
+        }
+      }else{
+        var retMap={};
+        for(var oli=0;oli<outLis.length;oli++){
+          var oLi=outLis[oli];
+          var oIso=D.depDates[oLi];
+          var validRets=[];
+          for(var rLi=oLi+1;rLi<D.depDates.length;rLi++){
+            var nights=_daysBetweenIso(oIso,D.depDates[rLi]);
+            if(nights>=minStay&&nights<=maxStay){
+              validRets.push({li:rLi,nights:nights,iso:D.depDates[rLi]});
+            }else if(nights>maxStay){
+              break;
+            }
+          }
+          if(validRets.length)retMap[oLi]=validRets;
+        }
+
+        for(var ri2=0;ri2<D.routes.length;ri2++){
+          var o2=D.routes[ri2][0], d2=D.routes[ri2][1];
+          if(normOrigin&&o2!==normOrigin)continue;
+          if(normDest&&d2!==normDest)continue;
+          var revRi=ROUTE_IDX[d2+'>'+o2];
+          if(revRi===undefined)continue;
+          var outRow=D.ow[ri2], inRow=D.ow[revRi];
+          if(!outRow||!inRow)continue;
+
+          for(var oi2=0;oi2<outLis.length;oi2++){
+            var oIdx=outLis[oi2];
+            var rets=retMap[oIdx];
+            if(!rets||!rets.length)continue;
+            var outFls=outRow[oIdx];
+            if(!outFls||!outFls.length)continue;
+
+            var goodOut=[];
+            for(var fi2=0;fi2<outFls.length;fi2++){
+              if(matchLeg(outFls[fi2])&&(maxUsd==null||outFls[fi2][1]<=maxUsd))goodOut.push(outFls[fi2]);
+            }
+            if(!goodOut.length)continue;
+            goodOut.sort(function(a,b){return legMetric(a)-legMetric(b);});
+            var topOut=goodOut.slice(0,3);
+
+            for(var rk=0;rk<rets.length;rk++){
+              var rInfo=rets[rk];
+              var inFls=inRow[rInfo.li];
+              if(!inFls||!inFls.length)continue;
+              var goodIn=[];
+              for(var rfi=0;rfi<inFls.length;rfi++){
+                if(matchLeg(inFls[rfi])&&(maxUsd==null||inFls[rfi][1]<=maxUsd))goodIn.push(inFls[rfi]);
+              }
+              if(!goodIn.length)continue;
+              goodIn.sort(function(a,b){return legMetric(a)-legMetric(b);});
+              var topIn=goodIn.slice(0,3);
+
+              for(var a=0;a<topOut.length;a++){
+                for(var b=0;b<topIn.length;b++){
+                  var totUsd=topOut[a][1]+topIn[b][1];
+                  if(maxUsd!=null&&totUsd>maxUsd)continue;
+                  totalMatches++;
+                  var outLeg=fmtLegObj(topOut[a],D.depDates[oIdx]);
+                  var inLeg=fmtLegObj(topIn[b],rInfo.iso);
+                  matches.push({
+                    trip_type:'return',
+                    origin:o2,
+                    destination:d2,
+                    stay_nights:rInfo.nights,
+                    total_price_usd:Math.round(totUsd),
+                    total_price_display:fmtMoney(totUsd,0),
+                    total_duration_min:(outLeg.duration_min||0)+(inLeg.duration_min||0),
+                    outbound:outLeg,
+                    return_flight:inLeg,
+                    _sortPrice:totUsd,
+                    _sortDur:(outLeg.duration_min||1e9)+(inLeg.duration_min||1e9),
+                    _sortDep:topOut[a][0]||0
+                  });
+                }
+              }
+            }
+          }
+        }
+      }
+
+      matches.sort(function(a,b){
+        if(sortBy==='duration')return (a._sortDur-b._sortDur)||(a._sortPrice-b._sortPrice);
+        if(sortBy==='depart')return (a._sortDep-b._sortDep)||(a._sortPrice-b._sortPrice);
+        return (a._sortPrice-b._sortPrice)||(a._sortDur-b._sortDur);
+      });
+
+      var sliced=matches.slice(0,limit).map(function(m){
+        var c={};
+        Object.keys(m).forEach(function(k){if(k.charAt(0)!=='_')c[k]=m[k];});
+        return c;
+      });
+
+      return {
+        total_matches:totalMatches,
+        returned:sliced.length,
+        currency:cur,
+        query_used:{
+          origin:normOrigin,
+          destination:normDest,
+          date_from:dateFrom,
+          date_to:dateTo,
+          trip_type:tripType,
+          stay_nights:stayNights,
+          min_stay:tripType==='return'?minStay:null,
+          max_stay:tripType==='return'?maxStay:null,
+          max_stops:maxStops,
+          max_price:maxPrice,
+          airline:args.airline||null,
+          depart_after:args.depart_after||null,
+          depart_before:args.depart_before||null,
+          sort:sortBy,
+          limit:limit
+        },
+        results:sliced
+      };
+    }
+    window.queryAllWingskipFlights=queryAllWingskipFlights;
 
     function runLocalOptimizer(ctx){
       var exp=window.__wingskipExp;
@@ -8247,12 +8535,25 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
         try{
           var ctrl=new AbortController();
           var timer=setTimeout(function(){ctrl.abort();},18000);
+          var optToken=window.__wkGetAccessToken?window.__wkGetAccessToken():null;
+          var optHeaders={'Content-Type':'application/json'};
+          if(optToken)optHeaders['Authorization']='Bearer '+optToken;
           var resp=await fetch(apiUrl+'/api/optimize',{
             method:'POST',
-            headers:{'Content-Type':'application/json'},
+            headers:optHeaders,
             body:JSON.stringify(ctx),
             signal:ctrl.signal
           });
+          if(resp.status===401){
+            if(window.__wkOpenAuthGate)window.__wkOpenAuthGate('Sign in with your Wingskip account to use AI.', 'login');
+            optBusy=false;return;
+          }
+          if(resp.status===403){
+            if(optTitle)optTitle.textContent='Beta allowlist required';
+            if(optSub)optSub.textContent='AI features are currently limited to allowlisted beta accounts.';
+            if(optBody)optBody.innerHTML='<div style="padding:14px;color:#475569;font-size:13px">AI features are currently limited to allowlisted beta accounts.</div>';
+            optBusy=false;return;
+          }
           clearTimeout(timer);
           if(!resp.ok)throw new Error('HTTP '+resp.status);
           var data=await resp.json();
@@ -8327,7 +8628,7 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
       if(btnChat)btnChat.classList.add('on');
       if(chatHistory.length===0&&chatMsgs&&chatMsgs.children.length===0){
         appendChatMsg('assistant',
-          'Hi! I can see your live Wingskip fares and filters. Ask me for the cheapest sunny getaway, a budget return under $200, whether shifting dates saves money, or compare routes.',
+          'Hi! I can search every route, date, and airline across Wingskip. Ask me for the cheapest direct return anywhere, flights in a specific month, budget deals, or compare any two routes.',
           [], false);
       }
       setTimeout(function(){if(chatInput)chatInput.focus();},120);
@@ -8505,24 +8806,70 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
       var ctx=buildAiFlightContext();
       var apiUrl=getAiApiUrl();
       var replyText='', cities=[], isLive=false;
+      var accessToken=window.__wkGetAccessToken?window.__wkGetAccessToken():null;
 
-      if(apiUrl){
+      if(apiUrl && !accessToken){
+        if(typingEl&&typingEl.parentNode)typingEl.parentNode.removeChild(typingEl);
+        if(window.__wkOpenAuthGate){
+          window.__wkOpenAuthGate('Sign in with an allowlisted Wingskip account to chat with Wingskip AI across all routes and dates.', 'login');
+        }
+        appendChatMsg('assistant','Please sign in to chat with Wingskip AI and search across all routes and dates.',[],false);
+        chatBusy=false;
+        if(chatSend)chatSend.disabled=false;
+        return;
+      }
+
+      if(apiUrl && accessToken){
         try{
-          var ctrl=new AbortController();
-          var timer=setTimeout(function(){ctrl.abort();},20000);
-          var resp=await fetch(apiUrl+'/api/chat',{
-            method:'POST',
-            headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({messages:chatHistory.slice(-10),inputs:ctx.inputs,candidates:ctx.candidates}),
-            signal:ctrl.signal
-          });
-          clearTimeout(timer);
-          if(!resp.ok)throw new Error('HTTP '+resp.status);
-          var data=await resp.json();
-          if(data&&typeof data.reply==='string'&&data.reply.trim()){
-            replyText=data.reply.trim();
-            cities=Array.isArray(data.suggested_cities)?data.suggested_cities:[];
-            isLive=true;
+          var toolResults=[];
+          var maxRounds=2;
+          for(var round=0;round<=maxRounds;round++){
+            var ctrl=new AbortController();
+            var timer=setTimeout(function(){ctrl.abort();},22000);
+            var resp=await fetch(apiUrl+'/api/chat',{
+              method:'POST',
+              headers:{
+                'Content-Type':'application/json',
+                'Authorization':'Bearer '+accessToken
+              },
+              body:JSON.stringify({
+                messages:chatHistory.slice(-10),
+                inputs:ctx.inputs,
+                candidates:ctx.candidates,
+                dataset_overview:ctx.dataset_overview,
+                tool_results:toolResults
+              }),
+              signal:ctrl.signal
+            });
+            clearTimeout(timer);
+            if(resp.status===401){
+              if(window.__wkOpenAuthGate){
+                window.__wkOpenAuthGate('Your session expired — sign in to continue using Wingskip AI.', 'login');
+              }
+              replyText='Please sign in to use Wingskip AI.';
+              break;
+            }
+            if(resp.status===403){
+              replyText='AI features are currently limited to allowlisted beta accounts.';
+              break;
+            }
+            if(!resp.ok)throw new Error('HTTP '+resp.status);
+            var data=await resp.json();
+            if(data && data.tool_call && data.tool_call.name==='query_flights' && round<maxRounds){
+              if(typingEl){
+                var tb=typingEl.querySelector('.ai-msg-bubble');
+                if(tb)tb.textContent='Searching all Wingskip flights…';
+              }
+              var qRes=queryAllWingskipFlights(data.tool_call.args||{});
+              toolResults.push({tool:'query_flights',args:data.tool_call.args||{},result:qRes});
+              continue;
+            }
+            if(data&&typeof data.reply==='string'&&data.reply.trim()){
+              replyText=data.reply.trim();
+              cities=Array.isArray(data.suggested_cities)?data.suggested_cities:[];
+              isLive=true;
+            }
+            break;
           }
         }catch(err){
           // Fallback to local grounded response
@@ -9418,6 +9765,7 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
     }
 
     window.__wkIsAuthed = function(){ return !!(SESSION && SESSION.user); };
+    window.__wkGetAccessToken = function(){ return (SESSION && SESSION.access_token) ? SESSION.access_token : null; };
     window.__wkOpenAuthGate = function(note, tab){
       closeModals();
       pendingConfirmEmail = null;
@@ -9497,6 +9845,7 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
       _aiInsightTimer = setTimeout(function(){
         var token = SESSION && SESSION.access_token;
         if(!token){ _renderAiInsightSignedOut(); return; }
+        if(ALLOWLIST_CHECKED && !IS_ALLOWED_PURCHASER){ host.innerHTML = ''; return; }
         fetch(SUPA_URL + '/functions/v1/explain-itinerary', {
           method: 'POST',
           headers: {
@@ -9508,6 +9857,10 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
         }).then(function(res){
           if(res.status === 401){
             _renderAiInsightSignedOut();
+            return null;
+          }
+          if(res.status === 403){
+            host.innerHTML = '';
             return null;
           }
           return res.ok ? res.json() : null;
