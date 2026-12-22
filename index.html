@@ -1972,6 +1972,39 @@ body.wk-modal-open .ai-chat-fab{display:none !important}
   .ws-skel-bar{animation:none !important;background:#eef2f7 !important}
 }
 
+/* 6b. MULTI-CITY BUILDER & ONE-WAY / 3-LEG LAYOUT OVERRIDES */
+.ws-multi-row{display:block !important;width:100% !important;padding:0 !important;margin:0 !important;border:0 !important;min-width:0}
+.ws-multi-row.is-hidden{display:none !important}
+.ws-multi-row .mc-wrap{display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:8px !important;width:100% !important}
+.ws-multi-row .mc-leg{
+  display:flex !important;flex-direction:row !important;align-items:center !important;flex-wrap:nowrap !important;
+  gap:8px !important;width:100% !important;padding:8px 12px !important;box-sizing:border-box !important;
+  background:rgba(255,255,255,.88) !important;border:1px solid var(--border) !important;border-radius:var(--radius-field) !important;
+}
+.ws-multi-row .mc-num{flex:0 0 auto !important;min-width:52px !important;white-space:nowrap !important}
+.ws-multi-row .mc-city{
+  flex:1 1 0 !important;min-width:110px !important;max-width:none !important;width:auto !important;
+  height:34px !important;padding:4px 10px !important;border-radius:8px !important;
+  border:1px solid var(--border) !important;background:#ffffff !important;color:var(--text) !important;
+  font-size:13px !important;font-weight:600 !important;box-sizing:border-box !important;
+}
+.ws-multi-row .mc-arrow{flex:0 0 auto !important;color:var(--text-muted) !important;font-size:14px !important}
+.ws-multi-row .mc-date{
+  flex:0 0 150px !important;width:150px !important;height:34px !important;padding:4px 10px !important;
+  border-radius:8px !important;border:1px solid var(--border) !important;background:#ffffff !important;
+  color:var(--text) !important;font-size:13px !important;font-weight:600 !important;box-sizing:border-box !important;
+}
+.ws-multi-row .mc-del{flex:0 0 auto !important;width:28px !important;height:28px !important}
+.ws-multi-row .mc-actions{display:flex !important;align-items:center !important;gap:10px !important;flex-wrap:wrap !important;margin-top:2px !important}
+
+.sp-pane.is-hidden,.sp-tabs .is-hidden{display:none !important}
+.split-sec.is-oneway .sp-summary{grid-template-columns:1fr 290px !important}
+.split-sec.is-oneway .sp-grid{grid-template-columns:1fr !important}
+.split-sec.is-oneway .sp-pane.ret{display:none !important}
+.split-sec.is-oneway .sp-tabs{display:none !important}
+.split-sec.is-3leg .sp-summary{grid-template-columns:repeat(3,minmax(0,1fr)) 260px !important}
+.split-sec.is-3leg .sp-grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+
 /* 7. RESPONSIVE BREAKPOINTS */
 .sp-mc-route.is-hidden,.is-hidden{display:none !important}
 header.topbar2.glass .hdacts{position:static !important;width:auto !important;margin-left:auto !important;display:flex !important;align-items:center !important;flex-wrap:nowrap !important;gap:8px !important;flex-shrink:0 !important}
@@ -1982,6 +2015,10 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
   .ws-date-trigger{min-width:116px}
   .sp-summary{grid-template-columns:1fr 1fr !important}
   .sp-summary .sp-tot{grid-column:1 / -1 !important}
+  .split-sec.is-oneway .sp-summary{grid-template-columns:1fr 260px !important}
+  .split-sec.is-oneway .sp-summary .sp-tot{grid-column:auto !important}
+  .split-sec.is-3leg .sp-summary{grid-template-columns:1fr 1fr !important}
+  .split-sec.is-3leg .sp-grid{grid-template-columns:1fr !important}
 }
 @media (max-width: 820px){
   .sp-grid{grid-template-columns:1fr !important}
@@ -2017,6 +2054,8 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
   .sp-summary{grid-template-columns:1fr !important}
   .sp-flex-banner{border-radius:16px !important;flex-direction:column;align-items:flex-start}
   .sp-tabs{display:flex !important}
+  .split-sec.is-oneway .sp-tabs{display:none !important}
+  .split-sec.is-oneway .sp-summary{grid-template-columns:1fr !important}
   .sp-pane.m-hide{display:none !important}
   .ws-mob-bar{display:flex !important}
   .ws-mob-bar.is-hidden{display:none !important}
@@ -2024,6 +2063,11 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
   .ai-chat-drawer{right:16px !important;bottom:146px !important;max-height:60vh !important}
   button.sp-flight{padding:14px 12px !important}
   .ws-row-pill{min-height:40px}
+}
+@media (max-width: 680px){
+  .ws-multi-row .mc-leg{flex-wrap:wrap !important;gap:6px !important;padding:8px 10px !important}
+  .ws-multi-row .mc-city{flex:1 1 calc(50% - 22px) !important;min-width:100px !important}
+  .ws-multi-row .mc-date{flex:1 1 130px !important;width:auto !important}
 }
 
 </style></head><body><div class="wrap">
@@ -2115,8 +2159,8 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
 </div>
 </div>
 
-<div class="frow-item is-hidden" id="multi-row">
-<div class="fctrl mc-wrap" id="mc-builder"></div>
+<div class="ws-multi-row is-hidden" id="multi-row">
+<div class="mc-wrap" id="mc-builder"></div>
 </div>
 
 <div class="ws-search-row3" id="search-cta-row">
@@ -4602,9 +4646,12 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
     function renderMultiSplitSummary(){
       var nShown=Math.min(3,MC.legs.length);
       if(spSecEl){
+        spSecEl.classList.remove('is-oneway');
         spSecEl.classList.add('is-multi');
         spSecEl.classList.toggle('is-3leg',nShown>=3);
       }
+      if(spPaneRet)spPaneRet.classList.remove('is-hidden');
+      if(spTabRet)spTabRet.classList.remove('is-hidden');
       if(spRouteSel)spRouteSel.classList.add('is-hidden');
       if(spSwapBtn)spSwapBtn.classList.add('is-hidden');
       if(spMcRoute){
@@ -4754,13 +4801,17 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
       var owMode=(TRIP==='oneway');
       var outExact=(outDep===D.depDates[SP.outLi]), retExact=(retDep===D.depDates[SP.retLi]);
 
+      if(spSecEl)spSecEl.classList.toggle('is-oneway',owMode);
+      if(spPaneRet)spPaneRet.classList.toggle('is-hidden',owMode);
+      if(spTabRet)spTabRet.classList.toggle('is-hidden',owMode);
+      if(owMode)SP.mobTab='out';
       if(spTabOut)spTabOut.textContent='Outbound ('+r[0]+' \u2192 '+r[1]+')'+(of?' \u00b7 '+fmtMoney(of[1],0):'');
       if(spTabRet)spTabRet.textContent='Return ('+r[1]+' \u2192 '+r[0]+')'+(rf?' \u00b7 '+fmtMoney(rf[1],0):'');
       if(spTabOut&&spTabRet){
         spTabOut.classList.toggle('on',SP.mobTab==='out');
-        spTabRet.classList.toggle('on',SP.mobTab==='ret');
-        spPaneOut.classList.toggle('m-hide',SP.mobTab!=='out');
-        spPaneRet.classList.toggle('m-hide',SP.mobTab!=='ret');
+        spTabRet.classList.toggle('on',!owMode&&SP.mobTab==='ret');
+        spPaneOut.classList.toggle('m-hide',!owMode&&SP.mobTab!=='out');
+        spPaneRet.classList.toggle('m-hide',owMode||SP.mobTab!=='ret');
       }
 
       var rLbl=document.getElementById('sp-route-label');
@@ -4774,7 +4825,7 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
             return {
               airline:D.airNames[f[2]]||'',
               departure_time:hhmm(f[0]),
-              arrival_time:fmtArr(f)||'',
+              arrival_time:(fmtArr(f)||'').replace(/<sup>\s*(\+\d+)\s*<\/sup>/gi,'$1').replace(/<[^>]+>/g,''),
               duration_min:f[5]||null,
               stops:f[3]||0,
               layover_info:f[4]||'',
@@ -4934,7 +4985,7 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
       }
       var prevBanner=spSummary.parentNode.querySelector('.sp-flex-banner');
       if(prevBanner)prevBanner.remove();
-      spSummary.innerHTML=outHtml+retHtml+totHtml;
+      spSummary.innerHTML=owMode?(outHtml+totHtml):(outHtml+retHtml+totHtml);
       if(flexBannerHtml){
         spSummary.insertAdjacentHTML('afterend',flexBannerHtml);
         var jbtn=spSummary.parentNode.querySelector('.sp-flex-jump');
@@ -4947,7 +4998,7 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
             if(!owMode){SP.retLi=rl;SP.retFi=0;}
             setWindowsAroundSelection();
             renderPaneWindow('out',true);
-            renderPaneWindow('ret',true);
+            if(!owMode)renderPaneWindow('ret',true);
             renderSplitSummary();
           });
         }
@@ -9807,7 +9858,8 @@ header.topbar2.glass .hdacts{position:static !important;width:auto !important;ma
         host.innerHTML = sparkle + '<span class="ws-ai-loading">Analysing price, timing &amp; layovers\u2026</span>';
         return;
       }
-      var safe = String(sentence || '').replace(/[&<>"']/g, function(ch){
+      var clean = String(sentence || '').replace(/<sup>\s*(\+\d+)\s*<\/sup>/gi, '$1').replace(/<[^>]+>/g, '');
+      var safe = clean.replace(/[&<>"']/g, function(ch){
         return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch] || ch;
       });
       host.innerHTML = sparkle + '<span class="ws-ai-insight-text" title="' + safe + '">' + safe + '</span>';
